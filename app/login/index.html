@@ -124,7 +124,7 @@ input:focus,select:focus{border-color:#2946d7;outline:none;box-shadow:0 0 0 3px 
 <button type="submit" class="primary">Entrar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 <button type="button" id="bio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 18 0v3M6 16v-5a6 6 0 0 1 12 0q0 5 2 7M4 20q2-2 2-5m3 5q1-3 0-9a3 3 0 0 1 6 0q0 7 2 10m-5-10q0 7 1 11"/></svg>Acceso biométrico</button>
 <p id="msg" role="status"></p>
-<p class="note">Prueba local · Usa solo el PIN <strong>1234</strong></p>
+<p class="note">Demostración sin autenticación real · Usa solo el PIN <strong>1234</strong></p>
 </form></div><div class="mobile-caption">Tutto<span style="color:#FF9500">OS</span>.</div></section></main>
 <script src="../../assets/core.js"></script><script>
 const el=id=>document.getElementById(id);
@@ -140,7 +140,7 @@ el('access').onsubmit=e=>{
  const ok=pin.value==='1234';
  msg.className=ok?'ok':'';
  msg.textContent=ok?'Prueba correcta. No se ha iniciado una sesión real.':'PIN incorrecto. Para esta prueba usa 1234.';
- pin.value='';mask(false);if(!ok)pin.focus();else if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)){TuttoCore.signIn(el('user').value);location.href='../clientes/index.html';}
+ pin.value='';mask(false);if(!ok)pin.focus();else if(window.TuttoCore?.local){TuttoCore.signIn(el('user').value);location.href='../clientes/index.html';}
 };
 el('bio').onclick=()=>{msg.className='';msg.textContent='La biometría aún no está conectada en esta prueba.'};
 </script></body></html>
