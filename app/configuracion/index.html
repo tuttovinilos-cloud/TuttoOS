@@ -1,1 +1,268 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#17434a"><title>Configuración · Tuttovinilos</title><link rel="stylesheet" href="../../assets/styles.css"></head><body><header class="header"><div class="wrap"><a href="../../" class="brand"><span class="mark" aria-hidden="true">T</span><span>tuttovinilos</span></a><span class="badge">Entorno de pruebas</span></div></header><div class="shell"><nav class="sidebar" aria-label="Módulos"><a href="../" >Inicio</a><a href="../comanda/" >Comanda</a><a href="../clientes/" >Clientes</a><a href="../cotizador/" >Cotizador</a><a href="../crm/" >CRM</a><a href="../produccion/" >Producción</a><a href="../estadisticas/" >Estadísticas</a><a href="../contabilidad/" >Contabilidad</a><a href="../materiales/" >Materiales</a><a href="../compras/" >Compras</a><a href="../herramientas/" >Herramientas</a><a href="../configuracion/" aria-current="page">Configuración</a></nav><main class="main"><section class="intro"><h1>Configuración</h1><p>Vista inicial del módulo. Aún sin conexión a la base de datos.</p></section><section class="status"><h2>Ruta de prueba</h2><p><code>/app/configuracion/</code></p><p>Este módulo es una demostración de navegación, sin datos reales.</p></section></main></div></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Configuración · TuttoOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--nav:#172bd8;--blue:#153bff;--ink:#111827;--muted:#6b7280;--line:#d9deea;--bg:#f0f2f9;--white:#fff;--green:#16a34a;--radius:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button,a,input,select{touch-action:manipulation}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9aabff;outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.48}
+.topbar{height:66px;background:var(--nav);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 29px;gap:14px}
+.brand{font-family:Montserrat,Inter,sans-serif;font-size:24px;font-weight:750;letter-spacing:-1.1px}.brand span{color:#fff}
+.topright{display:flex;align-items:center;gap:18px;font-size:13px;color:#d9e0f3}
+.demo{border:1px solid #ffffff44;border-radius:6px;padding:4px 9px;color:#e5e9f4;font-size:12px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 66px)}
+.sidebar{background:white;border-right:1px solid var(--line);padding:28px 16px;align-self:stretch}
+.side-title{padding:0 13px;color:#8991a2;font-weight:700;font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px}
+.nav{display:grid;gap:4px}.nav button{border:0;background:none;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:8px;font-size:14px;font-weight:550;color:#48536a;min-height:44px}
+.nav button:hover{background:#f5f7fc}.nav button.active{background:#edf0ff;color:var(--blue);font-weight:700}
+.nav small{font-size:10px;color:#8991a2;font-weight:500}
+.side-bottom{border-top:1px solid var(--line);margin:25px 12px 0;padding-top:17px;font-size:12px;color:var(--muted)}
+.main{width:100%;max-width:1440px;padding:35px clamp(18px,4vw,54px) 48px;margin:auto;align-self:start}
+.crumb{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px;margin-bottom:20px}
+.crumb button{background:none;border:0;padding:0;color:var(--muted);font-size:13px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Montserrat,Inter,sans-serif}h1{font-size:32px;line-height:1.15;letter-spacing:-1.2px;font-weight:720}h2{font-size:18px;letter-spacing:-.3px}h3{font-size:15px}
+.subtitle{color:var(--muted);margin-top:7px;font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 16px;border:1px solid #d8ddea;border-radius:8px;background:white;font-weight:650;font-size:14px;white-space:nowrap}
+.btn:hover{background:#f5f7fb}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.primary:hover{background:#233cc0}.btn.danger{color:#aa3030}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:24px}
+.metric{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:19px 21px}
+.metric span{display:block;font-size:13px;color:var(--muted);font-weight:550}.metric strong{font-family:"Roboto Mono",monospace;font-size:29px;line-height:1.2;letter-spacing:-.9px;display:block;margin-top:5px}
+.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.toolbar{padding:17px 19px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.search{width:min(360px,100%);position:relative}
+.search input{padding-left:14px}
+input:not([type=checkbox]),select{width:100%;border:1px solid #d5dbe7;background:white;border-radius:8px;padding:10px 12px;min-height:44px}
+input::placeholder{color:#8590a2}
+input:focus,select:focus{border-color:#6480ed;outline:none;box-shadow:0 0 0 3px #2946d715}
+.filter{width:185px;flex-shrink:0}
+.table{width:100%;border-collapse:collapse;text-align:left}
+.table th{font-size:12px;font-weight:650;color:#475569;background:#eef1ff;padding:12px 19px;border-bottom:1px solid var(--line)}
+.table td{padding:15px 19px;border-bottom:1px solid #edf0f5;vertical-align:middle;font-size:14px}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr:hover{background:#fafbff}
+.person{display:flex;align-items:center;gap:11px;min-width:0}.avatar{width:40px;height:40px;border-radius:10px;background:#edf0ff;color:#3349bc;display:grid;place-items:center;flex:none;font-weight:700;font-size:14px}
+.person strong{display:block;font-size:14px;overflow-wrap:anywhere}.person small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.status{font-size:12px;font-weight:650;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted)}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#a0a8b5}.status.on{color:var(--green)}.status.on:before{background:#1c9967}.status.off{color:#dc2626}.status.off:before{background:#dc2626}
+.edit-link{border:0;background:none;color:var(--blue);font-weight:650;font-size:14px;padding:8px 4px;min-height:44px}
+.tablefooter{border-top:1px solid var(--line);padding:13px 19px;color:var(--muted);font-size:13px}
+.empty{text-align:center;padding:32px;color:var(--muted)}
+.profile{display:flex;gap:14px;align-items:center;padding:23px 24px;border-bottom:1px solid var(--line)}
+.profile .avatar{width:56px;height:56px;font-size:20px;border-radius:13px}
+.profile-text{flex:1;min-width:0;overflow-wrap:anywhere}.profile-text h2{font-size:21px}.profile-text p{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:19px;align-items:center;padding:0 24px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:15px 0 13px;color:var(--muted);font-weight:600;font-size:14px;border-bottom:2px solid transparent;min-height:48px}
+.tabs button.active{color:var(--blue);border-color:var(--blue)}
+.content{padding:26px 24px}.section{margin-bottom:26px}.section:last-child{margin-bottom:0}.section h2{margin-bottom:5px}.section>p{font-size:13px;color:var(--muted);margin-bottom:17px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:17px 20px;margin-top:18px}
+.field{display:grid;gap:6px;min-width:0;align-content:start}.field>span{font-size:13px;font-weight:650}.field.full{grid-column:1/-1}
+.sep{border-top:1px solid var(--line);padding-top:24px}
+.switchrow{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:15px 0;border-bottom:1px solid #edf0f5}.switchrow:last-child{border-bottom:0}
+.switchrow small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.switch{position:relative;width:46px;height:26px;flex:none;display:inline-block}
+.switch input{width:46px;height:26px;position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.slider{display:block;background:#cbd1dc;border-radius:20px;width:46px;height:26px;pointer-events:none}.slider:after{content:"";display:block;width:20px;height:20px;position:absolute;top:3px;left:3px;border-radius:50%;background:white;box-shadow:0 1px 3px #17203622;transition:transform .15s}.switch input:checked+.slider{background:var(--blue)}.switch input:checked+.slider:after{transform:translateX(20px)}.switch input:focus-visible+.slider{outline:3px solid #9aabff;outline-offset:3px}
+.notice{background:#f1f4ff;border:1px solid #dbe2ff;border-radius:8px;color:#394b8d;padding:12px 14px;font-size:13px;margin:14px 0}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-top:1px solid var(--line);padding:16px 24px}.actions>span{color:var(--muted);font-size:12px}.actions>div{display:flex;gap:9px}
+.perm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.perm-group{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}.perm-group h3{padding:12px 15px;background:#f8f9fc;border-bottom:1px solid var(--line);font-size:14px}
+.perm-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid #edf0f5;min-height:52px}.perm-row:last-child{border-bottom:0}.perm-row label{font-weight:550;font-size:14px}.perm-row small{display:block;color:var(--muted);font-size:12px}
+.perm-row input[type=checkbox]{width:21px;height:21px;accent-color:var(--blue);margin:0;cursor:pointer}
+.perm-row .tag{font-size:11px;color:#4352a5;margin-left:6px;font-weight:600}
+.perm-row.disabled{opacity:.55}
+.scope-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;padding:12px 15px;border-top:1px solid var(--line);font-size:13px}
+.scope-row select{min-width:0;font-size:16px}
+.rolegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.rolecard{display:flex;flex-direction:column;gap:10px;padding:19px;background:white;border:1px solid var(--line);border-radius:12px;min-height:140px;text-align:left}.rolecard:hover{border-color:#9eadee}.rolecard strong{font-size:17px}.rolecard small{font-size:13px;color:var(--muted)}.rolecard span{margin-top:auto;color:var(--blue);font-size:13px;font-weight:650}
+.log{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}.log:last-child{border:0}.log small{color:var(--muted);font-size:12px}.log strong{font-size:14px;display:block;overflow-wrap:anywhere}
+.toast{position:fixed;bottom:22px;right:22px;max-width:calc(100% - 44px);padding:13px 19px;background:#172036;color:white;border-radius:9px;box-shadow:0 6px 30px #17203622;z-index:20;font-size:14px}.toast[hidden]{display:none}
+.future{padding:26px}.future ul{margin:12px 0 0;padding-left:22px;color:#48536a}
+@media(max-width:1000px){.layout{grid-template-columns:195px minmax(0,1fr)}.main{padding:26px 22px}.table td,.table th{padding-inline:12px}.rolegrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+.topbar{height:59px;padding:0 15px}.brand{font-size:22px}.topright{gap:9px}.topright>a{font-size:12px}.demo{font-size:11px;padding:3px 6px}
+.layout{display:block;min-height:calc(100vh - 59px)}.sidebar{padding:0;background:white;border-right:0;border-bottom:1px solid var(--line)}.side-title,.side-bottom{display:none}
+.nav{display:flex;overflow:auto;gap:0;padding:0 10px;scrollbar-width:thin}.nav button{white-space:nowrap;border-radius:0;padding:12px 13px;border-bottom:2px solid transparent;min-height:48px}.nav button.active{background:white;border-bottom-color:var(--blue)}.nav small{display:none}
+.main{padding:22px 15px 28px}.crumb{margin-bottom:14px}h1{font-size:27px}.head{align-items:flex-start;gap:10px;margin-bottom:20px}.head>.btn{padding:9px 11px;font-size:13px}.subtitle{font-size:13px}.metrics{gap:7px;margin-bottom:17px}.metric{padding:12px 9px}.metric span{font-size:11px}.metric strong{font-size:24px}
+.toolbar{padding:12px;gap:8px;flex-wrap:wrap}.search{width:100%}.filter{width:100%}.table thead{display:none}.table,.table tbody,.table tr,.table td{display:block;width:100%}.table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:13px 12px;border-bottom:1px solid var(--line)}.table tbody tr:last-child{border-bottom:0}.table td{border:0;padding:2px 0!important;font-size:13px}.table td:first-child{grid-column:1;grid-row:1/3;align-self:center}.table td:nth-child(2){grid-column:1;grid-row:3;padding-left:51px!important;color:var(--muted)}.table td:nth-child(3){grid-column:2;grid-row:1;text-align:right}.table td:nth-child(4){grid-column:2;grid-row:2;text-align:right}.table td:nth-child(5){grid-column:2;grid-row:3;text-align:right}.edit-link{min-height:36px;padding:2px 0}.tablefooter{font-size:12px;padding:11px 12px}
+.profile{padding:17px 14px}.profile .avatar{width:46px;height:46px;font-size:17px}.profile-text h2{font-size:18px}.tabs{gap:0;overflow:auto;padding:0 8px;scrollbar-width:thin}.tabs button{flex:none;padding:13px 10px;font-size:13px;white-space:nowrap}
+.content{padding:19px 14px}.fields{grid-template-columns:1fr;gap:15px}.field.full{grid-column:auto}.actions{padding:13px 14px;flex-wrap:wrap}.actions>span{width:100%}.actions>div{width:100%}.actions .btn{flex:1}.perm-head{align-items:flex-start;flex-direction:column}.perm-row{padding:12px}.perm-row label{font-size:13px}.rolegrid{gap:9px}.rolecard{padding:14px;min-height:120px}.rolecard strong{font-size:15px}.scope-row{grid-template-columns:1fr}.future{padding:20px 15px}.log{flex-direction:column;gap:4px}
+}
+@media(max-width:365px){.main{padding-inline:10px}.head{flex-wrap:wrap}.demo{display:none}}
+
+.compactmetrics{display:flex;flex-wrap:wrap;gap:5px 17px;color:var(--muted);font-size:12px;margin:-12px 0 16px;padding:0 1px}.compactmetrics b{color:var(--ink)}
+.crumb .backbtn{border:1px solid var(--line);background:white;color:var(--blue);padding:7px 11px;border-radius:7px;min-height:36px;font-weight:650}.module-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:15px 19px;border-bottom:1px solid var(--line)}.module-row:last-child{border:0}.module-row .subtitle{margin-top:2px}.actionedit{display:flex;align-items:end;gap:12px;padding:9px 0}.actionedit .field{flex:1}.actionedit small{color:var(--muted);padding:12px 3px}.table tbody tr:nth-child(even){background:#f7f8fc}.head .subtitle:empty{display:none}.nav small{display:none}
+@media(max-width:760px){.main{padding:14px 12px 22px}.crumb{margin-bottom:9px}.head{margin-bottom:12px;align-items:center}.compactmetrics{margin:0 0 12px;gap:5px 11px;font-size:11px}.toolbar{padding:8px;gap:6px}.table tbody tr{padding:9px 11px;gap:1px 8px}.table td:nth-child(2){padding-left:0!important}.person{gap:0}.profile{padding:12px 14px}.content{padding:16px 14px}.module-row{padding:12px;gap:6px 10px;grid-template-columns:minmax(0,1fr) auto}.module-row .edit-link{grid-column:2;grid-row:2}.module-row>div{grid-row:1/3}.module-row .status{font-size:11px}.module-row .subtitle{font-size:12px}.actionedit{gap:6px}.actions{padding:12px 14px}}
+</style>
+<link rel="stylesheet" href="../../assets/menu.css"><script src="../../assets/modulos.js"></script><script defer src="../../assets/core.js"></script><script defer src="../../assets/ui.js"></script><script defer src="../../assets/menu.js"></script></head>
+<body>
+<header class="tutto-global"><a href="../index.html">TuttoOS.</a><small>Prueba local</small></header><nav id="tutto-menu" aria-label="Módulos"></nav>
+<div class="layout">
+<aside class="sidebar"><div class="side-title">Configuración</div><nav class="nav" id="nav" aria-label="Configuración"></nav><div class="side-bottom">Tuttovinilos C.A.<br>Entorno de demostración</div></aside>
+<main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=x=>JSON.parse(JSON.stringify(x));
+const id=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
+const key='tuttoos.config.demo.v3';
+const sections=[['employees','Empleados'],['roles','Roles y permisos'],['modules','Módulos'],['catalogs','Catálogos'],['coreaudit','Eventos Core'],['attendance','Asistencia'],['security','Seguridad'],['audit','Auditoría'],['company','Empresa'],['integrations','Integraciones'],['backups','Respaldos']];
+const future={
+ attendance:['Asistencia',['Horarios y turnos por empleado','Registro de entradas, salidas y tardanzas','Correcciones justificadas y exportación']],
+ security:['Seguridad',['Autenticación real y recuperación de acceso','Sesiones activas y revocación','Biometría y dispositivos (fase posterior)']],
+ company:['Empresa',['Datos fiscales y de contacto','Identidad visual, moneda y reglas generales']],
+ integrations:['Integraciones',['WhatsApp y notificaciones','Servicios de IA y claves protegidas en servidor']],
+ backups:['Respaldos',['Exportación autorizada','Historial de copias y restauración verificada']]
+};
+
+const legacyLabels={puede_pedidos:'Pedidos',puede_clientes:'Clientes',puede_materiales:'Materiales',puede_estadisticas:'Estadísticas',puede_configuracion:'Configuración',puede_modificar_operador:'Modificar operador',puede_modificar_cantidad:'Modificar cantidad',puede_marketing:'Marketing',puede_cotizador:'Cotizador',puede_organizador:'Organizador',puede_label:'Etiquetas',puede_precios:'Precios',puede_compras:'Compras',puede_contabilidad:'Contabilidad',puede_ver_deudas_estadisticas:'Ver deudas en estadísticas'};
+const sourceEmployees=[{"nombre":"Empleado de prueba 1","rol":"Supervisor","activo":true,"cuenta_vinculada":false,"puede_pedidos":false,"puede_clientes":false,"puede_materiales":false,"puede_estadisticas":false,"puede_configuracion":false,"puede_modificar_operador":false,"puede_modificar_cantidad":false,"puede_marketing":false,"puede_cotizador":false,"puede_organizador":false,"puede_label":false,"puede_precios":false,"puede_compras":false,"puede_contabilidad":false,"puede_ver_deudas_estadisticas":false},{"nombre":"Empleado de prueba 2","rol":"Operador","activo":true,"cuenta_vinculada":false,"puede_pedidos":false,"puede_clientes":false,"puede_materiales":false,"puede_estadisticas":false,"puede_configuracion":false,"puede_modificar_operador":false,"puede_modificar_cantidad":false,"puede_marketing":false,"puede_cotizador":false,"puede_organizador":false,"puede_label":false,"puede_precios":false,"puede_compras":false,"puede_contabilidad":false,"puede_ver_deudas_estadisticas":false},{"nombre":"Empleado de prueba 3","rol":"Administración","activo":true,"cuenta_vinculada":false,"puede_pedidos":false,"puede_clientes":false,"puede_materiales":false,"puede_estadisticas":false,"puede_configuracion":false,"puede_modificar_operador":false,"puede_modificar_cantidad":false,"puede_marketing":false,"puede_cotizador":false,"puede_organizador":false,"puede_label":false,"puede_precios":false,"puede_compras":false,"puede_contabilidad":false,"puede_ver_deudas_estadisticas":false}];
+const roles=['Sin asignar','Dirección','Administración','Ventas','Impresión','Fabricación','Diseño','Marketing','Logística'];
+const defaultModules=[
+ {id:'login',name:'Login',route:'',enabled:true,stage:'En desarrollo',system:true,actions:[]},
+ {id:'config',name:'Configuración',route:'',enabled:true,stage:'En desarrollo',system:true,actions:[{id:'employees',name:'Gestionar empleados',restricted:true},{id:'roles',name:'Gestionar roles y permisos',restricted:true},{id:'modules',name:'Gestionar módulos',restricted:true},{id:'audit',name:'Consultar auditoría',restricted:true},{id:'catalogs',name:'Administrar catálogos',restricted:true},{id:'coreaudit',name:'Consultar eventos Core',restricted:true}]}
+];
+defaultModules[0].route='/app/login/';defaultModules[1].route='/app/configuracion/';for(const m of window.TuttoModules||[])if(!defaultModules.some(x=>x.id===m.id))defaultModules.push(m);
+const accessKey=m=>'module:'+m.id;
+const actionKey=(m,a)=>accessKey(m)+':'+a.id;
+function groups(){return state.modules.filter(m=>m.id!=='login').map(m=>[m.name+(m.enabled?'':' (deshabilitado)'),[[accessKey(m),'Acceder al módulo',null,m.id==='config',m.enabled],...m.actions.map(a=>[actionKey(m,a),a.name,accessKey(m),!!a.restricted,m.enabled])]])}
+function permissions(){return groups().flatMap(g=>g[1])}
+function seed(){
+ const templates=Object.fromEntries(roles.map(r=>[r,{}]));
+ templates['Dirección']={'module:config':true,...Object.fromEntries(defaultModules[1].actions.map(a=>[actionKey(defaultModules[1],a),true]))};
+ return {modules:clone(defaultModules),roles:templates,employees:sourceEmployees.map((e,i)=>({id:'demo-'+i,name:e.nombre,sourceRole:e.rol,legacyAccount:e.cuenta_vinculada,legacyPermissions:Object.fromEntries(Object.keys(legacyLabels).map(k=>[k,!!e[k]])),username:'',role:'Sin asignar',active:e.activo,access:false,email:'',phone:'',document:'',emergencyName:'',emergencyPhone:'',department:'',position:'',joined:'',schedule:'',overrides:{}})),logs:[]};
+}
+
+const safeLocal=['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname);
+let state=seed(), storageWarning=false;
+if(safeLocal){try{const stored=localStorage.getItem(key);if(stored){const parsed=JSON.parse(stored);if(Array.isArray(parsed.employees)&&Array.isArray(parsed.logs)&&Array.isArray(parsed.modules)&&parsed.roles&&roles.every(r=>parsed.roles[r]))state=parsed;}}catch{storageWarning=true;}}
+for(const m of defaultModules){const existing=state.modules.find(x=>x.id===m.id);if(!existing)state.modules.push(clone(m));else {if(!existing.route)existing.route=m.route;existing.actions=existing.actions||[];for(const a of m.actions||[])if(!existing.actions.some(x=>x.id===a.id))existing.actions.push(clone(a));}}
+let section='employees',draft=null,original=null,tab='personal',roleDraft=null,roleName='',moduleDraft=null,moduleOriginal=null,query='',filter='all',toastTimer;
+function toast(msg){$('#toast').textContent=msg;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4200)}
+function persist(){if(!safeLocal)return false;try{localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}}
+function log(action,subject){state.logs.unshift({action,subject,when:new Date().toISOString()});state.logs=state.logs.slice(0,300)}
+function saved(){const ok=persist();if(ok&&window.TuttoCore)try{TuttoCore.record("config","Configuración actualizada")}catch{};window.dispatchEvent(new Event("tutto:modules"));toast(ok?'Cambios de prueba guardados en este navegador.':'Cambios de prueba en memoria; no se conservarán al recargar.')}
+function date(s){return new Date(s).toLocaleString('es-VE',{dateStyle:'short',timeStyle:'short'})}
+function initials(n){return n.replace(/^Demo · /,'').trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase()||'N'}
+function dirty(){return !!(draft&&JSON.stringify(draft)!==JSON.stringify(original)||roleDraft&&JSON.stringify(roleDraft)!==JSON.stringify(state.roles[roleName])||moduleDraft&&JSON.stringify(moduleDraft)!==JSON.stringify(moduleOriginal))}
+function discard(){return !(dirty()||document.querySelector('#corepanel .tc-catalog')?.dataset.dirty==='true')||confirm('Hay cambios sin guardar. ¿Descartarlos?')}
+function navigate(s){if(!discard())return;draft=null;roleDraft=null;moduleDraft=null;moduleOriginal=null;section=s;render()}
+function crumb(label,back=false){return '<div class="crumb">'+(back?'<button class="backbtn" data-back="'+section+'">← Atrás</button><span> / </span>':'')+'<span>'+esc(label)+'</span></div>'}
+function heading(title,desc,button=''){return '<div class="head"><div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(desc)+'</p></div>'+button+'</div>'}
+function render(){
+ $('#nav').innerHTML=sections.map(([s,label])=>'<button type="button" data-nav="'+s+'" class="'+(section===s?'active':'')+'" '+(section===s?'aria-current="page"':'')+'>'+label+(future[s]?'<small>Próx.</small>':'')+'</button>').join('');
+ const main=$('#main');
+ if(section==='employees')main.innerHTML=draft?employeeEditor():employeeList();
+ else if(section==='roles')main.innerHTML=roleDraft?roleEditor():roleList();
+ else if(section==='modules')main.innerHTML=moduleDraft?moduleEditor():moduleList();
+ else if(section==='catalogs'||section==='coreaudit'){main.innerHTML=crumb(section==='catalogs'?'Catálogos':'Eventos Core')+heading(section==='catalogs'?'Catálogos':'Eventos Core','Datos locales de demostración.')+'<div class="panel content" id="corepanel"></div>';const ui=window.TuttoCore?.ui;if(ui)$('#corepanel').append(section==='catalogs'?ui.catalogPanel():ui.historyPanel());}
+ else if(section==='audit')main.innerHTML=crumb('Auditoría')+heading('Auditoría','Historial de cambios realizados en esta demostración.')+'<div class="panel content">'+logList(state.logs)+'</div>';
+ else {let [title,items]=future[section];main.innerHTML=crumb(title)+heading(title,'Módulo previsto para una siguiente etapa.')+'<div class="panel future"><h2>Próxima fase</h2><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="notice">Todavía no está conectado a los datos ni servicios reales de Tuttovinilos.</p></div>'}
+ if(!safeLocal||storageWarning)main.insertAdjacentHTML('afterbegin','<div class="notice">La persistencia está deshabilitada o no disponible. Usa Live Preview local para probar guardado.</div>');
+ if(section==='employees'&&!draft)renderRows();
+}
+function employeeList(){
+ const active=state.employees.filter(e=>e.active).length,access=state.employees.filter(e=>e.active&&e.access).length;
+ return crumb('Empleados')+heading('Empleados','','<button class="btn primary" data-new>＋ Nuevo empleado</button>')+
+ '<div class="compactmetrics"><span>Total: <b>'+state.employees.length+'</b></span><span>Activos: <b>'+active+'</b></span><span>Acceso TuttoOS: <b>'+access+'</b></span></div>'+
+ '<div class="panel"><div class="toolbar"><div class="search"><input aria-label="Buscar empleado" id="query" placeholder="Buscar empleado…" value="'+esc(query)+'"></div><select class="filter" id="filter" aria-label="Filtrar empleados"><option value="all">Todos los estados</option><option value="active">Activos</option><option value="inactive">Inactivos</option><option value="access">Con acceso</option><option value="noaccess">Sin acceso</option></select></div><table class="table"><thead><tr><th>Empleado</th><th>Rol actual / TuttoOS</th><th>Estado laboral</th><th>Acceso al sistema</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="tablefooter" id="count"></div></div><p class="subtitle">Datos originales de Comanda · Accesos de TuttoOS independientes.</p>';
+}
+function renderRows(){
+ $('#filter').value=filter;
+ const q=query.trim().toLowerCase();
+ const matching=state.employees.filter(e=>([e.name,e.username,e.position,e.role].join(' ').toLowerCase().includes(q))&&({all:true,active:e.active,inactive:!e.active,access:e.active&&e.access,noaccess:!e.access||!e.active}[filter]));
+ $('#rows').innerHTML=matching.map(e=>'<tr><td><div class="person"><div><strong>'+esc(e.name)+'</strong><small>'+esc(e.username||'Sin apodo')+'</small></div></div></td><td>'+esc(e.sourceRole||'—')+'<br><small style="color:var(--muted)">TuttoOS: '+esc(e.role)+'</small></td><td><span class="status '+(e.active?'on':'')+'">'+(e.active?'Activo':'Inactivo')+'</span></td><td><span class="status '+(e.active&&e.access?'on':'off')+'">'+(e.active&&e.access?'Habilitado':'Sin acceso')+'</span></td><td><button class="edit-link" data-edit="'+esc(e.id)+'" aria-label="Editar '+esc(e.name)+'">Editar →</button></td></tr>').join('')||'<tr><td colspan="5" class="empty">No se encontraron empleados.</td></tr>';
+ $('#count').textContent=matching.length+' de '+state.employees.length+' empleados';
+}
+function newEmployee(){draft={id:id(),name:'',username:'',role:'Sin asignar',active:true,access:false,email:'',phone:'',document:'',emergencyName:'',emergencyPhone:'',department:'',position:'',joined:'',schedule:'09:00',overrides:{}};original=null;tab='personal';render()}
+function openEmployee(e){draft=clone(e);original=clone(e);tab='personal';render()}
+function field(k,label,type='text',placeholder=''){return '<label class="field"><span>'+label+'</span><input data-field="'+k+'" type="'+type+'" value="'+esc(draft[k])+'" placeholder="'+esc(placeholder)+'" '+(k==='name'?'required':'')+' autocomplete="off"></label>'}
+function toggle(k,title,desc,checked){return '<div class="switchrow"><div><h3>'+title+'</h3><small>'+desc+'</small></div><label class="switch"><input type="checkbox" data-field="'+k+'" aria-label="'+title+'" '+(checked?'checked':'')+'><span class="slider"></span></label></div>'}
+function employeeEditor(){
+ const tabs=[['personal','Datos personales'],['work','Laboral'],['access','Acceso'],['permissions','Permisos'],['legacy','Comanda original'],['history','Historial']];
+ return crumb('Empleados',true)+heading(original?'Ficha del empleado':'Nuevo empleado','Configura la información y el acceso de esta persona.')+
+ '<div class="panel"><div class="profile"><div class="profile-text"><h2>'+esc(draft.name||'Nuevo empleado')+'</h2><p>'+esc(draft.sourceRole?draft.sourceRole+' · TuttoOS: '+draft.role:draft.role)+'</p></div><span class="status '+(draft.active?'on':'')+'">'+(draft.active?'Activo':'Inactivo')+'</span></div><div class="tabs" role="tablist">'+tabs.map(([t,l])=>'<button type="button" role="tab" aria-selected="'+(t===tab)+'" class="'+(t===tab?'active':'')+'" data-tab="'+t+'">'+l+'</button>').join('')+'</div><div class="content" role="tabpanel">'+tabContent()+'</div><div class="actions"><span>Prueba local. No introduzcas claves ni datos personales sensibles.</span><div><button class="btn" data-back="employees">Cancelar</button><button class="btn primary" data-save>Guardar cambios</button></div></div></div>';
+}
+function tabContent(){
+ if(tab==='personal')return '<section class="section"><h2>Información personal</h2><div class="fields">'+field('name','Nombre completo','text','Nombre y apellido')+field('document','Documento de identidad')+field('phone','Teléfono','tel')+field('email','Correo electrónico','email')+'</div></section><section class="section sep"><h2>Contacto de emergencia</h2><div class="fields">'+field('emergencyName','Nombre del contacto')+field('emergencyPhone','Teléfono de emergencia','tel')+'</div></section>';
+ if(tab==='work')return '<section class="section"><h2>Información laboral</h2><div class="fields">'+field('department','Departamento')+field('position','Cargo')+field('joined','Fecha de ingreso','date')+field('schedule','Hora habitual de entrada','time')+'</div></section><section class="section sep"><h2>Estado laboral</h2>'+toggle('active','Empleado activo','Al desactivarlo, el acceso se inhabilita en la maqueta.',draft.active)+'</section>';
+ if(tab==='access')return '<section class="section"><h2>Cuenta de acceso</h2>'+toggle('access','Permitir iniciar sesión','Un empleado puede existir sin acceso a TuttoOS.',draft.active&&draft.access)+'<div class="fields">'+field('username','Apodo / login','text','Ej. operador')+'<label class="field"><span>Rol asignado</span><select data-field="role">'+roles.map(r=>'<option '+(r===draft.role?'selected':'')+'>'+r+'</option>').join('')+'</select></label></div><div class="notice">Esta pantalla no crea cuentas, contraseñas ni PIN reales. El acceso y su revocación se conectarán a la autenticación en una fase siguiente.</div></section>';
+ if(tab==='permissions')return '<div class="section"><div class="perm-head"><div><h2>Permisos individuales</h2><p class="subtitle">Rol base: '+esc(draft.role)+'</p></div><button class="btn" data-reset>Restablecer</button></div>'+permissionRows(false)+'</div>';
+ if(tab==='legacy')return '<section class="section"><h2>Comanda original</h2><p>Consulta de referencia; no concede accesos a TuttoOS.</p><div class="log"><strong>Rol original</strong><span>'+esc(draft.sourceRole||'No disponible')+'</span></div><div class="log"><strong>Cuenta vinculada</strong><span>'+(!draft.sourceRole?'No disponible':draft.legacyAccount?'Sí':'No')+'</span></div>'+ (draft.legacyPermissions?Object.entries(legacyLabels).map(([k,l])=>'<div class="log"><span>'+esc(l)+'</span><span class="status '+(draft.legacyPermissions[k]?'on':'')+'">'+(draft.legacyPermissions[k]?'Permitido':'No permitido')+'</span></div>').join(''):'<p>Sin datos originales.</p>')+'</section>';
+ return '<section class="section"><h2>Actividad de este empleado</h2><p>Registro de cambios guardados en la prueba local.</p>'+logList(state.logs.filter(l=>l.employeeId===draft.id))+'</section>';
+}
+function raw(k,roleMode){return roleMode?Boolean(roleDraft[k]):Object.hasOwn(draft.overrides,k)?Boolean(draft.overrides[k]):Boolean(state.roles[draft.role][k])}
+
+function effective(k,roleMode){const p=permissions().find(x=>x[0]===k),r=roleMode?roleName:draft.role;return !!p&&p[4]&&(!p[3]||r==='Dirección')&&raw(k,roleMode)&&(!p[2]||effective(p[2],roleMode))}
+function permissionRows(roleMode){const r=roleMode?roleName:draft.role;return groups().map(([g,items])=>'<div class="perm-group"><h3>'+esc(g)+'</h3>'+items.map(([k,label,parent,restricted,enabled])=>{const lock=!enabled||restricted&&r!=='Dirección'||parent&&!effective(parent,roleMode);const own=!roleMode&&Object.hasOwn(draft.overrides,k);return '<div class="perm-row '+(lock?'disabled':'')+'"><label for="p-'+esc(k)+'">'+esc(label)+(own?'<span class="tag">Personalizado</span>':'')+(!enabled?'<small>Módulo deshabilitado</small>':restricted&&r!=='Dirección'?'<small>Reservado a Dirección</small>':parent&&!effective(parent,roleMode)?'<small>Requiere acceso al módulo</small>':'')+'</label><input id="p-'+esc(k)+'" type="checkbox" data-perm="'+esc(k)+'" '+(effective(k,roleMode)?'checked':'')+' '+(lock?'disabled':'')+'></div>'}).join('')+'</div>').join('')||'<p>No hay módulos configurados.</p>'}
+function moduleList(){return crumb('Módulos')+heading('Módulos','','<button class="btn primary" data-new-module>+ Nuevo módulo</button>')+'<div class="panel">'+state.modules.map(m=>'<div class="module-row"><div><strong>'+esc(m.name)+'</strong><p class="subtitle">'+esc(m.stage)+' · '+(m.id==='login'?'Autenticación':m.actions.length+' permisos específicos')+(m.route?' · '+esc(m.route):'')+'</p></div><span class="status '+(m.enabled?'on':'')+'">'+(m.enabled?'Habilitado':'Deshabilitado')+'</span><button class="edit-link" data-edit-module="'+esc(m.id)+'">Editar →</button></div>').join('')+'</div><p class="subtitle">Los permisos se generan desde este catálogo. Registrar un módulo no crea su página ni activa acceso real.</p>'}
+function openModule(m){moduleOriginal=m?clone(m):null;moduleDraft=m?clone(m):{id:id(),name:'',route:'',enabled:false,stage:'En desarrollo',system:false,actions:[]};render()}
+function moduleEditor(){let m=moduleDraft;return crumb('Módulos',true)+heading(moduleOriginal?'Editar módulo':'Nuevo módulo','')+'<div class="panel"><div class="content"><div class="fields"><label class="field"><span>Nombre</span><input data-module-field="name" value="'+esc(m.name)+'" '+(m.system?'disabled':'')+'></label><label class="field"><span>Ruta (opcional)</span><input data-module-field="route" placeholder="/app/pedidos/" value="'+esc(m.route)+'" '+(m.system?'disabled':'')+'></label><label class="field"><span>Estado de desarrollo</span><select data-module-field="stage">'+['En desarrollo','Disponible','Planificado','Prueba local'].map(v=>'<option '+(v===m.stage?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><div class="switchrow"><div><h3>Habilitar permisos</h3><small>Muestra el módulo en navegación si tiene ruta válida. La página debe existir.</small></div><label class="switch"><input type="checkbox" data-module-field="enabled" '+(m.enabled?'checked':'')+' '+(m.system?'disabled':'')+'><span class="slider"></span></label></div>'+ (m.id==='login'?'<p class="notice">Login es parte de la autenticación y no se asigna como permiso por rol.</p>':'<section class="section sep"><div class="perm-head"><h2>Permisos específicos</h2><button class="btn" data-add-action>+ Añadir</button></div>'+m.actions.map((a,i)=>'<div class="actionedit"><label class="field"><span>Nombre del permiso</span><input data-action-name="'+i+'" value="'+esc(a.name)+'" '+(a.restricted?'disabled':'')+'></label>'+ (a.restricted?'<small>Dirección</small>':'<button class="btn danger" data-remove-action="'+i+'">Quitar</button>')+'</div>').join('')+'</section>')+'</div><div class="actions"><span>Prueba local</span><div><button class="btn" data-back="modules">Cancelar</button><button class="btn primary" data-save-module>Guardar</button></div></div></div>'}
+function saveModule(){let m=moduleDraft;m.name=m.name.trim();m.route=m.route.trim();m.actions.forEach(a=>a.name=a.name.trim());if(!m.name||m.actions.some(a=>!a.name)){toast('Completa todos los nombres.');return}if(state.modules.some(x=>x.id!==m.id&&x.name.toLowerCase()===m.name.toLowerCase())){toast('El módulo ya existe.');return}if((m.enabled||m.route)&&!/^\/app\/[a-zA-Z0-9_-]+\/$/.test(m.route)){toast('Usa una ruta como /app/pedidos/ (con barra final).');return}if(m.route&&state.modules.some(x=>x.id!==m.id&&x.route===m.route)){toast('La ruta ya existe.');return}if(new Set(m.actions.map(a=>a.name.toLowerCase())).size!==m.actions.length){toast('No repitas nombres de permisos.');return}let i=state.modules.findIndex(x=>x.id===m.id);if(i<0)state.modules.push(clone(m));else state.modules[i]=clone(m);let valid=new Set(permissions().map(p=>p[0]));for(let mapping of [...Object.values(state.roles),...state.employees.map(e=>e.overrides)])for(let k of Object.keys(mapping))if(!valid.has(k))delete mapping[k];log(i<0?'Módulo creado':'Módulo actualizado',m.name);moduleDraft=null;moduleOriginal=null;render();saved()}
+
+function roleList(){return crumb('Roles y permisos')+heading('Roles y permisos','Plantillas de acceso por responsabilidad. Ajusta cada empleado cuando sea necesario.')+'<div class="notice">Los permisos nuevos empiezan desactivados. Los accesos originales de Comanda son solo una referencia.</div><div class="rolegrid">'+roles.map(r=>'<button class="rolecard" data-role="'+r+'"><strong>'+r+'</strong><small>'+state.employees.filter(e=>e.role===r).length+' empleados · '+permissions().filter(([k])=>state.roles[r][k]).length+' permisos base</small><span>Configurar permisos →</span></button>').join('')+'</div>'}
+function roleEditor(){return crumb('Roles y permisos',true)+heading(roleName,'Plantilla de permisos para este rol.')+'<div class="panel"><div class="content"><div class="notice">Al guardar, los cambios se reflejarán en los empleados con este rol, excepto donde exista un permiso individual personalizado. Solo en esta demostración.</div>'+permissionRows(true)+'</div><div class="actions"><span>Sin conexión a Supabase.</span><div><button class="btn" data-back="roles">Cancelar</button><button class="btn primary" data-save-role>Guardar rol</button></div></div></div>'}
+function logList(logs){return logs.length?logs.map(l=>'<div class="log"><div><strong>'+esc(l.action)+'</strong><small>'+esc(l.subject)+'</small></div><small>'+esc(date(l.when))+'</small></div>').join(''):'<div class="empty">No hay cambios registrados todavía.</div>'}
+function saveEmployee(){
+ draft.name=draft.name.trim();draft.username=draft.username.trim().normalize('NFC');
+ if(!draft.name){tab='personal';render();$('#main [data-field=name]').focus();toast('El nombre es obligatorio.');return}
+ if(!draft.active)draft.access=false;
+ if(draft.username&&!/^[\p{L}\p{N}._-]+$/u.test(draft.username)){tab='access';render();toast('Usa letras, números, puntos, guiones o guiones bajos.');return}
+ if(draft.access&&!draft.username){tab='access';render();$('#main [data-field=username]').focus();toast('Indica un apodo para habilitar el acceso.');return}
+ if(draft.username&&state.employees.some(e=>e.id!==draft.id&&e.username.normalize('NFC').toLowerCase()===draft.username.normalize('NFC').toLowerCase())){tab='access';render();toast('Ese apodo ya existe.');return}
+ if(draft.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)){tab='personal';render();toast('Revisa el correo electrónico.');return}
+ const i=state.employees.findIndex(e=>e.id===draft.id);
+ if(i<0)state.employees.push(clone(draft));else state.employees[i]=clone(draft);
+ log(i<0?'Empleado creado':'Ficha actualizada',draft.name);state.logs[0].employeeId=draft.id;draft=null;original=null;render();saved();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-new-module')){openModule(null);return}
+ if(b.dataset.editModule){openModule(state.modules.find(m=>m.id===b.dataset.editModule));return}
+ if(b.hasAttribute('data-add-action')){moduleDraft.actions.push({id:id(),name:'',restricted:false});render();return}
+ if(b.hasAttribute('data-remove-action')){let i=Number(b.dataset.removeAction);if(!moduleDraft.actions[i].restricted&&confirm('¿Quitar este permiso? Al guardar se perderán sus asignaciones.')){moduleDraft.actions.splice(i,1);render()}return}
+ if(b.hasAttribute('data-save-module')){saveModule();return}
+ if(b.dataset.nav){navigate(b.dataset.nav);return}
+ if(b.dataset.back){navigate(b.dataset.back);return}
+ if(b.hasAttribute('data-new')){newEmployee();return}
+ if(b.dataset.edit){openEmployee(state.employees.find(x=>x.id===b.dataset.edit));return}
+ if(b.dataset.tab){tab=b.dataset.tab;render();return}
+ if(b.hasAttribute('data-save')){saveEmployee();return}
+ if(b.hasAttribute('data-reset')){if(confirm('¿Quitar los permisos personalizados y volver al rol base?')){draft.overrides={};render()}return}
+ if(b.dataset.role){roleName=b.dataset.role;roleDraft=clone(state.roles[roleName]);render();return}
+ if(b.hasAttribute('data-save-role')){state.roles[roleName]=clone(roleDraft);log('Rol actualizado',roleName);roleDraft=null;render();saved()}
+});
+document.addEventListener('input',e=>{
+ if(moduleDraft&&e.target.hasAttribute('data-action-name')){moduleDraft.actions[Number(e.target.dataset.actionName)].name=e.target.value;return}
+ if(moduleDraft&&e.target.dataset.moduleField&&e.target.type!=='checkbox'&&e.target.tagName!=='SELECT'){moduleDraft[e.target.dataset.moduleField]=e.target.value;return}
+ if(e.target.id==='query'){query=e.target.value;renderRows();return}
+ if(draft&&e.target.dataset.field&&e.target.type!=='checkbox'&&e.target.tagName!=='SELECT')draft[e.target.dataset.field]=e.target.value
+});
+document.addEventListener('change',e=>{
+ const t=e.target;if(moduleDraft&&t.dataset.moduleField){moduleDraft[t.dataset.moduleField]=t.type==='checkbox'?t.checked:t.value;return}if(t.id==='filter'){filter=t.value;renderRows();return}
+ if(t.dataset.perm){let k=t.dataset.perm;if(roleDraft)roleDraft[k]=t.checked;else if(draft){const base=Boolean(state.roles[draft.role][k]);if(t.checked===base)delete draft.overrides[k];else draft.overrides[k]=t.checked}render();document.getElementById('p-'+k)?.focus();return}
+ if(draft&&t.dataset.field){const k=t.dataset.field;
+ if(k==='role'&&draft.role!==t.value){if(Object.keys(draft.overrides).length&&!confirm('Cambiar el rol elimina los permisos personalizados. ¿Continuar?')){t.value=draft.role;return}draft.role=t.value;draft.overrides={};render();return}
+ if(t.type==='checkbox'){if(k==='access'&&t.checked&&!draft.active){toast('Activa primero el estado laboral.');t.checked=false;return}draft[k]=t.checked;if(k==='active'&&!draft.active)draft.access=false;render()}else draft[k]=t.value
+ }
+});
+window.addEventListener('beforeunload',e=>{if(dirty()||document.querySelector('[data-dirty=true]')){e.preventDefault();e.returnValue=''}});
+if(safeLocal){persist();render()}else{document.querySelector('.layout').innerHTML='<main class="main"><h1>Prueba exclusivamente local</h1><p class="subtitle">Abre este archivo con Live Preview en tu computadora. No publicar el código de demostración.</p></main>';}
+</script>
+</body>
+</html>
