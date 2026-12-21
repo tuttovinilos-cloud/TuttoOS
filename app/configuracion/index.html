@@ -106,7 +106,7 @@ input:focus,select:focus{border-color:#6480ed;outline:none;box-shadow:0 0 0 3px 
 .crumb .backbtn{border:1px solid var(--line);background:white;color:var(--blue);padding:7px 11px;border-radius:7px;min-height:36px;font-weight:650}.module-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:15px 19px;border-bottom:1px solid var(--line)}.module-row:last-child{border:0}.module-row .subtitle{margin-top:2px}.actionedit{display:flex;align-items:end;gap:12px;padding:9px 0}.actionedit .field{flex:1}.actionedit small{color:var(--muted);padding:12px 3px}.table tbody tr:nth-child(even){background:#f7f8fc}.head .subtitle:empty{display:none}.nav small{display:none}
 @media(max-width:760px){.main{padding:14px 12px 22px}.crumb{margin-bottom:9px}.head{margin-bottom:12px;align-items:center}.compactmetrics{margin:0 0 12px;gap:5px 11px;font-size:11px}.toolbar{padding:8px;gap:6px}.table tbody tr{padding:9px 11px;gap:1px 8px}.table td:nth-child(2){padding-left:0!important}.person{gap:0}.profile{padding:12px 14px}.content{padding:16px 14px}.module-row{padding:12px;gap:6px 10px;grid-template-columns:minmax(0,1fr) auto}.module-row .edit-link{grid-column:2;grid-row:2}.module-row>div{grid-row:1/3}.module-row .status{font-size:11px}.module-row .subtitle{font-size:12px}.actionedit{gap:6px}.actions{padding:12px 14px}}
 </style>
-<link rel="stylesheet" href="../../assets/menu.css"><script src="../../assets/modulos.js"></script><script defer src="../../assets/core.js"></script><script defer src="../../assets/ui.js"></script><script defer src="../../assets/menu.js"></script></head>
+<link rel="stylesheet" href="../../assets/menu.css"><script src="../../assets/modulos.js"></script><script src="../../assets/core.js"></script><script defer src="../../assets/ui.js"></script><script defer src="../../assets/menu.js"></script></head>
 <body>
 <header class="tutto-global"><a href="../index.html">TuttoOS.</a><small>Prueba local</small></header><nav id="tutto-menu" aria-label="Módulos"></nav>
 <div class="layout">
@@ -148,13 +148,13 @@ function seed(){
  return {modules:clone(defaultModules),roles:templates,employees:sourceEmployees.map((e,i)=>({id:'demo-'+i,name:e.nombre,sourceRole:e.rol,legacyAccount:e.cuenta_vinculada,legacyPermissions:Object.fromEntries(Object.keys(legacyLabels).map(k=>[k,!!e[k]])),username:'',role:'Sin asignar',active:e.activo,access:false,email:'',phone:'',document:'',emergencyName:'',emergencyPhone:'',department:'',position:'',joined:'',schedule:'',overrides:{}})),logs:[]};
 }
 
-const safeLocal=['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname);
+const safeLocal=!!window.TuttoCore?.local;
 let state=seed(), storageWarning=false;
-if(safeLocal){try{const stored=localStorage.getItem(key);if(stored){const parsed=JSON.parse(stored);if(Array.isArray(parsed.employees)&&Array.isArray(parsed.logs)&&Array.isArray(parsed.modules)&&parsed.roles&&roles.every(r=>parsed.roles[r]))state=parsed;}}catch{storageWarning=true;}}
+if(safeLocal){try{const stored=TuttoCore.storage().getItem(key);if(stored){const parsed=JSON.parse(stored);if(Array.isArray(parsed.employees)&&Array.isArray(parsed.logs)&&Array.isArray(parsed.modules)&&parsed.roles&&roles.every(r=>parsed.roles[r]))state=parsed;}}catch{storageWarning=true;}}
 for(const m of defaultModules){const existing=state.modules.find(x=>x.id===m.id);if(!existing)state.modules.push(clone(m));else {if(!existing.route)existing.route=m.route;existing.actions=existing.actions||[];for(const a of m.actions||[])if(!existing.actions.some(x=>x.id===a.id))existing.actions.push(clone(a));}}
 let section='employees',draft=null,original=null,tab='personal',roleDraft=null,roleName='',moduleDraft=null,moduleOriginal=null,query='',filter='all',toastTimer;
 function toast(msg){$('#toast').textContent=msg;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4200)}
-function persist(){if(!safeLocal)return false;try{localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}}
+function persist(){if(!safeLocal)return false;try{TuttoCore.storage().setItem(key,JSON.stringify(state));return true}catch{return false}}
 function log(action,subject){state.logs.unshift({action,subject,when:new Date().toISOString()});state.logs=state.logs.slice(0,300)}
 function saved(){const ok=persist();if(ok&&window.TuttoCore)try{TuttoCore.record("config","Configuración actualizada")}catch{};window.dispatchEvent(new Event("tutto:modules"));toast(ok?'Cambios de prueba guardados en este navegador.':'Cambios de prueba en memoria; no se conservarán al recargar.')}
 function date(s){return new Date(s).toLocaleString('es-VE',{dateStyle:'short',timeStyle:'short'})}
@@ -262,7 +262,7 @@ document.addEventListener('change',e=>{
  }
 });
 window.addEventListener('beforeunload',e=>{if(dirty()||document.querySelector('[data-dirty=true]')){e.preventDefault();e.returnValue=''}});
-if(safeLocal){persist();render()}else{document.querySelector('.layout').innerHTML='<main class="main"><h1>Prueba exclusivamente local</h1><p class="subtitle">Abre este archivo con Live Preview en tu computadora. No publicar el código de demostración.</p></main>';}
+if(safeLocal){persist();render();if(TuttoCore.webDemo){const note=document.createElement('p');note.className='notice';note.textContent='Demostración web: solo datos ficticios. Los cambios duran mientras mantengas esta pestaña. No introducir datos reales.';document.querySelector('.layout').before(note)}}else{document.querySelector('.layout').innerHTML='<main class="main"><h1>Prueba exclusivamente local</h1><p class="subtitle">Abre este archivo con Live Preview en tu computadora. No publicar el código de demostración.</p></main>';}
 </script>
 </body>
 </html>
