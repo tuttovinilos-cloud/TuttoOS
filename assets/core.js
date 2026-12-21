@@ -1,7 +1,7 @@
 (()=>{'use strict';
-const local=['localhost','127.0.0.1','[::1]','::1'].includes(location.hostname), prefix='tuttoos.core.v2.', configKey='tuttoos.config.demo.v3';
-const read=(k,f)=>{if(!local)return f;try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-const write=(k,v)=>{if(!local)throw Error('Solo disponible en prueba local');localStorage.setItem(k,JSON.stringify(v))};
+const isLocal=['localhost','127.0.0.1','[::1]','::1'].includes(location.hostname), webDemo=location.protocol==='https:'&&['tuttovinilos.com','www.tuttovinilos.com'].includes(location.hostname), local=isLocal||webDemo, mode=isLocal?'development':webDemo?'demo':'disabled', storage=()=>isLocal?localStorage:sessionStorage, prefix='tuttoos.core.v2.', configKey='tuttoos.config.demo.v3';
+const read=(k,f)=>{if(!local)return f;try{return JSON.parse(storage().getItem(k))??f}catch{return f}};
+const write=(k,v)=>{if(!local)throw Error('Solo disponible en prueba local');storage().setItem(k,JSON.stringify(v))};
 const emit=name=>window.dispatchEvent(new Event('tutto:'+name));
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -34,5 +34,5 @@ const setPreferences=p=>{write(prefix+'preferences',{compact:!!p.compact});emit(
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,fn)=>{const b=node('button',text,'tc-button');b.type='button';b.addEventListener('click',fn);return b};
 const dialog=(title,content)=>{const d=node('dialog',null,'tc-dialog');const h=node('h2',title);h.id='tc-title-'+uid();d.setAttribute('aria-labelledby',h.id);d.append(h,content,button('Cerrar',()=>{if(!d.querySelector('[data-dirty=true]')||confirm('¿Descartar cambios sin guardar?'))d.close()}));d.addEventListener('cancel',e=>{if(d.querySelector('[data-dirty=true]')&&!confirm('¿Descartar cambios sin guardar?'))e.preventDefault()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d};
-window.TuttoCore={version:'2.2.0',local,modules,url,root,validRoute,catalogs,catalogRecords,catalogSave,setCatalog,uid,normalize,notifications,notify,markRead,audit,record,session,signIn,signOut,preferences,setPreferences,ui:{node,button,dialog},emit};
+window.TuttoCore={version:'2.3.1',local,isLocal,webDemo,mode,storage,modules,url,root,validRoute,catalogs,catalogRecords,catalogSave,setCatalog,uid,normalize,notifications,notify,markRead,audit,record,session,signIn,signOut,preferences,setPreferences,ui:{node,button,dialog},emit};
 })();
