@@ -13,7 +13,7 @@ const url=m=>{if(!validRoute(m.route))throw Error('Ruta inválida');return new U
 const defaults={
  naturaleza_cliente:['Empresa','Persona natural'], categorias_cliente:[],funciones_contacto:['Solicitar pedidos','Recibir cotizaciones','Autorizar trabajos','Coordinar entregas','Facturación','Pagos'],
  monedas:['USD','VES'],modalidades_pago:['DIVISA','BCV'],metodos_pago:['Efectivo','Transferencia','Zelle','Pago móvil'],unidades_medida:['unidad','m','m²','cm','mm'],
- departamentos:[],tipos_entrega:['Retiro','Entrega'],tipos_documento:[],estados_operativos:[]
+ departamentos:[],tipos_entrega:['Por definir','Retiro','Delivery','Envío'],materiales:[],tipos_impresion:[],tipos_documento:[],estados_operativos:[]
 };
 const validKey=k=>/^[a-z][a-z0-9_]{0,49}$/.test(k)&&!['constructor','prototype'].includes(k);
 const catalogRecords=()=>{const legacy=read(prefix+'catalogs',{}),stored=read(prefix+'catalogRecords',{}),out={};for(const k of new Set([...Object.keys(defaults),...Object.keys(legacy),...Object.keys(stored)])){if(!validKey(k))continue;const old=Array.isArray(legacy[k])?legacy[k]:defaults[k]||[];out[k]=Array.isArray(stored[k])?stored[k].filter(r=>r&&typeof r.id==='string'&&typeof r.label==='string'):old.filter(v=>typeof v==='string'&&v.trim()).map((label,i)=>({id:k+':legacy:'+i,label,active:true}));}return out};
