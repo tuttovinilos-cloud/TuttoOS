@@ -198,8 +198,9 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 .nulo .cab{text-decoration:line-through;color:var(--suave)}.hacer em.vd{color:#11683a}.hacer em.rj{color:#a81c1c}
 .hacer{flex-direction:column;align-items:stretch;text-align:center;max-width:none}
 #toast:not(:popover-open){display:none}
-@media(max-width:480px){.menu{gap:4px;padding-inline:6px}.menu a{padding:0 6px;font-size:12.5px}}
-@media(max-width:350px){.menu a{padding:0 3px;font-size:11px}}
+@media(max-width:480px){.menu{gap:3px;padding-inline:5px}.menu a{padding:0 4px;font-size:12px}}
+@media(max-width:389px){.menu a{font-size:11.3px}}
+@media(max-width:350px){.menu a{padding:0 2px;font-size:10.4px}}
 .aviso button{border:0;background:none;padding:4px 6px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:inherit}
 .mas{display:block;width:calc(100% - 24px);max-width:420px;margin:12px auto}
 /* ---------- Entrada ---------- */

@@ -3,7 +3,8 @@
 const PERMISOS = [
   ['Pedidos y proyectos', { crear: 'Montar pedidos y proyectos', operador: 'Elegir quién es el operador', metros: 'Poner y corregir metros', pasos: 'Marcar pasos de un proyecto', estado: 'Cambiar el estatus de cualquiera', datos: 'Corregir después de los 5 minutos' }],
   ['Dinero', { precio: 'Poner montos y precios', confirmar: 'Confirmar pagos', anular: 'Anular pagos' }],
-  ['Clientes', { clientes: 'Entrar a Clientes', desactivar: 'Desactivar clientes' }]
+  ['Clientes', { clientes: 'Entrar a Clientes', desactivar: 'Desactivar clientes' }],
+  ['Estadística', { estadisticas: 'Entrar a Estadística', cuentas: 'Ver ahí las cuentas por cobrar' }]
 ];
 const NOMBRES = Object.assign({}, ...PERMISOS.map(x => x[1]));
 const ENTRADA = '09:00';

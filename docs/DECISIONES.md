@@ -95,6 +95,13 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Pedidos y proyectos comparten la cuenta del cliente. Al abonar se elige qué se paga primero; lo que sobra pasa al otro grupo y lo último queda a favor. Dentro de cada grupo, primero lo más viejo.
 - Un pago mayor que la deuda pide confirmación.
 
+## Estadística
+
+- Muestra lo mismo que Comanda: metros, trabajos tomados, pendientes, clientes nuevos, clientes por cantidad y recurrentes, y metros por mes y por año. Abre en el mes actual.
+- Todo se puede ver junto, solo pedidos o solo proyectos. Los pedidos se miden en metros; los proyectos, por sus trabajos.
+- Entran el administrador y el supervisor. "Cuentas por cobrar" tiene un permiso aparte.
+- El saldo a favor se descuenta en su misma cuenta: primero de los pedidos y luego de los proyectos.
+
 ## Base de datos y acceso
 
 - TuttoOS tiene su propia base, separada de Comanda. Todo lo que se cambia en la página se guarda ahí (`recursos/nube.js`). Las reglas están en `base/`.
@@ -122,8 +129,9 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 3. Proyecto
 4. Configuración
 5. Base de datos e inicio de sesión (en prueba)
-6. Etiquetas y entrega
-7. Cotizador, compras, contabilidad y estadísticas
+6. Estadística
+7. Etiquetas y entrega
+8. Cotizador, compras y contabilidad
 
 ## Por decidir
 

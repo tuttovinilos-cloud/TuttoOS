@@ -7,8 +7,8 @@ if (window.top !== window.self) { document.documentElement.hidden = true; throw 
 /* Cada rol es un grupo de permisos. Estos son los iniciales; se cambian en Configuración, sin tocar código.
    Solo el Administrador tiene config y fusionar, y ese rol no se puede dar a nadie más. */
 const ROLES = {
-  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, fusionar: 1, config: 1 },
-  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1 },
+  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, estadisticas: 1, cuentas: 1, fusionar: 1, config: 1 },
+  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, estadisticas: 1, cuentas: 1 },
   ventas:     { nombre: 'Ventas',        crear: 1, clientes: 1 },
   contador:   { nombre: 'Contador',      confirmar: 1, clientes: 1 },
   operador:   { nombre: 'Operador',      crear: 1, operador: 1, metros: 1, estado: 'todos', pasos: 1 },
@@ -54,6 +54,7 @@ const PAGINAS = [
   { id: 'pedidos', nombre: 'Pedidos' },
   { id: 'proyectos', nombre: 'Proyecto' },
   { id: 'clientes', nombre: 'Clientes', puede: 'clientes' },
+  { id: 'estadisticas', nombre: 'Estadística', puede: 'estadisticas' },
   { id: 'configuracion', nombre: 'Configuración', puede: 'config' }
 ];
 
