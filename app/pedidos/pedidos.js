@@ -26,10 +26,12 @@ const FILTROS = {
 
 /* Filtros de la barra de PC, en el mismo orden que Comanda. */
 const PAGOS = { 'Sin monto': g => g.c === 'gris', 'Pendiente': g => g.c === 'rojo', 'Abonado': g => g.c === 'amarillo', 'Pagado': g => g.c === 'verde', 'A favor': g => g.c === 'azul' };
+/* PROCESO no es un estatus: solo filtra, junto, lo que todavía no está Listo. */
+const PROCESO = ['Solicitud', 'En curso', 'Revisado'];
 const barra = () => ['bEstado', 'bPago', 'bDesde', 'bHasta', 'bOperador'].map(id => $(id).value);
 function pasaBarra(p) {
   const [est, pag, desde, hasta, ope] = barra();
-  return (!est || p.estado === est) && (!pag || PAGOS[pag](pago(p))) && (!desde || p.fecha >= desde) && (!hasta || p.fecha <= hasta) && (!ope || p.operador === ope);
+  return (!est || (est === 'PROCESO' ? PROCESO.includes(p.estado) : p.estado === est)) && (!pag || PAGOS[pag](pago(p))) && (!desde || p.fecha >= desde) && (!hasta || p.fecha <= hasta) && (!ope || p.operador === ope);
 }
 const limpiarBarra = () => ['bEstado', 'bPago', 'bDesde', 'bHasta', 'bOperador'].forEach(id => { $(id).value = ''; });
 
@@ -192,7 +194,7 @@ const ACCIONES = {
 /* ---------- Eventos ---------- */
 document.addEventListener('cambiorol', () => { filtro = 'todos'; filaRapida(); pintar(); });
 $('buscar').oninput = pintar;
-$('bEstado').innerHTML = '<option value="">Estado</option>' + opciones(ESTADOS);
+$('bEstado').innerHTML = '<option value="">Estado</option>' + opciones(['PROCESO', ...ESTADOS]);
 $('bPago').innerHTML = '<option value="">Pago</option>' + opciones(Object.keys(PAGOS));
 $('bOperador').innerHTML = '<option value="">Operador</option>' + opciones(operadores());
 $('barra').onchange = pintar;
