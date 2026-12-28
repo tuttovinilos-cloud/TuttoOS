@@ -45,7 +45,7 @@ function tarjeta(p, g, tarde) {
 }
 function fila(p, g, tarde) {
   return `<article class="pedido" data-id="${p.id}"><span class="num">${folio(p)}</span><span class="fec">${larga(p.fecha)}</span><button type="button" class="cli">${esc(p.cliente)}</button>
-    <span class="tra" data-texto="${esc(p.nombre + (p.trabajos.length > 1 ? '\n\n' + p.trabajos.map(x => `${x.cantidad} × ${x.nombre} (${x.tipo})`).join('\n') : ''))}" tabindex="0">${espera(p)}${esc(p.nombre)}</span>
+    <span class="tra" data-texto="${esc(p.nombre + (espera(p) ? `\n\nEspera: ${p.seguimiento.espera.toLowerCase()}` : '') + (p.trabajos.length > 1 ? '\n\n' + p.trabajos.map(x => `${x.cantidad} × ${x.nombre} (${x.tipo})`).join('\n') : ''))}" tabindex="0">${espera(p) && '<b class="esperando">Espera</b>'}${esc(p.nombre)}</span>
     <span class="tipo"><b class="${p.expres ? 'ex' : ''}">${esc(tipoDe(p))}</b></span><span class="avc">${barraAvance(avance(p))}</span>
     <span class="est">${puedeEstado(p) ? estatus(p) : p.estado}</span><span class="ent${tarde ? ' tarde' : ''}"${tarde ? ' title="Atrasado"' : ''}>${larga(p.entrega)}</span>
     <button type="button" class="pago pill ${g.c}" data-pagar="${p.id}">${total(p) === null ? 'Definir' : `${g.t} <small>${CUENTAS[p.cuenta]}</small>`}</button></article>`;
