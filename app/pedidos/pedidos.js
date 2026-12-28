@@ -4,7 +4,7 @@
    en la versión real las hace cumplir la base de datos. */
 
 const CINCO_MIN = 5 * 60 * 1000;
-const CLAVE = 'tuttoos_muestra_pedidos_v3';
+const CLAVE = 'tuttoos_muestra_pedidos_v4';
 const TASA_EJEMPLO = 100;
 
 /* Cada permiso es un dato. Agregar un rol no obliga a tocar las pantallas. */
@@ -42,14 +42,14 @@ const num = v => { const n = Number(String(v ?? '').trim().replace(',', '.')); r
 const usd = n => '$' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const mts = n => Number(n).toLocaleString('es-VE', { maximumFractionDigits: 2 }) + ' m';
 const dia = (mas = 0) => { const d = new Date(); d.setDate(d.getDate() + mas); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
-const corta = f => f ? f.split('-').reverse().slice(0, 2).join('/') : 'Sin fecha';
 const estilo = c => `background-color:${c[1]};color:${c[2]}`;
 const chip = (cat, v) => `<span class="chip" style="${estilo(cat[v])}">${esc(v)}</span>`;
 const selColor = (id, cat, v) => `<select id="${id}" class="color" style="${estilo(cat[v])}">${Object.keys(cat).map(o => `<option style="${estilo(cat[o])}"${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
 const sugerido = (mat, imp) => MATERIALES[mat][0] + IMPRESIONES[imp][0];
 const pc = matchMedia('(min-width:1340px)');
 const quienes = Object.values(ROLES).map(r => r.nombre);
-const larga = f => f ? f.slice(2).split('-').reverse().join('/') : '';
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const larga = f => f ? `${Number(f.slice(8))} ${MESES[f.slice(5, 7) - 1]}${f.slice(0, 4) === dia().slice(0, 4) ? '' : ' ' + f.slice(2, 4)}` : 'Sin fecha';
 const opciones = (lista, actual) => lista.map(o => `<option${o === actual ? ' selected' : ''}>${esc(o)}</option>`).join('');
 
 function ejemplo() {
@@ -62,7 +62,7 @@ function ejemplo() {
   return {
     clientes: ['LM7', 'Café Nube', 'Panadería Sol', 'Ferretería Norte', 'Estudio Coral'],
     pedidos: [
-      p(108, 'supervisor', 'LM7', '250 etiquetas redondas', 'Blanco mate', 'Barniz', null, null, 'Solicitud', dia(1)),
+      p(108, 'supervisor', 'LM7', '250 etiquetas redondas\n\nMedidas:\n  5 × 5 cm, 150 unidades\n  8 × 8 cm, 100 unidades\n\nTroquel redondo, entregar en rollos.', 'Blanco mate', 'Barniz', null, null, 'Solicitud', dia(1)),
       p(107, 'ventas', 'Café Nube', 'Etiquetas para bolsas de 500 g', 'Clear mate', 'Base blanco', 6, null, 'En curso', dia(1)),
       p(106, 'ventas', 'Panadería Sol', 'Lona para la entrada', 'Lona', 'Normal', 4, 15, 'En curso', dia(-1)),
       p(105, 'supervisor', 'Ferretería Norte', 'Rótulos de precio', 'Blanco brillante', 'Normal', 10, 15, 'Listo', dia(), [[80, 'Zelle', 'ZL-4471']]),
@@ -122,7 +122,7 @@ const limpiarBarra = () => ['bEstado', 'bPago', 'bDesde', 'bHasta', 'bOperador']
 /* ---------- Lista ---------- */
 function pintar() {
   $('nuevo').hidden = !yo().crear;
-  $('filtros').innerHTML = Object.entries(FILTROS).map(([k, [n, f]]) => `<button type="button" data-filtro="${k}" aria-pressed="${k === filtro}">${n} ${datos.pedidos.filter(f).length}</button>`).join('');
+  $('filtros').innerHTML = Object.entries(FILTROS).map(([k, [n, f]]) => `<button type="button" data-filtro="${k}" aria-pressed="${k === filtro}">${n} <i>${datos.pedidos.filter(f).length}</i></button>`).join('');
   const q = clave($('buscar').value);
   /* Al buscar se mira en todos los pedidos, sin importar el filtro. */
   const lista = datos.pedidos.filter(p => !pasaBarra(p) ? false : q ? clave(p.id + ' ' + p.cliente + ' ' + p.trabajo + ' ' + p.operador).includes(q) : FILTROS[filtro][1](p)).sort((a, b) => b.id - a.id);
@@ -131,7 +131,7 @@ function pintar() {
     const enTabla = (puede, html, texto) => pc.matches && puede ? html : esc(texto);
     const sel = (campoP, nombre, lista, clase = '') => `<select class="${clase}" data-campo="${campoP}" aria-label="${nombre} del pedido ${p.id}">${opciones(lista, p[campoP])}</select>`;
     const met = enTabla(yo().metros && !p.propuesta, `<input data-campo="metros" inputmode="decimal" autocomplete="off" aria-label="Cantidad de metros del pedido ${p.id}" value="${p.metros ?? ''}" placeholder="m">`, p.metros ? mts(p.metros) : 'Sin metros');
-    return `<article class="pedido" data-id="${p.id}"><span class="num">#${p.id}</span><span class="fec">${larga(p.fecha)}</span><span class="ope">${esc(p.operador)}</span><button type="button" class="cli">${esc(p.cliente)}</button><span class="tra" title="${esc(p.trabajo)}">${esc(p.trabajo)}</span><span class="met">${met}</span><span class="mat">${chip(MATERIALES, p.material)}</span><span class="imp">${chip(IMPRESIONES, p.impresion)}</span><span class="tip">${enTabla(puedeDatos(p), sel('tipoEntrega', 'Entrega', ENTREGAS), p.tipoEntrega)}</span><span class="est">${enTabla(puedeEstado(p), sel('estado', 'Estatus', ESTADOS, 'e-' + clave(p.estado)), p.estado).replace(/^(Solicitud|En curso|Revisado|Listo)$/, x => `<b class="e-${clave(x)}">${x}</b>`)}</span><span class="ent${tarde ? ' tarde' : ''}">${tarde ? 'Atrasado<br>' : ''}${pc.matches ? larga(p.entrega) : corta(p.entrega)}</span><button type="button" class="pago pill ${g.c}" data-pagar="${p.id}">${g.t}<small>${total(p) === null ? 'Tocar para definir' : CUENTAS[p.cuenta]}</small></button></article>`;
+    return `<article class="pedido" data-id="${p.id}"><span class="num">#${p.id}</span><span class="fec">${larga(p.fecha)}</span><span class="ope">${esc(p.operador)}</span><button type="button" class="cli">${esc(p.cliente)}</button><span class="tra" data-texto="${esc(p.trabajo)}" tabindex="${pc.matches ? 0 : -1}">${esc(p.trabajo)}</span><span class="met">${met}</span><span class="mat">${chip(MATERIALES, p.material)}</span><span class="imp">${chip(IMPRESIONES, p.impresion)}</span><span class="tip">${enTabla(puedeDatos(p), sel('tipoEntrega', 'Entrega', ENTREGAS, 't-' + clave(p.tipoEntrega)), p.tipoEntrega)}</span><span class="est">${enTabla(puedeEstado(p), sel('estado', 'Estatus', ESTADOS, 'e-' + clave(p.estado)), p.estado).replace(/^(Solicitud|En curso|Revisado|Listo)$/, x => `<b class="e-${clave(x)}">${x}</b>`)}</span><span class="ent${tarde ? ' tarde' : ''}">${tarde ? '<small>Atrasado</small> ' : ''}${larga(p.entrega)}</span><button type="button" class="pago pill ${g.c}" data-pagar="${p.id}">${g.t}<small>${total(p) === null ? 'Tocar para definir' : CUENTAS[p.cuenta]}</small></button></article>`;
   }).join('') || `<p class="vacio">${q ? 'Ningún pedido coincide con la búsqueda.' : filtro === 'ti' ? 'No tienes nada pendiente.' : 'No hay pedidos aquí.'}</p>`;
 }
 
@@ -170,7 +170,7 @@ function hojaPedido(id) {
   if (r.metros && !p.propuesta) pasos += `${abre(p.metros, 'Corregir metros', 'Faltan los metros')}<div class="linea">${campo('Metros', `<input id="iMetros" inputmode="decimal" autocomplete="off" value="${p.metros ?? ''}">`)}<button class="btn principal" type="button" data-ac="metros">Guardar metros</button></div>${p.precio && activos(p).length && !r.precio ? '<p class="nota">Ya tiene pagos: el cambio pasará por aprobación.</p>' : ''}${cierra(p.metros)}`;
   const datosHtml = dat
     ? `<section><h3>Datos del pedido</h3>${plazo && !r.datos ? '<p class="nota" id="plazo" style="margin-bottom:12px"></p>' : ''}<div style="display:grid;gap:14px">${formDatos(p)}<button class="btn" type="button" data-ac="datos">Guardar cambios</button></div></section>`
-    : `<section><h3>Datos del pedido</h3><dl><div><dt>Descripción</dt><dd>${esc(p.trabajo)}</dd></div><div><dt>Material</dt><dd>${chip(MATERIALES, p.material)}</dd></div><div><dt>Operador</dt><dd>${esc(p.operador)}</dd></div><div><dt>Impresión</dt><dd>${chip(IMPRESIONES, p.impresion)}</dd></div><div><dt>Cantidad</dt><dd>${p.metros ? mts(p.metros) : 'Sin metros'}</dd></div><div><dt>Fecha de entrega</dt><dd>${corta(p.entrega)}</dd></div><div><dt>Entrega</dt><dd>${esc(p.tipoEntrega)}</dd></div></dl><p class="nota" style="margin-top:12px">${p.emite === rol ? 'Pasaron los 5 minutos para corregirlo.' : 'Solo puedes ver estos datos.'}</p></section>`;
+    : `<section><h3>Datos del pedido</h3><dl><div><dt>Descripción</dt><dd>${esc(p.trabajo)}</dd></div><div><dt>Material</dt><dd>${chip(MATERIALES, p.material)}</dd></div><div><dt>Operador</dt><dd>${esc(p.operador)}</dd></div><div><dt>Impresión</dt><dd>${chip(IMPRESIONES, p.impresion)}</dd></div><div><dt>Cantidad</dt><dd>${p.metros ? mts(p.metros) : 'Sin metros'}</dd></div><div><dt>Fecha de entrega</dt><dd>${larga(p.entrega)}</dd></div><div><dt>Entrega</dt><dd>${esc(p.tipoEntrega)}</dd></div></dl><p class="nota" style="margin-top:12px">${p.emite === rol ? 'Pasaron los 5 minutos para corregirlo.' : 'Solo puedes ver estos datos.'}</p></section>`;
   const pagosHtml = `<section><h3>Pago</h3><button type="button" class="pago pill ${g.c}" style="width:100%" data-ac="cobrar">${g.t}<small>${t === null ? 'Tocar para definir' : CUENTAS[p.cuenta] + ', tocar para ver o cobrar'}</small></button></section>`;
   mostrar(`#${p.id} ${esc(p.cliente)}`, pasos
     + `<section><h3>Estatus</h3><div class="seg">${ESTADOS.map(e => `<button type="button" data-ac="estado" data-v="${e}" aria-pressed="${e === p.estado}" ${puedeEstado(p) ? '' : 'disabled'}>${e}</button>`).join('')}</div></section>`
@@ -262,7 +262,7 @@ function filaRapida() {
   $('rapida').innerHTML = `<button type="button" class="limpiar" id="rLimpiar" aria-label="Limpiar la fila">×</button>
     <input id="rFecha" type="date" aria-label="Fecha" value="${dia()}"><select id="rOperador" aria-label="Operador"${r.operador ? '' : ' disabled'}>${opciones(quienes, r.nombre)}</select>
     <div class="combo"><input id="rCliente" placeholder="Cliente" aria-label="Cliente" autocomplete="off" maxlength="80"><div id="rSug" class="sug flota"></div></div>
-    <input id="rTrabajo" placeholder="Descripción" aria-label="Descripción" autocomplete="off" maxlength="400">
+    <div class="area"><textarea id="rTrabajo" placeholder="Descripción" aria-label="Descripción" rows="1" maxlength="400"></textarea></div>
     <input id="rMetros" placeholder="m" aria-label="Cantidad en metros" inputmode="decimal" autocomplete="off"${r.metros ? '' : ' disabled'}>
     ${selColor('rMaterial', MATERIALES, 'Blanco mate').replace('<select', '<select aria-label="Material"')}${selColor('rImpresion', IMPRESIONES, 'Normal').replace('<select', '<select aria-label="Impresión"')}
     <select id="rTipo" aria-label="Entrega">${opciones(ENTREGAS)}</select><select id="rEstado" class="e-solicitud" aria-label="Estatus">${opciones(ESTADOS)}</select>
@@ -382,6 +382,21 @@ $('rapida').onclick = e => {
 $('rapida').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); guardarRapida(); } if (e.key === 'Escape') $('rSug').innerHTML = ''; };
 document.addEventListener('click', e => { if (!e.target.closest('.combo') && $('rSug')) $('rSug').innerHTML = ''; });
 pc.onchange = pintar;
+/* Descripción completa al pasar el mouse o llegar con el teclado, con sus saltos de línea. */
+function verTexto(e) {
+  const el = e.target.closest?.('[data-texto]'), g = $('globo');
+  if (!el || !pc.matches) { g.hidden = true; return; }
+  g.textContent = el.dataset.texto; g.hidden = false;
+  const c = el.getBoundingClientRect(), abajo = c.bottom + 8 + g.offsetHeight < innerHeight;
+  g.style.left = Math.max(12, Math.min(c.left - 14, innerWidth - g.offsetWidth - 12)) + 'px';
+  g.style.top = Math.max(8, abajo ? c.bottom + 8 : c.top - g.offsetHeight - 8) + 'px';
+}
+$('lista').addEventListener('mouseover', verTexto);
+$('lista').addEventListener('focusin', verTexto);
+$('lista').addEventListener('mouseleave', () => { $('globo').hidden = true; });
+$('lista').addEventListener('focusout', () => { $('globo').hidden = true; });
+addEventListener('scroll', () => { $('globo').hidden = true; }, { passive: true });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('globo').hidden = true; });
 $('hoja').onclick = e => {
   if (e.target === $('hoja')) return $('hoja').close();
   const c = e.target.closest('[data-cliente]'); if (c) { $('fCliente').value = c.dataset.cliente; sugerir('f'); $('fTrabajo').focus(); return; }

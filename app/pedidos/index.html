@@ -6,15 +6,19 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#153bff">
 <title>Pedidos · TuttoOS (muestra)</title>
-<link rel="stylesheet" href="pedidos.css?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="pedidos.css?v=5">
 </head>
 <body>
 <p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
 <header class="barra">
-  <h1 class="marca">Tutto<span>OS</span></h1>
+  <h1 class="marca"><img src="../../recursos/logo-tutto.svg" alt="Tutto Vinilos" width="108" height="32"><span>Pedidos</span></h1>
   <label class="rol"><span>Ver como</span><select id="rol"></select></label>
 </header>
 <main>
+  <section class="panel">
   <div class="acciones">
     <input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar pedidos" autocomplete="off">
     <div id="barra" class="avanzados">
@@ -25,14 +29,18 @@
     <button id="nuevo" class="btn principal" type="button">Nuevo pedido</button>
   </div>
   <nav id="filtros" class="filtros" aria-label="Filtrar pedidos"></nav>
+  </section>
+  <section class="tabla">
   <div class="cabecera" aria-hidden="true"><span>#</span><span>Fecha</span><span>Operador</span><span>Cliente</span><span>Descripción</span><span>Cantidad</span><span>Material</span><span>Impresión</span><span>Entrega</span><span>Estatus</span><span>Fecha entrega</span><span>Pago</span></div>
   <div id="rapida" class="rapida" role="group" aria-label="Agregar pedido rápido"></div>
   <div id="lista"></div>
+  </section>
   <button id="reiniciar" class="enlace" type="button">Reiniciar la muestra</button>
 </main>
 <dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
+<div id="globo" role="tooltip" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
-<script src="pedidos.js?v=4"></script>
+<script src="pedidos.js?v=5"></script>
 </body>
 </html>
