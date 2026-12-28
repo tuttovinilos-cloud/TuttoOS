@@ -24,8 +24,14 @@ Administrador, Supervisor, Contador, Ventas, Diseñador, Marketing, Operador y E
 - Si cambian los metros de un pedido con pagos, el monto no cambia hasta que se apruebe.
 - El monto se propone con metros, material e impresión, y quien maneja precios puede escribirlo a mano. También se puede poner sin metros.
 - Material e impresión llevan color, el mismo de Comanda, para reconocerlos rápido.
-- En PC el pedido se monta en una fila, sin abrir ventanas. Metros y estado se cambian en la misma tabla. En el teléfono se usa la ventana.
+- En PC el pedido se monta en una fila, sin abrir ventanas. Metros, entrega y estatus se cambian en la misma tabla. En el teléfono se usa la ventana.
 - Hay que avisar si otra persona cambió el pedido mientras se editaba.
+
+## Tabla de pedidos en PC
+
+Misma organización de Comanda: #, Fecha, Operador, Cliente, Descripción, Cantidad, Material, Impresión, Entrega, Estatus, Fecha entrega y Pago.
+
+Pago es una sola columna: un botón con el color y el saldo que abre todo el dinero del pedido.
 
 ## Pagos
 
