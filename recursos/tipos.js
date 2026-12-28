@@ -59,5 +59,5 @@ function pasosDe(x) {
   ].filter(Boolean).map(y => typeof y === 'string' ? { n: y } : y);
 }
 /* Lo que falta decidir antes de fabricar. Se avisa, no se inventa. */
-const porDefinir = x => [TIPOS[x.tipo].porDefinir && !x.manuales.length && 'los pasos', x.op.fijacion === 'Por definir' && 'la fijación', !TIPOS[x.tipo].servicio && !x.medidas && 'las medidas'].filter(Boolean);
+const porDefinir = x => [TIPOS[x.tipo].porDefinir && !x.manuales.length && 'los pasos', !TIPOS[x.tipo].servicio && !Object.keys(x.op).length && 'la ficha', x.op.fijacion === 'Por definir' && 'la fijación', !TIPOS[x.tipo].servicio && !x.medidas && 'las medidas'].filter(Boolean);
 const avance = p => { const t = p.trabajos.flatMap(x => pasosDe(x).map(y => !!x.hechos[y.n])); return [t.filter(Boolean).length, t.length]; };

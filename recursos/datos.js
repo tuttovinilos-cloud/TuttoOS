@@ -2,6 +2,10 @@
 /* Datos y reglas de dinero que comparten todas las páginas. Inventados y guardados solo en este equipo. */
 
 const CLAVE = 'tuttoos_muestra_v8';
+/* Copia de Comanda, solo en esta pestaña. La trae recursos/real.js; si no hay, se usa la muestra. */
+const CLAVE_REAL = 'tuttoos_reales_v1';
+let REAL = null;
+try { const g = JSON.parse(sessionStorage.getItem(CLAVE_REAL)); if (g?.datos?.pedidos && g.hora) REAL = g; } catch { /* sin almacenamiento */ }
 const TASA_EJEMPLO = 100;
 
 /* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
@@ -25,6 +29,15 @@ const CUENTAS = { USD: 'Divisa', BCV: 'BCV' };
 const METODOS = { 'Efectivo': [], 'Pago móvil': ['banco', 'ref'], 'Transferencia': ['banco', 'ref'], 'Zelle': ['ref'], 'Binance': ['ref'] };
 const METODOS_DE = { USD: ['Efectivo', 'Zelle', 'Binance', 'Transferencia'], BCV: ['Pago móvil', 'Transferencia'] };
 
+/* Nombre de quien hizo algo. En los datos de Comanda puede haber gente que no está en el equipo. */
+const nombreDe = q => esc(GENTE[q]?.nombre || q || 'Comanda');
+/* Con miles de filas se muestran por tandas; la búsqueda siempre mira en todas. */
+let tope = 100;
+const tanda = l => l.slice(0, tope);
+const verMas = l => l.length > tope ? `<button type="button" class="btn mas" data-mas>Ver más, quedan ${(l.length - tope).toLocaleString('es-VE')}</button>` : '';
+document.addEventListener('click', e => { if (e.target.closest('[data-mas]')) { tope += 200; document.dispatchEvent(new Event('vermas')); } });
+/* Los del equipo activo y cualquier otro que aparezca en los datos. */
+const operadores = () => [...new Set([...quienes, ...cobrables().map(p => p.operador)])];
 const usd = n => '$' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const mts = n => Number(n).toLocaleString('es-VE', { maximumFractionDigits: 2 }) + ' m';
 const dia = (mas = 0) => { const d = new Date(); d.setDate(d.getDate() + mas); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
@@ -114,22 +127,30 @@ const cobrables = () => [...datos.pedidos, ...datos.proyectos];
 const cobrable = id => cobrables().find(p => p.id === id);
 const folio = p => p.clase === 'proyecto' ? `P-${p.numero}` : `#${p.id}`;
 const enlace = p => p.clase === 'proyecto' ? `../proyectos/?proyecto=${p.numero}` : `../pedidos/?pedido=${p.id}`;
-const pedidosDe = c => cobrables().filter(p => p.clienteId === c.id);
+const pedidosDe = c => [...(indexar().de.get(c.id) || [])];
 const sucursalDe = (c, id) => c.sucursales.find(s => s.id === id);
 const nombreCompleto = (c, sucId) => c.nombre + (sucId && sucursalDe(c, sucId) ? ' · ' + sucursalDe(c, sucId).nombre : '');
-const clientePorId = id => datos.clientes.find(c => c.id === id);
+/* Índice para no recorrer miles de filas en cada consulta. Se rehace cada vez que algo se guarda. */
+let indice = null;
+const indexar = () => {
+  if (indice) return indice;
+  indice = { clientes: new Map(datos.clientes.map(c => [c.id, c])), de: new Map() };
+  for (const p of cobrables()) { const l = indice.de.get(p.clienteId); if (l) l.push(p); else indice.de.set(p.clienteId, [p]); }
+  return indice;
+};
+const clientePorId = id => indexar().clientes.get(id) || datos.clientes.find(c => c.id === id);
 /* El pedido guarda el número del cliente, no su nombre: si el nombre cambia, cambia en todas partes. */
 const vincular = p => { if (p.clase === 'proyecto') Object.defineProperty(p, 'trabajo', { configurable: true, get() { return this.nombre; } }); return Object.defineProperty(p, 'cliente', { configurable: true, get() { return nombreCompleto(clientePorId(this.clienteId), this.sucursalId); } }); };
 function cargarDatos(nuevos) {
-  datos = null;
-  if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.proyectos) datos = g; } catch { /* sin almacenamiento */ }
+  datos = indice = null;
+  if (REAL) { datos = REAL.datos; [['material', MATERIALES], ['impresion', IMPRESIONES]].forEach(([k, cat]) => { Object.values(cat).forEach(v => { v[0] = 0; }); datos.pedidos.forEach(p => { cat[p[k]] ||= [0, '#E5E7EB', '#111827']; }); }); } else if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.proyectos) datos = g; } catch { /* sin almacenamiento */ }
   datos ||= ejemplo();
   cobrables().forEach(vincular);
 }
 cargarDatos();
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
+const guardar = () => { indice = null; try { if (REAL) sessionStorage.setItem(CLAVE_REAL, JSON.stringify(REAL)); else localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
 /* Si otra pestaña guarda algo, esta se pone al día. */
-addEventListener('storage', e => { if (e.key === CLAVE) { cargarDatos(); document.dispatchEvent(new Event('cambiodatos')); } });
+addEventListener('storage', e => { if (e.key === CLAVE && !REAL) { cargarDatos(); document.dispatchEvent(new Event('cambiodatos')); } });
 
 /* ---------- Clientes ---------- */
 /* El buscador de todo TuttoOS: ignora espacios, mayúsculas, acentos y signos, y acepta las palabras en cualquier orden. */
@@ -188,12 +209,12 @@ function pago(p) {
   if (t === null) return a > 0 ? { c: 'azul', t: `A favor ${usd(a)}`, saldo: -a } : { c: 'gris', t: p.metros ? 'Falta monto' : 'Sin monto', saldo: 0 };
   const s = cent(t - a);
   if (s < 0) return { c: 'azul', t: `A favor ${usd(-s)}`, saldo: s };
-  if (s === 0) return { c: 'verde', t: `Pagado ${usd(a)}`, saldo: 0 };
+  if (s === 0) return { c: 'verde', t: t ? `Pagado ${usd(a)}` : 'Pagado', saldo: 0 };
   return a > 0 ? { c: 'amarillo', t: `Resta ${usd(s)}`, saldo: s } : { c: 'rojo', t: `Debe ${usd(s)}`, saldo: s };
 }
 
 /* Lo que queda sin usar de un abono general. */
-const resto = a => a.anulado ? 0 : cent(a.monto - cobrables().reduce((s, p) => s + activos(p).reduce((t, x) => t + (x.grupo === a.id ? x.monto : 0), 0), 0));
+const resto = a => a.anulado ? 0 : cent(a.monto - pedidosDe({ id: a.clienteId }).reduce((s, p) => s + activos(p).reduce((t, x) => t + (x.grupo === a.id ? x.monto : 0), 0), 0));
 const viejoPrimero = (a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id;
 const conDeuda = (c, cuenta, suc) => pedidosDe(c).filter(p => (!suc || p.sucursalId === suc) && p.cuenta === cuenta && total(p) !== null && pago(p).saldo > 0).sort(viejoPrimero);
 /* Divisa y BCV son cuentas aparte: nunca se compensan entre sí. */
@@ -274,7 +295,7 @@ function htmlMovimientos(lista, conPedidos) {
     const det = conPedidos || m.general || m.metodo === 'Traslado' ? m.partes.filter(([, q]) => q > 0).map(([p, q]) => `${folio(p)} ${usd(q)}`).join(', ') : '';
     const linea = (n, v) => v ? `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>` : '';
     return `<li class="${m.anulado ? 'nulo' : ''}"><div class="mov"><div class="cab"><b>${usd(Math.abs(m.monto))}</b><span>${m.metodo === 'Traslado' ? 'Saldo a favor aplicado' : esc(m.metodo)}${conPedidos ? ', ' + CUENTAS[m.cuenta] : ''}</span></div>
-      <dl>${linea('Fecha', larga(m.fecha))}${linea('Referencia', m.ref)}${linea('Banco', m.banco)}${linea('Tasa', m.tasa && String(m.tasa))}${linea(m.general ? 'Repartido en' : 'Aplicado a', det)}${linea('Nota', m.nota)}</dl><small>Lo registró ${GENTE[m.quien].nombre}, ${hora(m.hora)}</small></div>
+      <dl>${linea('Fecha', larga(m.fecha))}${linea('Referencia', m.ref)}${linea('Banco', m.banco)}${linea('Tasa', m.tasa && String(m.tasa))}${linea(m.general ? 'Repartido en' : 'Aplicado a', det)}${linea('Nota', m.nota)}</dl><small>Lo registró ${nombreDe(m.quien)}, ${hora(m.hora)}</small></div>
       <span class="hacer">${m.anulado ? '<em class="rj">Anulado</em>' : (m.confirmado ? '<em class="vd">Confirmado</em>' : puedeConfirmar(m) ? `<button type="button" class="btn" data-ac="confirmar" data-grupo="${m.grupo}">Confirmar</button>` : '<em>Por confirmar</em>') + (yo().anular ? `<button type="button" class="btn" data-ac="anular" data-grupo="${m.grupo}">Anular</button>` : '')}</span></li>`;
   }).join('')}</ul>`;
 }
@@ -282,7 +303,7 @@ function htmlMovimientos(lista, conPedidos) {
 /* ---------- Formulario de cobro ---------- */
 const htmlCobro = () => `<div class="dos"><div class="linea">${campo('Monto recibido ($)', '<input id="gMonto" inputmode="decimal" autocomplete="off" placeholder="2.000,25">')}<button type="button" class="btn" data-ac="completo">Todo</button></div>${campo('Fecha del pago', `<input id="gFecha" type="date" value="${dia()}" max="${dia()}">`)}
   ${campo('Método de pago', '<select id="gMetodo"></select>')}${campo('Referencia', '<input id="iRef" autocomplete="off" maxlength="40">')}
-  <div id="gBanco">${campo('Banco', '<input id="iBanco" autocomplete="off" maxlength="40" placeholder="Ej.: Banesco">')}</div><div id="gTasaCaja">${campo('Tasa BCV (ejemplo)', `<input id="gTasa" inputmode="decimal" autocomplete="off" value="${TASA_EJEMPLO}">`)}</div></div>
+  <div id="gBanco">${campo('Banco', '<input id="iBanco" autocomplete="off" maxlength="40" placeholder="Ej.: Banesco">')}</div><div id="gTasaCaja">${campo(REAL ? 'Tasa BCV' : 'Tasa BCV (ejemplo)', `<input id="gTasa" inputmode="decimal" autocomplete="off" value="${REAL ? '' : TASA_EJEMPLO}">`)}</div></div>
   <div style="margin-top:16px">${campo('Nota (opcional)', '<input id="iNota" autocomplete="off" maxlength="120">')}</div>
   <p id="gNota" class="nota" style="margin-top:12px"></p>`;
 function verCobro(cuenta) {

@@ -62,7 +62,7 @@ function pintar() {
   /* El buscador también crea: si nadie se llama así, ofrece añadirlo. */
   $('crear').hidden = !q || !!buscarDestino(escrito);
   $('crear').innerHTML = `<b>+ Añadir “${esc(escrito)}”</b><span>${lista.length ? 'si no es ninguno de estos' : 'como cliente nuevo'}</span>`;
-  $('lista').innerHTML = lista.map(c => {
+  $('lista').innerHTML = tanda(lista).map(c => {
     const n = pedidosDe(c).length, r = Object.keys(CUENTAS).map(k => [k, resumen(saldos(c, k))]);
     if (!pc.matches) {
       const con = r.filter(x => x[1]);
@@ -70,7 +70,7 @@ function pintar() {
         <div><span class="esp">${cuantos(pedidosDe(c))}${c.telefono ? ' · ' + esc(c.telefono) : ''}${c.activo ? '' : ' · Inactivo'} ${botonSuc(c)}</span>${con.length > 1 ? `<span class="fp p-${con[1][1][0]}">${con[1][1][1]} · ${CUENTAS[con[1][0]]}</span>` : con[0]?.[1][2] ? `<span class="fp p-azul">${con[0][1][2]}</span>` : ''}</div></article>` + filasSucursal(c);
     }
     return `<article class="fila" data-id="${c.id}"><span class="cel"><button type="button" class="cli">${esc(c.nombre)}</button>${botonSuc(c)}${c.activo ? '' : '<span class="marca-c off">Inactivo</span>'}</span><span>${esc([c.contacto, c.telefono].filter(Boolean).join(', '))}</span><span title="${esc(c.notas)}">${esc(c.notas)}</span><span>${n}</span><span>${n ? larga(ultimo(c)) : ''}</span>${r.map(([k, x]) => x ? `<button type="button" class="pill ${x[0]}" data-cuenta="${k}">${x[1]}${x[2] ? ` <small>${x[2]}</small>` : ''}</button>` : `<button type="button" class="nada" data-cuenta="${k}" aria-label="${CUENTAS[k]}: sin saldo">—</button>`).join('')}</article>` + filasSucursal(c);
-  }).join('') || (q ? '' : '<p class="vacio">No hay clientes aquí.</p>');
+  }).join('') + verMas(lista) || (q ? '' : '<p class="vacio">No hay clientes aquí.</p>');
 }
 
 /* ---------- Ficha ---------- */
@@ -118,7 +118,7 @@ function verPedidos(c) {
 function verMovimientos(c) {
   const l = movsDe(c);
   return (l.length ? htmlMovimientos(l, true) : '<p class="vacio">Todavía no tiene pagos.</p>')
-    + (c.historial.length ? `<details><summary>Cambios en la ficha</summary><ol class="hist">${c.historial.map(h => `<li>${esc(h.texto)}<br><time>${GENTE[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>` : '');
+    + (c.historial.length ? `<details><summary>Cambios en la ficha</summary><ol class="hist">${c.historial.map(h => `<li>${esc(h.texto)}<br><time>${nombreDe(h.rol)}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>` : '');
 }
 const CAMPOS = { nombre: 'Nombre', contacto: 'Persona de contacto', telefono: 'Teléfono', correo: 'Correo', razon: 'Razón social', rif: 'RIF o cédula', direccion: 'Dirección', notas: 'Notas' };
 const CAMPOS_SUC = { nombre: 'Sucursal', razon: 'Razón social', rif: 'RIF', contacto: 'Persona de contacto', telefono: 'Teléfono', correo: 'Correo', direccion: 'Dirección' };
@@ -168,7 +168,7 @@ function hojaDeshacer() {
   if (!yo().fusionar) return;
   abierto = null;
   const l = datos.fusiones.filter(f => !f.deshecha).reverse();
-  mostrar('Deshacer fusiones', l.length ? `<p class="nota">Se deshacen de la más reciente a la más antigua, una por una.</p><ul class="pagos">${l.map((f, i) => `<li><span><b>${esc(clientePorId(f.otro).nombre)}</b> se unió a <b>${esc(clientePorId(f.principal).nombre)}</b>${f.suc ? ' como sucursal' : ''}<br><small>${cuantos(f.pedidos.map(x => cobrable(x[0])))}, ${GENTE[f.quien].nombre}, ${hora(f.hora)}</small></span>${i ? '' : '<button type="button" class="btn" data-ac="separar">Deshacer</button>'}</li>`).join('')}</ul><p id="err" class="error" role="alert"></p>` : '<p class="vacio">No queda ninguna fusión por deshacer.</p><p id="err" class="error"></p>');
+  mostrar('Deshacer fusiones', l.length ? `<p class="nota">Se deshacen de la más reciente a la más antigua, una por una.</p><ul class="pagos">${l.map((f, i) => `<li><span><b>${esc(clientePorId(f.otro).nombre)}</b> se unió a <b>${esc(clientePorId(f.principal).nombre)}</b>${f.suc ? ' como sucursal' : ''}<br><small>${cuantos(f.pedidos.map(x => cobrable(x[0])))}, ${nombreDe(f.quien)}, ${hora(f.hora)}</small></span>${i ? '' : '<button type="button" class="btn" data-ac="separar">Deshacer</button>'}</li>`).join('')}</ul><p id="err" class="error" role="alert"></p>` : '<p class="vacio">No queda ninguna fusión por deshacer.</p><p id="err" class="error"></p>');
 }
 function hojaNuevo() {
   abierto = null;
@@ -336,6 +336,7 @@ $('hoja').onclose = () => { abierto = null; };
 document.addEventListener('cambiorol', pintar);
 document.addEventListener('cambiodatos', () => { if (!$('hoja').open) pintar(); });
 pc.onchange = pintar;
+document.addEventListener('vermas', pintar);
 pintar();
 /* Enlace directo desde Pedidos: ?cliente=1 */
 const directo = Number(new URLSearchParams(location.search).get('cliente'));

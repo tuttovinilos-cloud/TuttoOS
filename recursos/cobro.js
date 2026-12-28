@@ -5,7 +5,7 @@
 function hojaPago(p) {
   abierto = p.id;
   const r = yo(), t = total(p), g = pago(p), a = pagado(p), dinero = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`;
-  const por = p.precio ?? (t === null && p.metros ? sugerido(p.material, p.impresion) : null), sumado = !!p.trabajos?.some(x => x.monto);
+  const por = p.precio ?? (t === null && p.metros ? sugerido(p.material, p.impresion) || null : null), sumado = !!p.trabajos?.some(x => x.monto);
   mostrar(`Pago de ${folio(p)} ${esc(p.cliente)}`, `<span class="pill ${g.c}">${g.t}</span>
     ${t === null ? '' : `<dl class="kpi">${dinero('Total', usd(t))}${dinero('Pagado', usd(a))}${g.saldo < 0 ? dinero('A favor', usd(-g.saldo)) : dinero('Saldo', usd(g.saldo))}</dl>`}
     ${r.precio ? `<section class="paso"><h3>Lo que debe</h3>${sumado ? '<p class="nota" style="margin:0 0 10px">Es la suma de los montos de sus trabajos.</p>' : ''}<div class="dos">${campo('Monto ($)', `<input id="iMonto" inputmode="decimal" autocomplete="off"${sumado ? ' readonly' : ''} value="${p.monto ?? (p.metros ? cent(p.metros * por) : '')}">`)}${campo('Tipo', `<select id="iCuenta" ${activos(p).length ? 'disabled' : ''}>${Object.entries(CUENTAS).map(([k, n]) => `<option value="${k}"${k === p.cuenta ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}${p.metros ? campo(`Por metro ($), son ${mts(p.metros)}`, `<input id="iPrecio" inputmode="decimal" autocomplete="off" value="${por === null ? '' : cent(por)}">`) : ''}</div></section>` : t === null ? '<p class="nota">Un supervisor debe poner el monto.</p>' : ''}

@@ -95,6 +95,14 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Pedidos y proyectos comparten la cuenta del cliente. Al abonar se elige qué se paga primero; lo que sobra pasa al otro grupo y lo último queda a favor. Dentro de cada grupo, primero lo más viejo.
 - Un pago mayor que la deuda pide confirmación.
 
+## Datos reales, solo de lectura
+
+- Desde la franja de arriba se pueden ver los datos de Comanda. Se entra con el usuario y PIN de Comanda, y solo quien tiene Configuración.
+- `recursos/real.js` solo pide lecturas. Lo que se prueba queda en la pestaña y se borra al cerrarla; el PIN y la sesión no se guardan.
+- El total pagado es siempre el de Comanda. Si falta el detalle, aparece como "Pagado en Comanda, sin detalle".
+- Un pedido pagado sin monto anotado cuenta como pagado, no como "Falta monto".
+- Los proyectos archivados no se traen. La ficha que falta queda por definir.
+
 ## Entrega
 
 - La unidad es el rollo. Cada rollo lleva una etiqueta con cliente, pedido, "1 de 2", metros y QR.

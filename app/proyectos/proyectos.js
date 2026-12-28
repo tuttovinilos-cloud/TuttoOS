@@ -55,7 +55,7 @@ function pintar() {
   $('filtros').innerHTML = Object.entries(FILTROS).map(([k, [n, f]]) => `<button type="button" data-filtro="${k}" aria-pressed="${k === filtro}">${n} <i>${datos.proyectos.filter(f).length}</i></button>`).join('');
   const q = $('buscar').value;
   const lista = datos.proyectos.filter(p => pasaBarra(p) && (clave(q) ? coincide([folio(p), p.cliente, p.nombre, p.operador, ...p.trabajos.map(x => x.nombre + ' ' + x.tipo)].join(' '), q) : FILTROS[filtro][1](p))).sort((a, b) => b.numero - a.numero);
-  $('lista').innerHTML = lista.map(p => (pc.matches ? fila : tarjeta)(p, pago(p), p.estado !== 'Listo' && p.entrega && p.entrega < dia())).join('')
+  $('lista').innerHTML = tanda(lista).map(p => (pc.matches ? fila : tarjeta)(p, pago(p), p.estado !== 'Listo' && p.entrega && p.entrega < dia())).join('') + verMas(lista)
     || `<p class="vacio">${clave(q) ? 'Ningún proyecto coincide con la búsqueda.' : filtro === 'hoy' ? 'No hay nada que seguir hoy.' : 'No hay proyectos aquí.'}</p>`;
 }
 
@@ -106,7 +106,7 @@ function guardarRapida() {
 }
 
 /* ---------- Ver un proyecto ---------- */
-const listaPasos = (x, puede) => { const l = pasosDe(x); return l.length ? `<ul class="pasos">${l.map(y => { const h = x.hechos[y.n]; return `<li><label class="${h ? 'ya' : ''}"><input type="checkbox" data-paso="${esc(y.n)}" data-trabajo="${x.id}"${h ? ' checked' : ''}${puede ? '' : ' disabled'}><span>${esc(y.n)}${y.externo ? ` <em>Externo: ${y.externo.toLowerCase()}</em>` : ''}${h ? `<small>${GENTE[h.quien].nombre}, ${hora(h.hora)}</small>` : ''}</span></label></li>`; }).join('')}</ul>` : '<p class="nota">Todavía no tiene pasos.</p>'; };
+const listaPasos = (x, puede) => { const l = pasosDe(x); return l.length ? `<ul class="pasos">${l.map(y => { const h = x.hechos[y.n]; return `<li><label class="${h ? 'ya' : ''}"><input type="checkbox" data-paso="${esc(y.n)}" data-trabajo="${x.id}"${h ? ' checked' : ''}${puede ? '' : ' disabled'}><span>${esc(y.n)}${y.externo ? ` <em>Externo: ${y.externo.toLowerCase()}</em>` : ''}${h ? `<small>${nombreDe(h.quien)}, ${hora(h.hora)}</small>` : ''}</span></label></li>`; }).join('')}</ul>` : '<p class="nota">Todavía no tiene pasos.</p>'; };
 function hojaProyecto(id) {
   const p = buscarP(id); if (!p) return;
   abierto = id; trabajo = borrador = null;
@@ -124,7 +124,7 @@ function hojaProyecto(id) {
     ${partes}<section><h3>Pago</h3><button type="button" class="pago pill ${g.c}" style="width:100%" data-ac="cobrar">${g.t}<small>${total(p) === null ? 'Tocar para definir' : CUENTAS[p.cuenta] + ', tocar para ver o cobrar'}</small></button></section>${sigue}
     ${dat ? `<details><summary>Cambiar datos</summary><div class="col">${campoCliente(p.cliente)}${campo('Descripción', `<input id="fNombre" maxlength="200" autocomplete="off" value="${esc(p.nombre)}">`)}${campo('Fecha de entrega', `<input id="fEntrega" type="date" value="${esc(p.entrega)}">`)}
       ${p.expres ? `<div class="dos">${campo('Servicio', `<select id="fTipo">${opciones(SERVICIOS, p.trabajos[0].tipo)}</select>`)}${campo('Cantidad', `<input id="fCantidad" inputmode="numeric" autocomplete="off" value="${p.trabajos[0].cantidad}">`)}</div>` : ''}<button type="button" class="btn" data-ac="datos">Guardar cambios</button></div></details>` : ''}
-    <p id="err" class="error" role="alert"></p><details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${GENTE[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>`);
+    <p id="err" class="error" role="alert"></p><details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${nombreDe(h.rol)}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>`);
 }
 function hojaTrabajo(id) {
   const p = buscarP(abierto), x = buscarT(p, id); if (!x) return hojaProyecto(p.id);
@@ -133,7 +133,7 @@ function hojaTrabajo(id) {
   const ficha = [['Tipo', x.tipo], ['Cantidad', x.cantidad], ['Medidas', x.medidas || 'Sin medidas'], ...camposDe(x.tipo, x.op).map(([k, n]) => [n, x.op[k]]), ...(x.monto ? [['Monto', usd(x.monto)]] : [])];
   mostrar(esc(x.nombre), `${f.length ? `<p class="falta">Falta definir ${f.join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>` : ''}
     <section><h3>Pasos</h3>${listaPasos(x, yo().pasos)}${dat ? `<div class="linea" style="margin-top:14px">${campo('Agregar un paso', '<input id="pNuevo" maxlength="120" autocomplete="off">')}<button type="button" class="btn" data-ac="paso">Agregar</button></div>` : ''}</section>
-    <section><h3>Ficha</h3><dl>${ficha.map(([n, v]) => `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${x.nota ? `<p style="margin-top:12px">${esc(x.nota)}</p>` : ''}</section><p id="err" class="error" role="alert"></p>`,
+    <section><h3>Ficha</h3><dl>${ficha.map(([n, v]) => `<div><dt>${n}</dt><dd>${esc(v || 'Por definir')}</dd></div>`).join('')}</dl>${x.nota ? `<p style="margin-top:12px">${esc(x.nota)}</p>` : ''}</section><p id="err" class="error" role="alert"></p>`,
     `<button type="button" class="btn" data-ac="volver">Volver</button>${dat ? '<button type="button" class="btn principal" data-ac="editar">Cambiar ficha</button>' : ''}`);
 }
 
@@ -141,7 +141,7 @@ function hojaTrabajo(id) {
 const htmlOpciones = b => camposDe(b.tipo, b.op).map(([k, n, v]) => campo(n, `<select data-op="${k}">${opciones(v, b.op[k])}</select>`)).join('');
 function hojaFicha(x) {
   const p = buscarP(abierto), nuevo = !x;
-  trabajo = x?.id ?? null; borrador = x ? { ...x, op: { ...x.op } } : { tipo: 'PVC laminado', op: ajustar('PVC laminado', {}), cantidad: 1, nombre: '', medidas: '', nota: '', monto: null };
+  trabajo = x?.id ?? null; borrador = x ? { ...x, op: ajustar(x.tipo, x.op) } : { tipo: 'PVC laminado', op: ajustar('PVC laminado', {}), cantidad: 1, nombre: '', medidas: '', nota: '', monto: null };
   const b = borrador;
   mostrar(nuevo ? 'Agregar trabajo' : 'Cambiar ficha', `${campo('Tipo', `<select id="tTipo">${grupoTipos(b.tipo)}</select>`)}${campo('Nombre', `<input id="tNombre" maxlength="80" autocomplete="off" value="${esc(b.nombre)}" placeholder="Ej.: logo de la entrada">`)}
     <div class="dos">${campo('Cantidad', `<input id="tCantidad" inputmode="numeric" autocomplete="off" value="${b.cantidad}">`)}${campo('Medidas', `<input id="tMedidas" maxlength="80" autocomplete="off" value="${esc(b.medidas)}" placeholder="Ej.: 120 × 40 cm">`)}</div>
@@ -246,10 +246,11 @@ document.addEventListener('cambiorol', () => { filtro = 'todos'; filaRapida(); p
 document.addEventListener('cambiodatos', () => { if (!$('hoja').open) pintar(); });
 $('bEstado').innerHTML = '<option value="">Estado</option>' + opciones(ESTADOS);
 $('bPago').innerHTML = '<option value="">Pago</option>' + opciones(Object.keys(PAGOS));
-$('bOperador').innerHTML = '<option value="">Operador</option>' + opciones(quienes);
+$('bOperador').innerHTML = '<option value="">Operador</option>' + opciones(operadores());
 $('buscar').oninput = pintar;
 $('barra').onchange = pintar;
 pc.onchange = pintar;
+document.addEventListener('vermas', pintar);
 $('verFiltros').onclick = () => { const v = $('barra').classList.toggle('ver'); $('verFiltros').setAttribute('aria-expanded', v); };
 $('nuevo').onclick = () => hojaNuevo();
 $('reiniciar').onclick = () => { if (confirm('¿Borrar lo que probaste y volver a los datos de ejemplo?')) { cargarDatos(true); guardar(); limpiar(); pintar(); } };

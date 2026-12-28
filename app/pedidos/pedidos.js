@@ -49,14 +49,14 @@ function pintar() {
   const q = clave($('buscar').value);
   /* Al buscar se mira en todos los pedidos, sin importar el filtro. */
   const lista = datos.pedidos.filter(p => !pasaBarra(p) ? false : q ? coincide(p.id + ' ' + p.cliente + ' ' + p.trabajo + ' ' + p.operador, $('buscar').value) : FILTROS[filtro][1](p)).sort((a, b) => b.id - a.id);
-  $('lista').innerHTML = lista.map(p => {
+  $('lista').innerHTML = tanda(lista).map(p => {
     const g = pago(p), tarde = p.estado !== 'Listo' && p.entrega && p.entrega < dia();
     if (!pc.matches) return tarjeta(p, g, tarde);
     const enTabla = (puede, html, texto) => puede ? html : esc(texto);
     const sel = (campoP, nombre, lista, clase = '') => `<select class="${clase}" data-campo="${campoP}" aria-label="${nombre} del pedido ${p.id}">${opciones(lista, p[campoP])}</select>`;
     const met = enTabla(yo().metros && !p.propuesta, `<input data-campo="metros" inputmode="decimal" autocomplete="off" aria-label="Cantidad de metros del pedido ${p.id}" value="${p.metros ?? ''}" placeholder="m">`, p.metros ? mts(p.metros) : 'Sin metros');
     return `<article class="pedido" data-id="${p.id}"><span class="num">#${p.id}</span><span class="fec">${larga(p.fecha)}</span><span class="ope">${esc(p.operador)}</span><button type="button" class="cli">${esc(p.cliente)}</button><span class="tra" data-texto="${esc(p.trabajo)}" tabindex="${pc.matches ? 0 : -1}">${esc(p.trabajo)}</span><span class="met">${met}</span><span class="mat">${chip(MATERIALES, p.material)}</span><span class="imp">${chip(IMPRESIONES, p.impresion)}</span><span class="tip">${enTabla(puedeDatos(p), sel('tipoEntrega', 'Entrega', ENTREGAS, 't-' + clave(p.tipoEntrega)), p.tipoEntrega)}</span><span class="est">${enTabla(puedeEstado(p), sel('estado', 'Estatus', ESTADOS, 'e-' + clave(p.estado)), p.estado)}</span><span class="ent${tarde ? ' tarde' : ''}"${tarde ? ' title="Atrasado"' : ''}>${larga(p.entrega)}</span><button type="button" class="pago pill ${g.c}" data-pagar="${p.id}">${total(p) === null ? 'Definir' : g.t}${total(p) === null ? '' : ` <small>${CUENTAS[p.cuenta]}</small>`}</button></article>`;
-  }).join('') || `<p class="vacio">${q ? 'Ningún pedido coincide con la búsqueda.' : filtro === 'ti' ? 'No tienes nada pendiente.' : 'No hay pedidos aquí.'}</p>`;
+  }).join('') + verMas(lista) || `<p class="vacio">${q ? 'Ningún pedido coincide con la búsqueda.' : filtro === 'ti' ? 'No tienes nada pendiente.' : 'No hay pedidos aquí.'}</p>`;
 }
 
 /* ---------- Hoja ---------- */
@@ -94,7 +94,7 @@ function hojaPedido(id) {
   mostrar(`#${p.id} ${esc(p.cliente)}`, (r.clientes ? `<a class="ir" href="../clientes/?cliente=${p.clienteId}">Ver ficha de ${esc(p.cliente)}</a>` : '') + pasos
     + `<section><h3>Estatus</h3><div class="seg">${ESTADOS.map(e => `<button type="button" data-ac="estado" data-v="${e}" aria-pressed="${e === p.estado}" ${puedeEstado(p) ? '' : 'disabled'}>${e}</button>`).join('')}</div></section>`
     + pagosHtml + datosHtml + `<p id="err" class="error" role="alert"></p>`
-    + `<details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${GENTE[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>`);
+    + `<details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${nombreDe(h.rol)}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>`);
   contar();
 }
 
@@ -194,7 +194,7 @@ document.addEventListener('cambiorol', () => { filtro = 'todos'; filaRapida(); p
 $('buscar').oninput = pintar;
 $('bEstado').innerHTML = '<option value="">Estado</option>' + opciones(ESTADOS);
 $('bPago').innerHTML = '<option value="">Pago</option>' + opciones(Object.keys(PAGOS));
-$('bOperador').innerHTML = '<option value="">Operador</option>' + opciones(quienes);
+$('bOperador').innerHTML = '<option value="">Operador</option>' + opciones(operadores());
 $('barra').onchange = pintar;
 $('verFiltros').onclick = () => { const v = $('barra').classList.toggle('ver'); $('verFiltros').setAttribute('aria-expanded', v); };
 $('nuevo').onclick = hojaNuevo;
@@ -223,7 +223,7 @@ function proponer(pre, id) {
   if (id === pre + 'Monto') { monto.dataset.mano = monto.value ? '1' : ''; return; }
   if (monto.dataset.mano || ![pre + 'Metros', pre + 'Material', pre + 'Impresion'].includes(id)) return;
   const m = num($(pre + 'Metros')?.value);
-  monto.value = m > 0 ? cent(m * sugerido($(pre + 'Material').value, $(pre + 'Impresion').value)) : '';
+  monto.value = m > 0 ? cent(m * sugerido($(pre + 'Material').value, $(pre + 'Impresion').value)) || '' : '';
 }
 $('rapida').oninput = e => { pintarColor(e.target); if (e.target.id === 'rEstado') e.target.className = 'e-' + clave(e.target.value); if (e.target.id === 'rCliente') sugerir('r'); proponer('r', e.target.id); };
 $('rapida').onclick = e => {
@@ -235,6 +235,7 @@ $('rapida').onclick = e => {
 $('rapida').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); guardarRapida(); } if (e.key === 'Escape') $('rSug').innerHTML = ''; };
 document.addEventListener('click', e => { if (!e.target.closest('.combo') && $('rSug')) $('rSug').innerHTML = ''; });
 pc.onchange = pintar;
+document.addEventListener('vermas', pintar);
 /* Descripción completa al pasar el mouse o llegar con el teclado, con sus saltos de línea. */
 function verTexto(e) {
   const el = e.target.closest?.('[data-texto]'), g = $('globo');

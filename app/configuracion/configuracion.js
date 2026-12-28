@@ -39,7 +39,7 @@ function pintar() {
       const n = Object.keys(NOMBRES).filter(p => ROLES[k][p]).length, gente = equipo.gente.filter(g => g.rol === k && g.activo).map(g => g.nombre);
       return `<details class="rolc" data-rol="${k}"${abiertos.has(k) ? ' open' : ''}><summary><span><b>${ROLES[k].nombre}</b><small>${gente.length ? esc(gente.join(', ')) : 'Sin personas'}</small></span><small>${n} permiso${n === 1 ? '' : 's'}</small></summary>${casillas(p => ROLES[k][p], ROLES[k].nombre, `data-rol="${k}"`)}</details>`;
     }).join('')}</div>`;
-  } else $('caja').innerHTML = `<div class="roles">${equipo.historial.length ? `<ol class="hist">${equipo.historial.map(h => `<li>${esc(h.texto)}<br><time>${GENTE[h.quien]?.nombre || ''}, ${hora(h.hora)}</time></li>`).join('')}</ol>` : '<p class="vacio">Todavía no hay cambios.</p>'}</div>`;
+  } else $('caja').innerHTML = `<div class="roles">${equipo.historial.length ? `<ol class="hist">${equipo.historial.map(h => `<li>${esc(h.texto)}<br><time>${nombreDe(h.quien)}, ${hora(h.hora)}</time></li>`).join('')}</ol>` : '<p class="vacio">Todavía no hay cambios.</p>'}</div>`;
 }
 
 /* ---------- Persona ---------- */
