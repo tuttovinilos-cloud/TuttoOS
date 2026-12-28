@@ -34,3 +34,5 @@
 .abrir{display:inline-flex;align-items:center;gap:6px;border:0;min-height:26px;font-weight:600;cursor:pointer}.abrir::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.abrir[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
 .ficha .abrir{padding:3px 11px;background:#dfe6ff;min-height:30px}
 .cel{display:flex;align-items:center}.cel .cli{overflow:hidden;text-overflow:ellipsis}.cel .marca-c{flex:none}
+@media(min-width:1000px){.cabecera span{min-width:0;overflow:hidden;text-overflow:ellipsis}.cel .cli{flex:0 1 auto;min-width:70px}.cel .marca-c{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:1000px) and (max-width:1250px){.cabecera,.fila{grid-template-columns:minmax(0,2fr) 120px minmax(0,1fr) 66px 104px 160px 160px;gap:10px}}

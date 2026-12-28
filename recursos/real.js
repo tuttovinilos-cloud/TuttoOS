@@ -136,19 +136,21 @@ const explicar = x => x.name === 'QuotaExceededError' ? 'Este navegador no tiene
   const d = document.createElement('dialog'); d.setAttribute('aria-labelledby', 'tituloReal'); document.body.append(d);
   d.onclose = () => { d.innerHTML = ''; };
   function ventana(aviso = '') {
-    d.innerHTML = `<form class="hoja"><header><h2 id="tituloReal">Entrar a TuttoOS</h2></header><div class="cuerpo">
-      <p>Usa tu nombre y tu PIN de Comanda. Queda abierto en este equipo hasta que toques Salir.</p>
-      ${campo('Nombre', '<input id="rnNombre" autocomplete="username" maxlength="120" required>')}${campo('PIN', '<input id="rnPin" type="password" autocomplete="current-password" maxlength="200" required>')}
-      <p class="nota">Si tienes Comanda abierta, puede pedirte entrar otra vez.</p><p id="rnErr" class="error" role="alert">${esc(aviso)}</p></div>
-      <div class="pie"><button type="button" class="btn" id="rnMuestra">Ver la muestra</button><button type="submit" class="btn principal">Entrar</button></div></form>`;
+    d.className = 'entrada';
+    d.innerHTML = `<form class="tarjeta"><header><img src="${RAIZ}recursos/logo-tutto.svg" alt="Tutto Vinilos" width="150" height="45"><h2 id="tituloReal">Iniciar sesión</h2></header>
+      ${campo('Operador', '<input id="rnNombre" autocomplete="username" maxlength="120" placeholder="Tu nombre en Comanda" required>')}
+      <div class="campo"><label for="rnPin"><span>PIN de acceso</span></label><div class="pin"><input id="rnPin" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="Introduce tu PIN" required><button type="button" class="btn" id="rnVer" aria-label="Mostrar PIN" aria-pressed="false">Ver</button></div></div>
+      <p id="rnErr" class="error" role="alert">${esc(aviso)}</p><button type="submit" class="btn principal">Entrar</button>
+      <p class="nota">Queda abierto en este equipo. Si es compartido, toca Salir al terminar.</p><button type="button" class="enlace" id="rnMuestra">Ver la muestra con datos inventados</button></form>`;
     if (!d.open) d.showModal(); $('rnNombre').value = almacen(localStorage, CLAVE_NOMBRE) || ''; ($('rnNombre').value ? $('rnPin') : $('rnNombre')).focus();
+    $('rnVer').onclick = () => { const v = $('rnPin').type === 'password', b = $('rnVer'); $('rnPin').type = v ? 'text' : 'password'; b.textContent = v ? 'Ocultar' : 'Ver'; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Ocultar PIN' : 'Mostrar PIN'); $('rnPin').focus(); };
     $('rnMuestra').onclick = () => { almacen(sessionStorage, CLAVE_MUESTRA, '1'); d.close(); };
     d.oncancel = () => almacen(sessionStorage, CLAVE_MUESTRA, '1');
     d.querySelector('form').onsubmit = async e => {
       e.preventDefault();
       const b = d.querySelector('.principal'), pin = $('rnPin').value; b.disabled = true; b.textContent = 'Entrando…'; $('rnErr').textContent = '';
       try { await cargarReales(await entrar($('rnNombre').value.trim(), pin)); }
-      catch (x) { if (!d.open) return; $('rnErr').textContent = explicar(x); $('rnPin').value = ''; b.disabled = false; b.textContent = 'Entrar'; }
+      catch (x) { if (!d.open) return; $('rnErr').textContent = explicar(x); $('rnPin').value = ''; $('rnPin').focus(); b.disabled = false; b.textContent = 'Entrar'; }
     };
   }
   async function traer(sola) {
