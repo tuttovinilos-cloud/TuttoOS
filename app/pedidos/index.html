@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="pedidos.css?v=5">
+<link rel="stylesheet" href="pedidos.css?v=6">
 </head>
 <body>
 <p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
@@ -19,8 +19,10 @@
 </header>
 <main>
   <section class="panel">
+    <div class="titulo"><h2>Pedidos</h2></div>
   <div class="acciones">
-    <input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar pedidos" autocomplete="off">
+    <input id="buscar" type="search" placeholder="Nombre, número o descripción" aria-label="Buscar pedidos" autocomplete="off">
+    <button id="verFiltros" class="btn" type="button" aria-expanded="false" aria-controls="barra">Filtros</button>
     <div id="barra" class="avanzados">
       <select id="bEstado" aria-label="Filtrar por estado"></select><select id="bPago" aria-label="Filtrar por pago"></select>
       <input id="bDesde" type="date" aria-label="Desde" title="Desde"><input id="bHasta" type="date" aria-label="Hasta" title="Hasta">
@@ -41,6 +43,6 @@
 <div id="globo" role="tooltip" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
-<script src="pedidos.js?v=5"></script>
+<script src="pedidos.js?v=6"></script>
 </body>
 </html>

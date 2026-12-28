@@ -5,7 +5,7 @@ Actualizado: 28/12/2026. Si algo contradice a `FINANZAS.md`, vale este documento
 ## Reglas generales
 
 1. **Simple.** Si el sistema puede saberlo solo, no se lo pregunta a nadie. Montar un pedido común debe tomar menos de 20 segundos.
-2. **Responsive.** Todo se puede hacer desde teléfono, tablet y PC.
+2. **Responsive.** Todo se puede hacer desde teléfono, tablet y PC. Solo hay dos vistas: tabla en PC y lista de una columna en teléfono. Nunca dos columnas de pedidos.
 3. **Nada se borra.** Se anula, se cancela o se desactiva.
 4. **Los permisos son datos**, no código, y los hace cumplir la base. Una página nueva nace cerrada para todos menos el administrador.
 5. **El historial se guarda solo**: quién, cuándo, antes y después.
@@ -28,6 +28,8 @@ Administrador, Supervisor, Contador, Ventas, Diseñador, Marketing, Operador y E
 - Hay que avisar si otra persona cambió el pedido mientras se editaba.
 
 ## Tabla de pedidos en PC
+
+Se siguen las medidas de Comanda: filas de 47 px y todos los controles de 32 px, alineados.
 
 Misma organización de Comanda: #, Fecha, Operador, Cliente, Descripción, Cantidad, Material, Impresión, Entrega, Estatus, Fecha entrega y Pago.
 

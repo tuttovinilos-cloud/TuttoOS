@@ -46,7 +46,7 @@ const estilo = c => `background-color:${c[1]};color:${c[2]}`;
 const chip = (cat, v) => `<span class="chip" style="${estilo(cat[v])}">${esc(v)}</span>`;
 const selColor = (id, cat, v) => `<select id="${id}" class="color" style="${estilo(cat[v])}">${Object.keys(cat).map(o => `<option style="${estilo(cat[o])}"${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
 const sugerido = (mat, imp) => MATERIALES[mat][0] + IMPRESIONES[imp][0];
-const pc = matchMedia('(min-width:1340px)');
+const pc = matchMedia('(min-width:1000px)');
 const quienes = Object.values(ROLES).map(r => r.nombre);
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const larga = f => f ? `${Number(f.slice(8))} ${MESES[f.slice(5, 7) - 1]}${f.slice(0, 4) === dia().slice(0, 4) ? '' : ' ' + f.slice(2, 4)}` : 'Sin fecha';
@@ -72,7 +72,7 @@ function ejemplo() {
   };
 }
 
-let datos, rol = 'supervisor', filtro = matchMedia('(min-width:1340px)').matches ? 'todos' : 'ti', abierto = null, reloj = null;
+let datos, rol = 'supervisor', filtro = 'todos', abierto = null, reloj = null;
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes) datos = g; } catch { /* sin almacenamiento */ }
 datos ||= ejemplo();
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
@@ -112,12 +112,21 @@ const FILTROS = {
 
 /* Filtros de la barra de PC, en el mismo orden que Comanda. */
 const PAGOS = { 'Sin monto': g => g.c === 'gris', 'Pendiente': g => g.c === 'rojo', 'Abonado': g => g.c === 'amarillo', 'Pagado': g => g.c === 'verde', 'A favor': g => g.c === 'azul' };
-const barra = () => pc.matches ? ['bEstado', 'bPago', 'bDesde', 'bHasta', 'bOperador'].map(id => $(id).value) : [];
+const barra = () => ['bEstado', 'bPago', 'bDesde', 'bHasta', 'bOperador'].map(id => $(id).value);
 function pasaBarra(p) {
   const [est, pag, desde, hasta, ope] = barra();
   return (!est || p.estado === est) && (!pag || PAGOS[pag](pago(p))) && (!desde || p.fecha >= desde) && (!hasta || p.fecha <= hasta) && (!ope || p.operador === ope);
 }
 const limpiarBarra = () => ['bEstado', 'bPago', 'bDesde', 'bHasta', 'bOperador'].forEach(id => { $(id).value = ''; });
+
+/* Teléfono: una sola columna, tres renglones por pedido. */
+const punto = (cat, v) => `<i class="punto" style="background:${cat[v][1]}"></i>${esc(v)}`;
+function tarjeta(p, g, tarde) {
+  const est = puedeEstado(p) ? `<select data-campo="estado" aria-label="Estatus del pedido ${p.id}">${opciones(ESTADOS, p.estado)}</select>` : '';
+  return `<article class="ficha" data-id="${p.id}"><div><button type="button" class="cli">${esc(p.cliente)}</button><label class="fe c-${clave(p.estado)}">${p.estado}${est}</label></div>
+    <div><span class="esp">#${p.id} ${punto(MATERIALES, p.material)} ${punto(IMPRESIONES, p.impresion)}</span><button type="button" class="fp p-${g.c}" data-pagar="${p.id}">${g.t}${total(p) === null ? '' : ' · ' + CUENTAS[p.cuenta]}</button></div>
+    <div><span>Emisión ${larga(p.fecha)}</span><span class="${tarde ? 'tarde' : 'fuerte'}">${tarde ? 'Atrasado · ' : ''}${esc(p.tipoEntrega)} · ${larga(p.entrega).toLowerCase()}</span></div></article>`;
+}
 
 /* ---------- Lista ---------- */
 function pintar() {
@@ -128,10 +137,11 @@ function pintar() {
   const lista = datos.pedidos.filter(p => !pasaBarra(p) ? false : q ? clave(p.id + ' ' + p.cliente + ' ' + p.trabajo + ' ' + p.operador).includes(q) : FILTROS[filtro][1](p)).sort((a, b) => b.id - a.id);
   $('lista').innerHTML = lista.map(p => {
     const g = pago(p), tarde = p.estado !== 'Listo' && p.entrega && p.entrega < dia();
-    const enTabla = (puede, html, texto) => pc.matches && puede ? html : esc(texto);
+    if (!pc.matches) return tarjeta(p, g, tarde);
+    const enTabla = (puede, html, texto) => puede ? html : esc(texto);
     const sel = (campoP, nombre, lista, clase = '') => `<select class="${clase}" data-campo="${campoP}" aria-label="${nombre} del pedido ${p.id}">${opciones(lista, p[campoP])}</select>`;
     const met = enTabla(yo().metros && !p.propuesta, `<input data-campo="metros" inputmode="decimal" autocomplete="off" aria-label="Cantidad de metros del pedido ${p.id}" value="${p.metros ?? ''}" placeholder="m">`, p.metros ? mts(p.metros) : 'Sin metros');
-    return `<article class="pedido" data-id="${p.id}"><span class="num">#${p.id}</span><span class="fec">${larga(p.fecha)}</span><span class="ope">${esc(p.operador)}</span><button type="button" class="cli">${esc(p.cliente)}</button><span class="tra" data-texto="${esc(p.trabajo)}" tabindex="${pc.matches ? 0 : -1}">${esc(p.trabajo)}</span><span class="met">${met}</span><span class="mat">${chip(MATERIALES, p.material)}</span><span class="imp">${chip(IMPRESIONES, p.impresion)}</span><span class="tip">${enTabla(puedeDatos(p), sel('tipoEntrega', 'Entrega', ENTREGAS, 't-' + clave(p.tipoEntrega)), p.tipoEntrega)}</span><span class="est">${enTabla(puedeEstado(p), sel('estado', 'Estatus', ESTADOS, 'e-' + clave(p.estado)), p.estado).replace(/^(Solicitud|En curso|Revisado|Listo)$/, x => `<b class="e-${clave(x)}">${x}</b>`)}</span><span class="ent${tarde ? ' tarde' : ''}">${tarde ? '<small>Atrasado</small> ' : ''}${larga(p.entrega)}</span><button type="button" class="pago pill ${g.c}" data-pagar="${p.id}">${g.t}<small>${total(p) === null ? 'Tocar para definir' : CUENTAS[p.cuenta]}</small></button></article>`;
+    return `<article class="pedido" data-id="${p.id}"><span class="num">#${p.id}</span><span class="fec">${larga(p.fecha)}</span><span class="ope">${esc(p.operador)}</span><button type="button" class="cli">${esc(p.cliente)}</button><span class="tra" data-texto="${esc(p.trabajo)}" tabindex="${pc.matches ? 0 : -1}">${esc(p.trabajo)}</span><span class="met">${met}</span><span class="mat">${chip(MATERIALES, p.material)}</span><span class="imp">${chip(IMPRESIONES, p.impresion)}</span><span class="tip">${enTabla(puedeDatos(p), sel('tipoEntrega', 'Entrega', ENTREGAS, 't-' + clave(p.tipoEntrega)), p.tipoEntrega)}</span><span class="est">${enTabla(puedeEstado(p), sel('estado', 'Estatus', ESTADOS, 'e-' + clave(p.estado)), p.estado)}</span><span class="ent${tarde ? ' tarde' : ''}"${tarde ? ' title="Atrasado"' : ''}>${larga(p.entrega)}</span><button type="button" class="pago pill ${g.c}" data-pagar="${p.id}">${total(p) === null ? 'Definir' : g.t}${total(p) === null ? '' : ` <small>${CUENTAS[p.cuenta]}</small>`}</button></article>`;
   }).join('') || `<p class="vacio">${q ? 'Ningún pedido coincide con la búsqueda.' : filtro === 'ti' ? 'No tienes nada pendiente.' : 'No hay pedidos aquí.'}</p>`;
 }
 
@@ -338,14 +348,15 @@ const ACCIONES = {
 
 /* ---------- Eventos ---------- */
 $('rol').innerHTML = Object.entries(ROLES).map(([k, r]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${r.nombre}</option>`).join('');
-$('rol').onchange = e => { rol = e.target.value; filtro = pc.matches ? 'todos' : 'ti'; filaRapida(); pintar(); };
+$('rol').onchange = e => { rol = e.target.value; filtro = 'todos'; filaRapida(); pintar(); };
 $('buscar').oninput = pintar;
 $('bEstado').innerHTML = '<option value="">Estado</option>' + opciones(ESTADOS);
 $('bPago').innerHTML = '<option value="">Pago</option>' + opciones(Object.keys(PAGOS));
 $('bOperador').innerHTML = '<option value="">Operador</option>' + opciones(quienes);
 $('barra').onchange = pintar;
+$('verFiltros').onclick = () => { const v = $('barra').classList.toggle('ver'); $('verFiltros').setAttribute('aria-expanded', v); };
 $('nuevo').onclick = hojaNuevo;
-$('reiniciar').onclick = () => { if (confirm('¿Borrar lo que probaste y volver a los datos de ejemplo?')) { datos = ejemplo(); guardar(); filtro = pc.matches ? 'todos' : 'ti'; $('buscar').value = ''; limpiarBarra(); pintar(); } };
+$('reiniciar').onclick = () => { if (confirm('¿Borrar lo que probaste y volver a los datos de ejemplo?')) { datos = ejemplo(); guardar(); filtro = 'todos'; $('buscar').value = ''; limpiarBarra(); pintar(); } };
 $('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; $('buscar').value = ''; limpiarBarra(); pintar(); } };
 $('lista').onclick = e => {
   const c = e.target.closest('[data-pagar]'), b = e.target.closest('[data-id]');
