@@ -1,2 +1,14 @@
 # TuttoOS
-Plataforma integral de gestión Tuttovinilos
+
+Plataforma interna de gestión de Tuttovinilos.
+
+**Estado:** muestra de Pedidos con datos inventados. No está conectada a Supabase. Comanda sigue siendo el sistema en uso.
+
+- `app/pedidos/`: muestra de Pedidos
+- `docs/DECISIONES.md`: reglas acordadas
+- `docs/FINANZAS.md`: propuesta anterior de finanzas, como referencia
+- `CNAME` y `.nojekyll`: mantienen publicado el dominio. No borrar.
+
+La demostración anterior está en la rama `respaldo/antes-de-empezar-20261228`.
+
+Este repositorio es público: no se guardan aquí claves, clientes, montos ni datos del equipo.

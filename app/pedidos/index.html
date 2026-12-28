@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#153bff">
+<title>Pedidos · TuttoOS (muestra)</title>
+<link rel="stylesheet" href="pedidos.css?v=1">
+</head>
+<body>
+<p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
+<header class="barra">
+  <h1 class="marca">Tutto<span>OS</span></h1>
+  <label class="rol"><span>Ver como</span><select id="rol"></select></label>
+</header>
+<main>
+  <div class="acciones">
+    <input id="buscar" type="search" placeholder="Buscar" aria-label="Buscar pedidos" autocomplete="off">
+    <button id="nuevo" class="btn principal" type="button">Nuevo pedido</button>
+  </div>
+  <nav id="filtros" class="filtros" aria-label="Filtrar pedidos"></nav>
+  <div class="cabecera" aria-hidden="true"><span>N.º</span><span>Cliente y trabajo</span><span>Material</span><span>Metros</span><span>Entrega</span><span>Estado</span><span>Pago</span></div>
+  <div id="lista"></div>
+  <button id="reiniciar" class="enlace" type="button">Reiniciar la muestra</button>
+</main>
+<dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
+<script src="pedidos.js?v=1"></script>
+</body>
+</html>
