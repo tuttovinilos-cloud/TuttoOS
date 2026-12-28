@@ -2,22 +2,53 @@
 /* Base común de TuttoOS: roles, menú y utilidades. La carga toda página antes que su propio código.
    En la muestra los permisos solo cambian lo que se ve; en la versión real los hace cumplir la base. */
 
-/* Cada permiso es un dato. Agregar un rol no obliga a tocar las pantallas. */
+/* Cada rol es un grupo de permisos. Estos son los iniciales; se cambian en Configuración, sin tocar código.
+   Solo el Administrador tiene config y fusionar, y ese rol no se puede dar a nadie más. */
 const ROLES = {
-  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, fecha: 1, anular: 1, montos: 1, config: 1, confirmar: 1, clientes: 1, desactivar: 1, fusionar: 1, pasos: 1 },
-  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, anular: 1, montos: 1, confirmar: 1, clientes: 1, desactivar: 1, pasos: 1 },
-  ventas:     { nombre: 'Ventas',        crear: 1, estado: 'propios', montos: 1, clientes: 1 },
-  contador:   { nombre: 'Contador',      montos: 1, confirmar: 1, clientes: 1 },
+  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, fusionar: 1, config: 1 },
+  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1 },
+  ventas:     { nombre: 'Ventas',        crear: 1, clientes: 1 },
+  contador:   { nombre: 'Contador',      confirmar: 1, clientes: 1 },
   operador:   { nombre: 'Operador',      crear: 1, operador: 1, metros: 1, estado: 'todos', pasos: 1 },
-  empleado:   { nombre: 'Empleado',      crear: 1, estado: 'propios', pasos: 1 }
+  disenador:  { nombre: 'Diseñador',     crear: 1, pasos: 1 },
+  marketing:  { nombre: 'Marketing',     crear: 1 },
+  empleado:   { nombre: 'Empleado',      crear: 1, pasos: 1 }
 };
+const ROLES_INICIALES = JSON.parse(JSON.stringify(ROLES));
+
+/* El equipo se guarda solo en este equipo. Aquí no van nombres reales: este repositorio es público. */
+const CLAVE_EQUIPO = 'tuttoos_equipo_v1';
+const limpio = (v, n = 40) => String(v ?? '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+const personaNueva = (id, nombre, rol, mas) => ({ id, nombre, rol, activo: true, telefono: '', nota: '', extra: {}, tardes: {}, ...mas });
+const equipoInicial = () => ({ gente: [...Object.keys(ROLES_INICIALES).map(k => personaNueva(k, ROLES_INICIALES[k].nombre, k)), personaNueva('empleado2', 'Empleado 2', 'empleado'), personaNueva('empleado3', 'Empleado 3', 'empleado')], roles: {}, historial: [] });
+let equipo;
+/* Cada persona con sus permisos: los de su rol más sus excepciones. Las inactivas quedan para que el historial diga quién fue. */
+const GENTE = {}, quienes = [];
+const conPermiso = (o, k, si) => { if (si) o[k] = k === 'estado' ? 'todos' : 1; else delete o[k]; };
+function armarEquipo() {
+  for (const k in ROLES) { ROLES[k] = { ...ROLES_INICIALES[k] }; if (k !== 'admin') Object.entries(equipo.roles[k] || {}).forEach(([p, si]) => conPermiso(ROLES[k], p, si)); }
+  Object.keys(GENTE).forEach(k => delete GENTE[k]); quienes.length = 0;
+  equipo.gente.forEach(g => {
+    const p = { ...ROLES[g.rol] };
+    if (g.rol !== 'admin') Object.entries(g.extra).forEach(([k, si]) => conPermiso(p, k, si));
+    GENTE[g.id] = { ...p, nombre: limpio(g.nombre), rol: ROLES[g.rol].nombre, activo: g.activo };
+    if (g.activo) quienes.push(GENTE[g.id].nombre);
+  });
+}
+function cargarEquipo() {
+  equipo = null;
+  try { const g = JSON.parse(localStorage.getItem(CLAVE_EQUIPO)); if (g?.gente?.some(x => x.rol === 'admin') && g.gente.every(x => ROLES[x.rol])) equipo = g; } catch { /* sin almacenamiento */ }
+  equipo ||= equipoInicial(); armarEquipo();
+}
+cargarEquipo();
+const guardarEquipo = () => { armarEquipo(); try { localStorage.setItem(CLAVE_EQUIPO, JSON.stringify(equipo)); } catch { /* sin almacenamiento */ } pintarRol(); pintarMenu(); };
 
 /* Menú general. Para sumar una página basta con agregarla aquí; "puede" dice qué permiso la abre. */
 const PAGINAS = [
   { id: 'pedidos', nombre: 'Pedidos' },
   { id: 'proyectos', nombre: 'Proyecto' },
   { id: 'clientes', nombre: 'Clientes', puede: 'clientes' },
-  { id: 'configuracion', nombre: 'Configuración', puede: 'config', pronto: 1 }
+  { id: 'configuracion', nombre: 'Configuración', puede: 'config' }
 ];
 
 const $ = id => document.getElementById(id);
@@ -47,8 +78,9 @@ const avisar = (t, detalle = '') => {
 };
 
 let rol = 'supervisor';
-try { const g = localStorage.getItem('tuttoos_muestra_rol'); if (ROLES[g]) rol = g; } catch { /* sin almacenamiento */ }
-const yo = () => ROLES[rol];
+try { const g = localStorage.getItem('tuttoos_muestra_rol'); if (GENTE[g]?.activo) rol = g; } catch { /* sin almacenamiento */ }
+if (!GENTE[rol]?.activo) rol = 'admin';
+const yo = () => GENTE[rol];
 
 /* La carpeta de este archivo da la raíz del sitio, sin importar en qué página esté. */
 const RAIZ = new URL('..', document.currentScript.src).href;
@@ -60,8 +92,10 @@ function pintarMenu() {
 }
 $('barraGeneral').innerHTML = `<a class="marca" href="${RAIZ}app/"><img src="${RAIZ}recursos/logo-tutto.svg" alt="Tutto Vinilos, inicio" width="108" height="32"></a>
   <nav id="menu" class="menu" aria-label="Páginas"></nav>
-  <label class="rol"><span>Ver como</span><select id="rol">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${r.nombre}</option>`).join('')}</select></label>`;
-pintarMenu();
+  <label class="rol"><span>Ver como</span><select id="rol"></select></label>`;
+function pintarRol() { $('rol').innerHTML = Object.entries(GENTE).filter(([, p]) => p.activo).map(([k, p]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${p.nombre}${p.nombre.startsWith(p.rol) ? '' : ` (${p.rol})`}</option>`).join(''); }
+pintarRol(); pintarMenu();
+addEventListener('storage', e => { if (e.key === CLAVE_EQUIPO) location.reload(); });
 $('rol').onchange = e => {
   rol = e.target.value;
   try { localStorage.setItem('tuttoos_muestra_rol', rol); } catch { /* sin almacenamiento */ }

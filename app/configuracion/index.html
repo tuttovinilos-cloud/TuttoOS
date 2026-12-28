@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#153bff">
+<title>Configuración · TuttoOS (muestra)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../../recursos/comun.css?v=15">
+<link rel="stylesheet" href="configuracion.css?v=15">
+</head>
+<body data-pagina="configuracion">
+<p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
+<header class="barra" id="barraGeneral"></header>
+<h1 class="oculto">Configuración</h1>
+<main>
+  <p id="sinAcceso" class="vacio" hidden>Solo el Administrador puede entrar a Configuración.</p>
+  <div id="contenido">
+  <section class="panel">
+    <div class="acciones"><input id="buscar" type="search" placeholder="Busca por nombre o rol" aria-label="Buscar en el equipo" autocomplete="off"><button id="nuevo" class="btn principal" type="button">Nueva persona</button></div>
+    <nav id="filtros" class="filtros" aria-label="Secciones"></nav>
+  </section>
+  <div id="caja"></div>
+  </div>
+</main>
+<dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
+<script src="../../recursos/comun.js?v=15"></script>
+<script src="../../recursos/tipos.js?v=15"></script>
+<script src="../../recursos/datos.js?v=15"></script>
+<script src="configuracion.js?v=15"></script>
+</body>
+</html>

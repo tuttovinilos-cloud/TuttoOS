@@ -106,7 +106,7 @@ function guardarRapida() {
 }
 
 /* ---------- Ver un proyecto ---------- */
-const listaPasos = (x, puede) => { const l = pasosDe(x); return l.length ? `<ul class="pasos">${l.map(y => { const h = x.hechos[y.n]; return `<li><label class="${h ? 'ya' : ''}"><input type="checkbox" data-paso="${esc(y.n)}" data-trabajo="${x.id}"${h ? ' checked' : ''}${puede ? '' : ' disabled'}><span>${esc(y.n)}${y.externo ? ` <em>Externo: ${y.externo.toLowerCase()}</em>` : ''}${h ? `<small>${ROLES[h.quien].nombre}, ${hora(h.hora)}</small>` : ''}</span></label></li>`; }).join('')}</ul>` : '<p class="nota">Todavía no tiene pasos.</p>'; };
+const listaPasos = (x, puede) => { const l = pasosDe(x); return l.length ? `<ul class="pasos">${l.map(y => { const h = x.hechos[y.n]; return `<li><label class="${h ? 'ya' : ''}"><input type="checkbox" data-paso="${esc(y.n)}" data-trabajo="${x.id}"${h ? ' checked' : ''}${puede ? '' : ' disabled'}><span>${esc(y.n)}${y.externo ? ` <em>Externo: ${y.externo.toLowerCase()}</em>` : ''}${h ? `<small>${GENTE[h.quien].nombre}, ${hora(h.hora)}</small>` : ''}</span></label></li>`; }).join('')}</ul>` : '<p class="nota">Todavía no tiene pasos.</p>'; };
 function hojaProyecto(id) {
   const p = buscarP(id); if (!p) return;
   abierto = id; trabajo = borrador = null;
@@ -117,14 +117,14 @@ function hojaProyecto(id) {
       ${porMontos(p) && faltan ? `<p class="nota" style="margin-top:10px">El total no incluye ${plural(faltan, 'trabajo')} sin monto.</p>` : ''}${dat ? '<button type="button" class="btn ancho" data-ac="agregar">Agregar trabajo</button>' : ''}</section>`;
   const sigue = p.estado === 'Listo' ? '' : `<${s.accion || s.espera ? 'section' : 'details'} class="paso${s.accion || s.espera ? '' : ' plegado'}">${s.accion || s.espera ? `<h3>Seguimiento</h3>${s.espera ? `<p class="esperando">Espera: ${esc(s.espera.toLowerCase())}${s.desde ? `, desde el ${larga(s.desde)}` : ''}</p>` : ''}` : '<summary>Anotar qué sigue</summary>'}
     <div class="col">${campo('Qué sigue', `<input id="sAccion" maxlength="160" autocomplete="off" value="${esc(s.accion)}" placeholder="Ej.: llamar para confirmar el color">`)}
-    <div class="dos">${campo('Quién', `<select id="sQuien"><option value="">Sin asignar</option>${opciones(quienes, s.quien)}</select>`)}${campo('Cuándo', `<input id="sFecha" type="date" value="${esc(s.fecha)}">`)}</div>
+    <div class="dos">${campo('Quién', `<select id="sQuien"><option value="">Sin asignar</option>${opciones(s.quien && !quienes.includes(s.quien) ? [...quienes, s.quien] : quienes, s.quien)}</select>`)}${campo('Cuándo', `<input id="sFecha" type="date" value="${esc(s.fecha)}">`)}</div>
     ${campo('Está esperando', `<select id="sEspera"><option value="">Nada</option>${opciones(ESPERAS, s.espera)}</select>`)}<button type="button" class="btn" data-ac="seguir">Guardar seguimiento</button></div></${s.accion || s.espera ? 'section' : 'details'}>`;
   mostrar(`${folio(p)} ${esc(p.cliente)}`, `<div><p class="nombre">${esc(p.nombre)}</p><p class="nota">${p.expres ? 'Exprés' : 'Proyecto'} · Entrega ${larga(p.entrega).toLowerCase()}</p>${r.clientes ? `<a class="ir" href="../clientes/?cliente=${p.clienteId}">Ver ficha de ${esc(p.cliente)}</a>` : ''}</div>
     <section><h3>Estatus</h3><div class="seg">${ESTADOS.map(e => `<button type="button" data-ac="estado" data-v="${e}" aria-pressed="${e === p.estado}"${puedeEstado(p) ? '' : ' disabled'}>${e}</button>`).join('')}</div></section>
     ${partes}<section><h3>Pago</h3><button type="button" class="pago pill ${g.c}" style="width:100%" data-ac="cobrar">${g.t}<small>${total(p) === null ? 'Tocar para definir' : CUENTAS[p.cuenta] + ', tocar para ver o cobrar'}</small></button></section>${sigue}
     ${dat ? `<details><summary>Cambiar datos</summary><div class="col">${campoCliente(p.cliente)}${campo('Descripción', `<input id="fNombre" maxlength="200" autocomplete="off" value="${esc(p.nombre)}">`)}${campo('Fecha de entrega', `<input id="fEntrega" type="date" value="${esc(p.entrega)}">`)}
       ${p.expres ? `<div class="dos">${campo('Servicio', `<select id="fTipo">${opciones(SERVICIOS, p.trabajos[0].tipo)}</select>`)}${campo('Cantidad', `<input id="fCantidad" inputmode="numeric" autocomplete="off" value="${p.trabajos[0].cantidad}">`)}</div>` : ''}<button type="button" class="btn" data-ac="datos">Guardar cambios</button></div></details>` : ''}
-    <p id="err" class="error" role="alert"></p><details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${ROLES[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>`);
+    <p id="err" class="error" role="alert"></p><details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${GENTE[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>`);
 }
 function hojaTrabajo(id) {
   const p = buscarP(abierto), x = buscarT(p, id); if (!x) return hojaProyecto(p.id);

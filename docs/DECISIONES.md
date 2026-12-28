@@ -20,6 +20,12 @@ Actualizado: 28/12/2026. Si algo contradice a `FINANZAS.md`, vale este documento
 
 Administrador, Supervisor, Contador, Ventas, Diseñador, Marketing, Operador y Empleado. Cada persona tiene un rol, con excepciones si hace falta. Ninguna acción depende del nombre de la persona.
 
+- Los permisos se cambian en **Configuración**, por rol. Una persona puede tener excepciones; al cambiarle el rol se borran.
+- Solo hay un Administrador. Solo él entra a Configuración, y ese rol no se puede dar a otro. En la versión real lo hace cumplir la base.
+- Una persona se desactiva, no se borra: su historial conserva el nombre.
+- La llegada se da por puntual a las 9:00 a. m.; solo se anota la tardanza.
+- Los nombres reales no van en este repositorio. Se cargan con un enlace privado y quedan en el equipo de quien lo abre.
+
 ## Pedidos
 
 - Cada trabajo distinto es un pedido aparte.

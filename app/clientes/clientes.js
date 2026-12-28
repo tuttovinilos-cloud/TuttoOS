@@ -118,7 +118,7 @@ function verPedidos(c) {
 function verMovimientos(c) {
   const l = movsDe(c);
   return (l.length ? htmlMovimientos(l, true) : '<p class="vacio">Todavía no tiene pagos.</p>')
-    + (c.historial.length ? `<details><summary>Cambios en la ficha</summary><ol class="hist">${c.historial.map(h => `<li>${esc(h.texto)}<br><time>${ROLES[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>` : '');
+    + (c.historial.length ? `<details><summary>Cambios en la ficha</summary><ol class="hist">${c.historial.map(h => `<li>${esc(h.texto)}<br><time>${GENTE[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>` : '');
 }
 const CAMPOS = { nombre: 'Nombre', contacto: 'Persona de contacto', telefono: 'Teléfono', correo: 'Correo', razon: 'Razón social', rif: 'RIF o cédula', direccion: 'Dirección', notas: 'Notas' };
 const CAMPOS_SUC = { nombre: 'Sucursal', razon: 'Razón social', rif: 'RIF', contacto: 'Persona de contacto', telefono: 'Teléfono', correo: 'Correo', direccion: 'Dirección' };
@@ -168,7 +168,7 @@ function hojaDeshacer() {
   if (!yo().fusionar) return;
   abierto = null;
   const l = datos.fusiones.filter(f => !f.deshecha).reverse();
-  mostrar('Deshacer fusiones', l.length ? `<p class="nota">Se deshacen de la más reciente a la más antigua, una por una.</p><ul class="pagos">${l.map((f, i) => `<li><span><b>${esc(clientePorId(f.otro).nombre)}</b> se unió a <b>${esc(clientePorId(f.principal).nombre)}</b>${f.suc ? ' como sucursal' : ''}<br><small>${cuantos(f.pedidos.map(x => cobrable(x[0])))}, ${ROLES[f.quien].nombre}, ${hora(f.hora)}</small></span>${i ? '' : '<button type="button" class="btn" data-ac="separar">Deshacer</button>'}</li>`).join('')}</ul><p id="err" class="error" role="alert"></p>` : '<p class="vacio">No queda ninguna fusión por deshacer.</p><p id="err" class="error"></p>');
+  mostrar('Deshacer fusiones', l.length ? `<p class="nota">Se deshacen de la más reciente a la más antigua, una por una.</p><ul class="pagos">${l.map((f, i) => `<li><span><b>${esc(clientePorId(f.otro).nombre)}</b> se unió a <b>${esc(clientePorId(f.principal).nombre)}</b>${f.suc ? ' como sucursal' : ''}<br><small>${cuantos(f.pedidos.map(x => cobrable(x[0])))}, ${GENTE[f.quien].nombre}, ${hora(f.hora)}</small></span>${i ? '' : '<button type="button" class="btn" data-ac="separar">Deshacer</button>'}</li>`).join('')}</ul><p id="err" class="error" role="alert"></p>` : '<p class="vacio">No queda ninguna fusión por deshacer.</p><p id="err" class="error"></p>');
 }
 function hojaNuevo() {
   abierto = null;

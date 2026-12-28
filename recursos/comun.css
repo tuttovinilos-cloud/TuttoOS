@@ -197,3 +197,5 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 .nulo .cab{text-decoration:line-through;color:var(--suave)}.hacer em.vd{color:#11683a}.hacer em.rj{color:#a81c1c}
 .hacer{flex-direction:column;align-items:stretch;text-align:center;max-width:none}
 #toast:not(:popover-open){display:none}
+@media(max-width:480px){.menu{gap:4px;padding-inline:6px}.menu a{padding:0 6px;font-size:12.5px}}
+@media(max-width:350px){.menu a{padding:0 3px;font-size:11px}}

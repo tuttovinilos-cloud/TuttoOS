@@ -33,7 +33,6 @@ const chip = (cat, v) => `<span class="chip" style="${estilo(cat[v])}">${esc(v)}
 const selColor = (id, cat, v) => `<select id="${id}" class="color" style="${estilo(cat[v])}">${Object.keys(cat).map(o => `<option style="${estilo(cat[o])}"${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
 const sugerido = (mat, imp) => MATERIALES[mat][0] + IMPRESIONES[imp][0];
 const pc = matchMedia('(min-width:1000px)');
-const quienes = Object.values(ROLES).map(r => r.nombre);
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const larga = f => f ? `${Number(f.slice(8))} ${MESES[f.slice(5, 7) - 1]}${f.slice(0, 4) === dia().slice(0, 4) ? '' : ' ' + f.slice(2, 4)}` : 'Sin fecha';
 const opciones = (lista, actual) => lista.map(o => `<option${o === actual ? ' selected' : ''}>${esc(o)}</option>`).join('');
@@ -54,7 +53,7 @@ function ejemplo() {
   const viejo = Date.now() - 3600e3 * 5, atras = n => viejo - 864e5 * n;
   const c = (id, nombre, mas = {}) => ({ ...clienteVacio(), id, nombre, ...mas });
   const p = (id, emite, clienteId, trabajo, material, impresion, metros, precio, estado, dias, entrega, pagos = [], cuenta = 'USD') => ({
-    id, emite, operador: ROLES[emite].nombre, clienteId, trabajo, material, impresion, metros, precio, monto: metros && precio ? cent(metros * precio) : null, estado, entrega, cuenta, fecha: dia(-dias),
+    id, emite, operador: GENTE[emite].nombre, clienteId, trabajo, material, impresion, metros, precio, monto: metros && precio ? cent(metros * precio) : null, estado, entrega, cuenta, fecha: dia(-dias),
     tipoEntrega: ENTREGAS[1], creado: atras(dias), pagos: pagos.map(([monto, metodo, ref, confirmado = true], i) => ({ id: i + 1, grupo: `P${id}-${i + 1}`, monto, metodo, banco: metodo === 'Pago móvil' ? 'Banesco' : '', ref, nota: '', fecha: dia(-dias), tasa: cuenta === 'BCV' ? TASA_EJEMPLO : null, quien: 'ventas', hora: atras(dias), confirmado })),
     sucursalId: null, propuesta: null, historial: [{ hora: atras(dias), rol: emite, texto: 'Montó el pedido' }]
   });
@@ -275,7 +274,7 @@ function htmlMovimientos(lista, conPedidos) {
     const det = conPedidos || m.general || m.metodo === 'Traslado' ? m.partes.filter(([, q]) => q > 0).map(([p, q]) => `${folio(p)} ${usd(q)}`).join(', ') : '';
     const linea = (n, v) => v ? `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>` : '';
     return `<li class="${m.anulado ? 'nulo' : ''}"><div class="mov"><div class="cab"><b>${usd(Math.abs(m.monto))}</b><span>${m.metodo === 'Traslado' ? 'Saldo a favor aplicado' : esc(m.metodo)}${conPedidos ? ', ' + CUENTAS[m.cuenta] : ''}</span></div>
-      <dl>${linea('Fecha', larga(m.fecha))}${linea('Referencia', m.ref)}${linea('Banco', m.banco)}${linea('Tasa', m.tasa && String(m.tasa))}${linea(m.general ? 'Repartido en' : 'Aplicado a', det)}${linea('Nota', m.nota)}</dl><small>Lo registró ${ROLES[m.quien].nombre}, ${hora(m.hora)}</small></div>
+      <dl>${linea('Fecha', larga(m.fecha))}${linea('Referencia', m.ref)}${linea('Banco', m.banco)}${linea('Tasa', m.tasa && String(m.tasa))}${linea(m.general ? 'Repartido en' : 'Aplicado a', det)}${linea('Nota', m.nota)}</dl><small>Lo registró ${GENTE[m.quien].nombre}, ${hora(m.hora)}</small></div>
       <span class="hacer">${m.anulado ? '<em class="rj">Anulado</em>' : (m.confirmado ? '<em class="vd">Confirmado</em>' : puedeConfirmar(m) ? `<button type="button" class="btn" data-ac="confirmar" data-grupo="${m.grupo}">Confirmar</button>` : '<em>Por confirmar</em>') + (yo().anular ? `<button type="button" class="btn" data-ac="anular" data-grupo="${m.grupo}">Anular</button>` : '')}</span></li>`;
   }).join('')}</ul>`;
 }
