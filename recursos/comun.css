@@ -13,7 +13,8 @@ button{cursor:pointer;touch-action:manipulation}
 .marca img{height:32px;width:auto;display:block}
 .marca span{padding-left:16px;border-left:1px solid rgba(255,255,255,.35)}
 .rol{display:flex;align-items:center;gap:10px;font-size:14px;min-width:0}
-.rol span{white-space:nowrap}
+.rol label{white-space:nowrap}
+#cuenta{min-height:40px;padding:0 18px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rol select{width:auto;min-width:0;background-color:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:22px;min-height:44px;font-weight:600}
 .rol option{color:var(--texto)}
 main{max-width:1900px;margin:auto;padding:20px 20px 48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
@@ -97,7 +98,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
  .linea .btn{width:100%}
 }
 @media(max-width:350px){
- .rol span{display:none}
+ .rol label{display:none}
 }
 @media(min-width:700px){
  dialog{margin:auto;width:660px;border-radius:22px}
@@ -208,3 +209,5 @@ dialog.entrada[open]{display:grid;place-items:center;padding:max(16px,env(safe-a
 .tarjeta header{display:grid;justify-items:center;gap:16px;margin:0 -24px 2px;text-align:center}.tarjeta header img{box-sizing:content-box;width:150px;height:45px;padding:18px calc(50% - 75px);background:var(--marino);border-bottom:3px solid var(--naranja)}
 .tarjeta h2{font:800 22px/1.2 var(--titulo)}.tarjeta .nota{text-align:center}.tarjeta .campo>span,.tarjeta label span{font-size:15px;font-weight:600;color:var(--texto)}
 .pin{display:flex;gap:8px}.pin input{flex:1;min-width:0}.pin .btn{flex:none;width:84px;padding:0;color:var(--azul)}
+#sinc{font-weight:700}#sinc.mal{color:#a81c1c}
+.huella{border-color:var(--azul);color:var(--azul)}.opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}.opciones .enlace{margin:0}

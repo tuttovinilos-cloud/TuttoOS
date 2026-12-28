@@ -17,7 +17,7 @@ const cambio = t => { equipo.historial.unshift({ hora: Date.now(), quien: rol, t
 const especiales = g => Object.keys(g.extra).length;
 
 /* ---------- Pantalla ---------- */
-const VISTAS = { equipo: 'Equipo', permisos: 'Permisos', historial: 'Cambios' };
+const VISTAS = { equipo: 'Equipo', permisos: 'Permisos', historial: 'Cambios', ...(NUBE ? { datos: 'Datos' } : {}) };
 const casillas = (tiene, nombre, dato) => PERMISOS.map(([t, l]) => `<fieldset><legend>${t}</legend>${Object.entries(l).map(([k, n]) => `<label class="llave"><span>${n}</span><input type="checkbox" role="switch" data-permiso="${k}" ${dato}${tiene(k) ? ' checked' : ''}></label>`).join('')}</fieldset>`).join('');
 function pintar() {
   const puede = !!yo().config;
@@ -30,7 +30,7 @@ function pintar() {
     $('caja').innerHTML = `<section class="tabla"><div class="cabecera" aria-hidden="true"><span>Nombre</span><span>Rol</span><span>Teléfono</span><span>Llegada de hoy</span><span>Estado</span></div><div id="lista">${l.map(g => {
       const t = hoyTarde(g), lleg = t ? `<span class="tarde">Tarde, ${h12(t)}</span>` : '<span>A tiempo</span>', r = ROLES[g.rol].nombre + (especiales(g) ? ' con cambios' : '');
       return pc.matches
-        ? `<article class="fila${g.activo ? '' : ' off'}" data-id="${g.id}"><button type="button" class="cli">${esc(g.nombre)}</button><span><b class="rolp r-${g.rol}">${r}</b></span><span>${esc(g.telefono) || '—'}</span>${g.activo ? lleg : '<span>—</span>'}<span>${g.activo ? 'Activo' : 'Inactivo'}</span></article>`
+        ? `<article class="fila${g.activo ? '' : ' off'}" data-id="${g.id}"><button type="button" class="cli">${esc(g.nombre)}</button><span><b class="rolp r-${g.rol}">${r}</b></span><span>${esc(g.telefono) || '—'}</span>${g.activo ? lleg : '<span>—</span>'}<span>${g.activo ? (NUBE ? (g.acceso ? 'Con acceso' : 'Sin acceso') : 'Activo') : 'Inactivo'}</span></article>`
         : `<article class="ficha${g.activo ? '' : ' off'}" data-id="${g.id}"><div><button type="button" class="cli">${esc(g.nombre)}</button><b class="rolp r-${g.rol}">${r}</b></div><div><span class="esp">${esc(g.telefono) || 'Sin teléfono'}</span>${g.activo ? lleg : '<span>Inactivo</span>'}</div></article>`;
     }).join('') || '<p class="vacio">Nadie coincide con la búsqueda.</p>'}</div></section>`;
   } else if (vista === 'permisos') {
@@ -39,7 +39,21 @@ function pintar() {
       const n = Object.keys(NOMBRES).filter(p => ROLES[k][p]).length, gente = equipo.gente.filter(g => g.rol === k && g.activo).map(g => g.nombre);
       return `<details class="rolc" data-rol="${k}"${abiertos.has(k) ? ' open' : ''}><summary><span><b>${ROLES[k].nombre}</b><small>${gente.length ? esc(gente.join(', ')) : 'Sin personas'}</small></span><small>${n} permiso${n === 1 ? '' : 's'}</small></summary>${casillas(p => ROLES[k][p], ROLES[k].nombre, `data-rol="${k}"`)}</details>`;
     }).join('')}</div>`;
+  } else if (vista === 'datos') {
+    $('caja').innerHTML = `<div class="roles"><section class="rolc dato"><b>Respaldo</b><p class="nota">Descarga todos los clientes, pedidos, proyectos y pagos en un archivo. Hazlo cada semana y guárdalo fuera de este equipo.</p><button type="button" class="btn principal" id="bRespaldo">Descargar respaldo</button></section>
+      ${NUBE.etapa === 'prueba' ? `<section class="rolc dato"><b>Traer datos de Comanda</b><p class="nota">${NUBE.importado ? `Última vez: ${hora(NUBE.importado)}<br>` : ''}Reemplaza todo lo de TuttoOS, también los proyectos, por los clientes y pedidos de Comanda. Lo que hayas probado aquí se pierde. Comanda no cambia.</p><button type="button" class="btn" id="bComanda">Traer de nuevo</button></section>` : ''}</div>`;
+    $('bRespaldo').onclick = respaldo; if ($('bComanda')) $('bComanda').onclick = hojaComanda;
   } else $('caja').innerHTML = `<div class="roles">${equipo.historial.length ? `<ol class="hist">${equipo.historial.map(h => `<li>${esc(h.texto)}<br><time>${nombreDe(h.quien)}, ${hora(h.hora)}</time></li>`).join('')}</ol>` : '<p class="vacio">Todavía no hay cambios.</p>'}</div>`;
+}
+
+/* ---------- Datos ---------- */
+function respaldo() {
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ hecho: new Date().toISOString(), equipo, datos })], { type: 'application/json' }));
+  a.href = u; a.download = `TuttoOS respaldo ${dia()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('✓ Respaldo descargado');
+}
+function hojaComanda() {
+  abierto = null;
+  mostrar('Traer datos de Comanda', `<p>Se reemplazará todo lo que hay en TuttoOS. Se guarda una copia de lo anterior en la base.</p>${campo('Tu nombre en Comanda', '<input id="cNombre" autocomplete="off" maxlength="60">')}${campo('Tu PIN de Comanda', '<input id="cPin" type="password" autocomplete="off" maxlength="60">')}<p id="err" class="error" role="alert"></p>`, '<button type="button" class="btn principal" data-ac="comanda">Reemplazar y traer</button>');
 }
 
 /* ---------- Persona ---------- */
@@ -54,6 +68,7 @@ function hojaPersona(id) {
     ${id && g.activo ? `<section class="paso"><h3>Llegada de hoy</h3><p>${t ? `Llegó tarde, a las ${h12(t)}` : `A tiempo (${h12(ENTRADA)}). Anótalo solo si llega tarde.`}</p><div class="linea" style="margin-top:12px">${campo('Hora', `<input id="pHora" type="time" value="${t || ''}">`)}<button type="button" class="btn" data-ac="tarde">Llegó tarde</button></div>${t ? '<button type="button" class="enlace izq" data-ac="tiempo">Fue un error: llegó a tiempo</button>' : ''}
       <p class="nota">${tardes.length ? `Este mes: ${tardes.length} vez${tardes.length === 1 ? '' : 'es'} tarde. ${tardes.map(([f, h]) => `${larga(f)}, ${h12(h)}`).join('; ')}` : 'Este mes no ha llegado tarde.'}</p></section>` : ''}
     ${id && g.rol !== 'admin' ? `<details${especiales(g) ? ' open' : ''}><summary>Permisos solo para esta persona</summary><p class="nota">Vienen de su rol. Cambia uno solo si es una excepción.</p>${casillas(k => GENTE[id][k], g.nombre, '')}${especiales(g) ? '<button type="button" class="btn" data-ac="igualar">Volver a los de su rol</button>' : ''}</details>
+      ${NUBE && g.activo ? `<section class="paso"><h3>Acceso</h3><p>${g.acceso ? `Ya tiene su clave. Usuario: ${esc(g.usuario)}.` : 'Todavía no puede entrar.'}</p><button type="button" class="btn" style="margin-top:12px" data-ac="acceso">${g.acceso ? 'Olvidó su clave: dar otro código' : 'Dar acceso'}</button></section>` : ''}
       <button type="button" class="enlace izq${g.activo ? ' peligro' : ''}" data-ac="activar">${g.activo ? 'Desactivar: ya no podrá entrar' : 'Activar de nuevo'}</button>` : ''}`,
     `<button type="button" class="btn principal" data-ac="guardar">Guardar</button>`);
   if (!id) $('pNombre').focus();
@@ -65,6 +80,18 @@ function renombrar(antes, ahora) {
 }
 const listo = t => { guardarEquipo(); pintar(); hojaPersona(abierto); avisar(t); };
 const ACCIONES = {
+  async acceso(g) {
+    try {
+      const r = await llamar('dar_acceso', { persona: g.id }), t = `Entra a ${location.origin}/app/\nToca "Es mi primera vez"\nUsuario: ${r.usuario}\nCódigo: ${r.codigo}`;
+      mostrar(`Acceso para ${esc(g.nombre)}`, `<p>Dale estos datos en persona o por mensaje privado. El código sirve una sola vez y vence en 24 horas.</p><dl><div><dt>Usuario</dt><dd>${esc(r.usuario)}</dd></div><div><dt>Código</dt><dd class="codigo">${esc(r.codigo)}</dd></div></dl><button type="button" class="btn" id="bCopiar">Copiar instrucciones</button>`);
+      $('bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(t); toast('✓ Copiado'); } catch { toast('No se pudo copiar.', true); } };
+    } catch (x) { error(explicar(x)); }
+  },
+  async comanda(g, b) {
+    const n = $('cNombre').value.trim(), p = $('cPin').value; if (!n || !p) return error('Escribe tu nombre y tu PIN.');
+    b.disabled = true; b.textContent = 'Trayendo…'; $('err').textContent = '';
+    try { await llamar('importar', { datos: await leerComanda(n, p) }); await recargar(); } catch (x) { $('cPin').value = ''; b.disabled = false; b.textContent = 'Reemplazar y traer'; error(explicar(x)); }
+  },
   cerrar() { $('hoja').close(); },
   guardar(g) {
     const nombre = limpio($('pNombre').value), otro = equipo.gente.find(x => x !== g && clave(x.nombre) === clave(nombre)), r = $('pRol')?.value || 'admin', telefono = $('pTelefono').value.trim(), nota = $('pNota').value.trim();
@@ -97,6 +124,7 @@ const ACCIONES = {
 /* ---------- Cargar el equipo desde un enlace privado ----------
    Los nombres viajan después del #, que el navegador nunca envía al servidor. */
 function importar() {
+  if (NUBE) return;
   const m = /^#equipo=([\w-]+)$/.exec(location.hash); if (!m) return;
   history.replaceState(null, '', location.pathname);
   try {
@@ -124,7 +152,7 @@ $('caja').onchange = e => {
   (equipo.roles[r] ||= {})[p] = si; cambio(`${ROLES[r].nombre}: ${si ? 'puede' : 'ya no puede'} ${NOMBRES[p].toLowerCase()}`);
   guardarEquipo(); pintar(); $('caja').querySelector(`input[data-rol="${r}"][data-permiso="${p}"]`).focus(); toast('✓ Permiso guardado');
 };
-$('hoja').onclick = e => { if (e.target === $('hoja')) return $('hoja').close(); const b = e.target.closest('[data-ac]'); if (b) ACCIONES[b.dataset.ac](persona(abierto)); };
+$('hoja').onclick = e => { if (e.target === $('hoja')) return $('hoja').close(); const b = e.target.closest('[data-ac]'); if (b) ACCIONES[b.dataset.ac](persona(abierto), b); };
 $('hoja').onchange = e => {
   const p = e.target.dataset.permiso; if (!p) return;
   const g = persona(abierto), si = e.target.checked, y = $('hoja').querySelector('.cuerpo').scrollTop;

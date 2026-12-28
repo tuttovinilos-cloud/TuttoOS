@@ -2,9 +2,10 @@
 
 Plataforma interna de gestión de Tuttovinilos.
 
-**Estado:** muestra de Pedidos, Proyecto, Clientes y Configuración con datos inventados. No escribe en Supabase; puede leer los datos de Comanda con usuario y PIN (`recursos/real.js`). Comanda sigue siendo el sistema en uso.
+**Estado:** en prueba, con base de datos propia. Comanda sigue siendo el sistema en uso.
 
 - `recursos/`: base común de todas las páginas (barra, estilos, roles)
+- `base/`: reglas de la base de datos y función de acceso
 - `app/pedidos/`: muestra de Pedidos
 - `app/proyectos/`: muestra de Proyecto
 - `app/clientes/`: muestra de Clientes, unida a Pedidos

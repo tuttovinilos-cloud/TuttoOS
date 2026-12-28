@@ -19,6 +19,10 @@ const ROLES = {
 const ROLES_INICIALES = JSON.parse(JSON.stringify(ROLES));
 
 /* El equipo se guarda solo en este equipo. Aquí no van nombres reales: este repositorio es público. */
+/* Copia de la base en esta pestaña. Si no hay sesión, se muestra la muestra. La mantiene recursos/nube.js. */
+const CLAVE_NUBE = 'tuttoos_nube_v1';
+let NUBE = null;
+try { const g = JSON.parse(sessionStorage.getItem(CLAVE_NUBE)); if (g?.datos && g.yo && localStorage.getItem('tuttoos_sesion_v2')) NUBE = g; } catch { /* sin almacenamiento */ }
 const CLAVE_EQUIPO = 'tuttoos_equipo_v1';
 const limpio = (v, n = 40) => String(v ?? '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const personaNueva = (id, nombre, rol, mas) => ({ id, nombre, rol, activo: true, telefono: '', nota: '', extra: {}, tardes: {}, ...mas });
@@ -38,12 +42,12 @@ function armarEquipo() {
   });
 }
 function cargarEquipo() {
-  equipo = null;
-  try { const g = JSON.parse(localStorage.getItem(CLAVE_EQUIPO)); if (g?.gente?.some(x => x.rol === 'admin') && g.gente.every(x => ROLES[x.rol])) equipo = g; } catch { /* sin almacenamiento */ }
+  equipo = NUBE ? NUBE.equipo : null;
+  if (!NUBE) try { const g = JSON.parse(localStorage.getItem(CLAVE_EQUIPO)); if (g?.gente?.some(x => x.rol === 'admin') && g.gente.every(x => ROLES[x.rol])) equipo = g; } catch { /* sin almacenamiento */ }
   equipo ||= equipoInicial(); armarEquipo();
 }
 cargarEquipo();
-const guardarEquipo = () => { armarEquipo(); try { localStorage.setItem(CLAVE_EQUIPO, JSON.stringify(equipo)); } catch { /* sin almacenamiento */ } pintarRol(); pintarMenu(); };
+const guardarEquipo = () => { armarEquipo(); if (NUBE) document.dispatchEvent(new Event('equipo')); else try { localStorage.setItem(CLAVE_EQUIPO, JSON.stringify(equipo)); } catch { /* sin almacenamiento */ } pintarRol(); pintarMenu(); };
 
 /* Menú general. Para sumar una página basta con agregarla aquí; "puede" dice qué permiso la abre. */
 const PAGINAS = [
@@ -81,7 +85,7 @@ const avisar = (t, detalle = '') => {
 
 let rol = 'supervisor';
 try { const g = localStorage.getItem('tuttoos_muestra_rol'); if (GENTE[g]?.activo) rol = g; } catch { /* sin almacenamiento */ }
-if (!GENTE[rol]?.activo) rol = 'admin';
+if (NUBE) rol = NUBE.yo; else if (!GENTE[rol]?.activo) rol = 'admin';
 const yo = () => GENTE[rol];
 
 /* La carpeta de este archivo da la raíz del sitio, sin importar en qué página esté. */
@@ -94,10 +98,10 @@ function pintarMenu() {
 }
 $('barraGeneral').innerHTML = `<a class="marca" href="${RAIZ}app/"><img src="${RAIZ}recursos/logo-tutto.svg" alt="Tutto Vinilos, inicio" width="108" height="32"></a>
   <nav id="menu" class="menu" aria-label="Páginas"></nav>
-  <label class="rol"><span>Ver como</span><select id="rol"></select></label>`;
-function pintarRol() { $('rol').innerHTML = Object.entries(GENTE).filter(([, p]) => p.activo).map(([k, p]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${p.nombre}${p.nombre.startsWith(p.rol) ? '' : ` (${p.rol})`}</option>`).join(''); }
+  <div class="rol"><label for="rol">Ver como</label><select id="rol"></select></div>`;
+function pintarRol() { if (NUBE) { $('rol').hidden = true; $('rol').previousElementSibling.hidden = true; if (!$('cuenta')) $('rol').parentElement.insertAdjacentHTML('beforeend', '<button type="button" id="cuenta"></button>'); $('cuenta').textContent = yo().nombre; return; } $('rol').innerHTML = Object.entries(GENTE).filter(([, p]) => p.activo).map(([k, p]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${p.nombre}${p.nombre.startsWith(p.rol) ? '' : ` (${p.rol})`}</option>`).join(''); }
 pintarRol(); pintarMenu();
-addEventListener('storage', e => { if (e.key === CLAVE_EQUIPO) location.reload(); });
+addEventListener('storage', e => { if (e.key === CLAVE_EQUIPO && !NUBE) location.reload(); });
 $('rol').onchange = e => {
   rol = e.target.value;
   try { localStorage.setItem('tuttoos_muestra_rol', rol); } catch { /* sin almacenamiento */ }

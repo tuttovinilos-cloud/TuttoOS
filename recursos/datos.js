@@ -2,10 +2,6 @@
 /* Datos y reglas de dinero que comparten todas las páginas. Inventados y guardados solo en este equipo. */
 
 const CLAVE = 'tuttoos_muestra_v8';
-/* Copia de Comanda, solo en esta pestaña. La trae recursos/real.js; si no hay, se usa la muestra. */
-const CLAVE_REAL = 'tuttoos_reales_v1';
-let REAL = null;
-try { const g = JSON.parse(sessionStorage.getItem(CLAVE_REAL)); if (g?.datos?.pedidos && g.hora) REAL = g; } catch { /* sin almacenamiento */ }
 const TASA_EJEMPLO = 100;
 
 /* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
@@ -141,16 +137,18 @@ const indexar = () => {
 const clientePorId = id => indexar().clientes.get(id) || datos.clientes.find(c => c.id === id);
 /* El pedido guarda el número del cliente, no su nombre: si el nombre cambia, cambia en todas partes. */
 const vincular = p => { if (p.clase === 'proyecto') Object.defineProperty(p, 'trabajo', { configurable: true, get() { return this.nombre; } }); return Object.defineProperty(p, 'cliente', { configurable: true, get() { return nombreCompleto(clientePorId(this.clienteId), this.sucursalId); } }); };
+/* Un material que venga en los datos y no esté en la lista se muestra en gris. */
+const completarCatalogos = () => datos.pedidos.forEach(p => { MATERIALES[p.material] ||= [0, '#E5E7EB', '#111827']; IMPRESIONES[p.impresion] ||= [0, '#E5E7EB', '#111827']; });
 function cargarDatos(nuevos) {
   datos = indice = null;
-  if (REAL) { datos = REAL.datos; [['material', MATERIALES], ['impresion', IMPRESIONES]].forEach(([k, cat]) => { Object.values(cat).forEach(v => { v[0] = 0; }); datos.pedidos.forEach(p => { cat[p[k]] ||= [0, '#E5E7EB', '#111827']; }); }); } else if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.proyectos) datos = g; } catch { /* sin almacenamiento */ }
+  if (NUBE) { datos = NUBE.datos; [MATERIALES, IMPRESIONES].forEach(cat => Object.values(cat).forEach(v => { v[0] = 0; })); completarCatalogos(); } else if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.proyectos) datos = g; } catch { /* sin almacenamiento */ }
   datos ||= ejemplo();
   cobrables().forEach(vincular);
 }
 cargarDatos();
-const guardar = () => { indice = null; if (REAL && !REAL.probado) { REAL.probado = true; document.dispatchEvent(new Event('probado')); } try { if (REAL) sessionStorage.setItem(CLAVE_REAL, JSON.stringify(REAL)); else localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
+const guardar = () => { indice = null; if (NUBE) return document.dispatchEvent(new Event('guardar')); try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
 /* Si otra pestaña guarda algo, esta se pone al día. */
-addEventListener('storage', e => { if (e.key === CLAVE && !REAL) { cargarDatos(); document.dispatchEvent(new Event('cambiodatos')); } });
+addEventListener('storage', e => { if (e.key === CLAVE && !NUBE) { cargarDatos(); document.dispatchEvent(new Event('cambiodatos')); } });
 
 /* ---------- Clientes ---------- */
 /* El buscador de todo TuttoOS: ignora espacios, mayúsculas, acentos y signos, y acepta las palabras en cualquier orden. */
@@ -303,7 +301,7 @@ function htmlMovimientos(lista, conPedidos) {
 /* ---------- Formulario de cobro ---------- */
 const htmlCobro = () => `<div class="dos"><div class="linea">${campo('Monto recibido ($)', '<input id="gMonto" inputmode="decimal" autocomplete="off" placeholder="2.000,25">')}<button type="button" class="btn" data-ac="completo">Todo</button></div>${campo('Fecha del pago', `<input id="gFecha" type="date" value="${dia()}" max="${dia()}">`)}
   ${campo('Método de pago', '<select id="gMetodo"></select>')}${campo('Referencia', '<input id="iRef" autocomplete="off" maxlength="40">')}
-  <div id="gBanco">${campo('Banco', '<input id="iBanco" autocomplete="off" maxlength="40" placeholder="Ej.: Banesco">')}</div><div id="gTasaCaja">${campo(REAL ? 'Tasa BCV' : 'Tasa BCV (ejemplo)', `<input id="gTasa" inputmode="decimal" autocomplete="off" value="${REAL ? '' : TASA_EJEMPLO}">`)}</div></div>
+  <div id="gBanco">${campo('Banco', '<input id="iBanco" autocomplete="off" maxlength="40" placeholder="Ej.: Banesco">')}</div><div id="gTasaCaja">${campo(NUBE ? 'Tasa BCV' : 'Tasa BCV (ejemplo)', `<input id="gTasa" inputmode="decimal" autocomplete="off" value="${NUBE ? '' : TASA_EJEMPLO}">`)}</div></div>
   <div style="margin-top:16px">${campo('Nota (opcional)', '<input id="iNota" autocomplete="off" maxlength="120">')}</div>
   <p id="gNota" class="nota" style="margin-top:12px"></p>`;
 function verCobro(cuenta) {
