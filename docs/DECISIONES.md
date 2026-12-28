@@ -11,12 +11,18 @@ Actualizado: 28/12/2026. Si algo contradice a `FINANZAS.md`, vale este documento
 5. **El historial se guarda solo**: quién, cuándo, antes y después.
 6. **Las listas se configuran**: monedas, métodos de pago, bancos, materiales, impresiones y tipos de entrega.
 
+## Base común
+
+- `recursos/comun.css` y `recursos/comun.js` tienen los estilos, los roles y la barra general. Toda página los usa; no se copian.
+- Para sumar una página al menú se agrega en `PAGINAS`, dentro de `comun.js`.
+
 ## Roles
 
 Administrador, Supervisor, Contador, Ventas, Diseñador, Marketing, Operador y Empleado. Cada persona tiene un rol, con excepciones si hace falta. Ninguna acción depende del nombre de la persona.
 
 ## Pedidos
 
+- Cada trabajo distinto es un pedido aparte.
 - Para montarlo bastan cliente, trabajo, material e impresión. Metros y precio pueden venir después.
 - Quien lo montó puede corregirlo durante 5 minutos. Después, solo supervisor o administrador.
 - Los 5 minutos no bloquean lo que falta por llenar ni el estado.
@@ -45,6 +51,8 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 | Verde | Solvente |
 | Azul | Saldo a favor |
 
+- Un pago descuenta la deuda de una vez y queda "por confirmar".
+- El saldo a favor no se usa solo: el sistema avisa y se aplica con un toque.
 - Todos pueden registrar pagos. Nadie los modifica: se anulan con motivo.
 - Pago móvil y transferencia piden banco y referencia. Zelle y Binance piden referencia.
 - Una referencia no se puede repetir.
@@ -67,18 +75,17 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 
 ## Orden
 
-1. Pedidos
-2. Pagos
-3. Etiquetas y entrega
-4. Clientes
-5. Cotizador, compras, contabilidad y estadísticas
+1. Pedidos y pagos
+2. Clientes
+3. Configuración
+4. Base de datos e inicio de sesión
+5. Etiquetas y entrega
+6. Cotizador, compras, contabilidad y estadísticas
 
 ## Por decidir
 
 - Si se puede entregar un pedido que todavía no tiene precio.
-- Si un pedido puede tener varios trabajos distintos.
 - Quién recibe el efectivo del día.
-- Si un pago descuenta la deuda antes de confirmarse.
 
 ## Descartado por complicado
 

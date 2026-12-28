@@ -9,17 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="pedidos.css?v=6">
+<link rel="stylesheet" href="../../recursos/comun.css?v=1">
+<link rel="stylesheet" href="pedidos.css?v=7">
 </head>
-<body>
+<body data-pagina="pedidos">
 <p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
-<header class="barra">
-  <h1 class="marca"><img src="../../recursos/logo-tutto.svg" alt="Tutto Vinilos" width="108" height="32"><span>Pedidos</span></h1>
-  <label class="rol"><span>Ver como</span><select id="rol"></select></label>
-</header>
+<header class="barra" id="barraGeneral"></header>
+<h1 class="oculto">Pedidos</h1>
 <main>
   <section class="panel">
-    <div class="titulo"><h2>Pedidos</h2></div>
   <div class="acciones">
     <input id="buscar" type="search" placeholder="Nombre, número o descripción" aria-label="Buscar pedidos" autocomplete="off">
     <button id="verFiltros" class="btn" type="button" aria-expanded="false" aria-controls="barra">Filtros</button>
@@ -43,6 +41,7 @@
 <div id="globo" role="tooltip" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
-<script src="pedidos.js?v=6"></script>
+<script src="../../recursos/comun.js?v=1"></script>
+<script src="pedidos.js?v=7"></script>
 </body>
 </html>

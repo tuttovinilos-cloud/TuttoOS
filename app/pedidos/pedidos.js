@@ -7,14 +7,6 @@ const CINCO_MIN = 5 * 60 * 1000;
 const CLAVE = 'tuttoos_muestra_pedidos_v4';
 const TASA_EJEMPLO = 100;
 
-/* Cada permiso es un dato. Agregar un rol no obliga a tocar las pantallas. */
-const ROLES = {
-  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, fecha: 1, anular: 1, montos: 1 },
-  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, anular: 1, montos: 1 },
-  ventas:     { nombre: 'Ventas',        crear: 1, estado: 'propios', montos: 1 },
-  operador:   { nombre: 'Operador',      crear: 1, operador: 1, metros: 1, estado: 'todos' },
-  empleado:   { nombre: 'Empleado',      crear: 1, estado: 'propios' }
-};
 /* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
 const MATERIALES = {
   'Blanco mate': [10, '#DFF6D8', '#2E7D32'], 'Blanco brillante': [10, '#DFF6D8', '#2E7D32'],
@@ -34,11 +26,6 @@ const ENTREGAS = ['Por definir', 'Retiro', 'Delivery', 'Envío'];
 const CUENTAS = { USD: 'Divisa', BCV: 'BCV' };
 const METODOS = { 'Efectivo': [], 'Pago móvil': ['banco', 'ref'], 'Transferencia': ['banco', 'ref'], 'Zelle': ['ref'], 'Binance': ['ref'] };
 
-const $ = id => document.getElementById(id);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clave = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
-const cent = n => Math.round((n + Number.EPSILON) * 100) / 100;
-const num = v => { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
 const usd = n => '$' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const mts = n => Number(n).toLocaleString('es-VE', { maximumFractionDigits: 2 }) + ' m';
 const dia = (mas = 0) => { const d = new Date(); d.setDate(d.getDate() + mas); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
@@ -72,13 +59,12 @@ function ejemplo() {
   };
 }
 
-let datos, rol = 'supervisor', filtro = 'todos', abierto = null, reloj = null;
+let datos, filtro = 'todos', abierto = null, reloj = null;
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes) datos = g; } catch { /* sin almacenamiento */ }
 datos ||= ejemplo();
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
 
 /* ---------- Reglas ---------- */
-const yo = () => ROLES[rol];
 const total = p => p.monto;
 const montoCon = (p, m) => p.precio ? cent(m * p.precio) : p.monto;
 const activos = p => p.pagos.filter(x => !x.anulado);
@@ -240,7 +226,6 @@ function sugerir(pre) {
   caja.innerHTML = q && !datos.clientes.includes(v) ? datos.clientes.filter(c => clave(c).includes(q)).sort((a, b) => clave(b).startsWith(q) - clave(a).startsWith(q)).slice(0, 5).map(c => `<button type="button" data-cliente="${esc(c)}">${esc(c)}</button>`).join('') : '';
 }
 const error = t => { $('err').textContent = t; $('err').scrollIntoView({ block: 'center' }); };
-const toast = t => { $('toast').textContent = t; $('toast').classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('ver'), 2600); };
 
 /* Un solo cliente por nombre: "lm 7", "Lm7" y "L.M.7" son el mismo. */
 const fallo = (pre, t) => { if (pre === 'f') error(t); else $('rErr').textContent = t; };
@@ -347,8 +332,7 @@ const ACCIONES = {
 };
 
 /* ---------- Eventos ---------- */
-$('rol').innerHTML = Object.entries(ROLES).map(([k, r]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${r.nombre}</option>`).join('');
-$('rol').onchange = e => { rol = e.target.value; filtro = 'todos'; filaRapida(); pintar(); };
+document.addEventListener('cambiorol', () => { filtro = 'todos'; filaRapida(); pintar(); });
 $('buscar').oninput = pintar;
 $('bEstado').innerHTML = '<option value="">Estado</option>' + opciones(ESTADOS);
 $('bPago').innerHTML = '<option value="">Pago</option>' + opciones(Object.keys(PAGOS));
