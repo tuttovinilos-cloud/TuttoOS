@@ -200,7 +200,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 #toast:not(:popover-open){display:none}
 @media(max-width:480px){.menu{gap:4px;padding-inline:6px}.menu a{padding:0 6px;font-size:12.5px}}
 @media(max-width:350px){.menu a{padding:0 3px;font-size:11px}}
-.aviso button{border:0;background:none;padding:4px 6px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:inherit}.aviso.real{background:#d9f5e3;color:#0a4d26}
+.aviso button{border:0;background:none;padding:4px 6px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:inherit}
 .mas{display:block;width:calc(100% - 24px);max-width:420px;margin:12px auto}
 /* ---------- Entrada ---------- */
 dialog.entrada{width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;background:linear-gradient(160deg,var(--marino),#1530d8);overflow-y:auto}
@@ -209,7 +209,8 @@ dialog.entrada[open]{display:grid;place-items:center;padding:max(16px,env(safe-a
 .tarjeta header{display:grid;justify-items:center;gap:16px;margin:0 -24px 2px;text-align:center}.tarjeta header img{box-sizing:content-box;width:150px;height:45px;padding:18px calc(50% - 75px);background:var(--marino);border-bottom:3px solid var(--naranja)}
 .tarjeta h2{font:800 22px/1.2 var(--titulo)}.tarjeta .nota{text-align:center}.tarjeta .campo>span,.tarjeta label span{font-size:15px;font-weight:600;color:var(--texto)}
 .pin{display:flex;gap:8px}.pin input{flex:1;min-width:0}.pin .btn{flex:none;width:84px;padding:0;color:var(--azul)}
-#sinc{font-weight:700}#sinc.mal{color:#a81c1c}
+@media(max-width:359px){#sinc{font-size:13px!important;gap:5px!important}#cuenta{padding:0 12px}}
+#sinc{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}#sinc::before{content:'';width:10px;height:10px;border-radius:50%;background:#3ddc84}#sinc.sin{color:#ffd54a}#sinc.sin::before{background:#ffd54a}#sinc.mal{color:#ffc2c2}#sinc.mal::before{background:#ff6b6b}
 .huella{border-color:var(--azul);color:var(--azul)}.opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}.opciones .enlace{margin:0}
 .pide{display:grid;gap:16px}.pide:empty{display:none}
 .tarjeta .principal:disabled{opacity:.5;cursor:not-allowed}

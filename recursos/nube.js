@@ -67,7 +67,9 @@ if (NUBE) {
   todas((t, d) => { if (!faltaban.has(t + '/' + d.id)) fotos.set(t + '/' + d.id, sinVinculo(d)); });
   sueltas = () => { const l = []; todas((t, d) => { if (fotos.get(t + '/' + d.id) !== sinVinculo(d)) l.push(t + '/' + d.id); }); return l; };
   const deTipo = t => mapas[t] ||= new Map(datos[t].map(d => [String(d.id), d]));
-  const estado = (t, malo) => { const e = $('sinc'); if (e) { e.textContent = t; e.className = malo ? 'mal' : ''; } };
+  /* El punto de arriba: verde en línea, amarillo sin internet, rojo si algo no se guardó. */
+  const estado = (t, c = '') => { const e = $('sinc'); if (!e || (e.textContent === t && e.className === c)) return; if (c === 'sin' && e.className !== 'sin') toast('Sin internet. Lo que cambies se guarda cuando vuelva.'); e.textContent = t; e.className = c; };
+  const enLinea = () => estado('En línea'), sinInternet = () => estado('Sin internet', 'sin');
   const repintar = () => {
     /* No se repinta mientras alguien escribe en la lista o tiene una ventana abierta. */
     if (document.querySelector('dialog[open]') || document.activeElement?.matches('#lista input,#lista select')) { porPintar = true; return; }
@@ -108,12 +110,12 @@ if (NUBE) {
           if (!f.de && o && sinVinculo(o) !== mandado.get(k)) { NUBE.revs[k] = f.r; fotos.set(k, sinVinculo(f.d)); sucio = true; } else if (poner(f)) otro = true;
         }
         if (sueltas().length) sucio = true;
-        indice = null; persistir(); estado('Guardado ✓');
+        indice = null; persistir(); enLinea();
         if (otro) repintar();
       } while (sucio);
     } catch (x) {
-      if (x instanceof TypeError) { espera = Math.min(espera ? espera * 2 : 3000, 60000); persistir(); estado('Sin conexión. Se guardará al volver.', true); setTimeout(enviar, espera); }
-      else if (x instanceof Vencida) { persistir(); estado('Entra otra vez para guardar.', true); entrada('Tu sesión terminó. Entra otra vez y se guarda lo que faltó.'); }
+      if (x instanceof TypeError) { espera = Math.min(espera ? espera * 2 : 3000, 60000); persistir(); sinInternet(); setTimeout(enviar, espera); }
+      else if (x instanceof Vencida) { persistir(); estado('Sin guardar', 'mal'); entrada('Tu sesión terminó. Entra otra vez y se guarda lo que faltó.'); }
       else { NUBE.pend = null; await deshacer(x.message); }
     } finally { enviando = false; }
   }
@@ -129,7 +131,7 @@ if (NUBE) {
   const vistos = new WeakSet(equipo.historial);
   document.addEventListener('equipo', async () => {
     const h = equipo.historial.filter(x => !vistos.has(x)); h.forEach(x => vistos.add(x)); persistir(); estado('Guardando…');
-    try { await llamar('guardar_equipo', { gente: equipo.gente, cambios_roles: equipo.roles, textos: h.map(x => x.texto).reverse() }); estado('Guardado ✓'); } catch (x) { if (x instanceof Rechazo) deshacer(x.message); else { estado('No se guardó. ' + explicar(x), true); h.forEach(y => vistos.delete(y)); } }
+    try { await llamar('guardar_equipo', { gente: equipo.gente, cambios_roles: equipo.roles, textos: h.map(x => x.texto).reverse() }); enLinea(); } catch (x) { if (x instanceof Rechazo) deshacer(x.message); else { if (x instanceof TypeError) sinInternet(); else estado('Sin guardar', 'mal'); toast('No se guardó. ' + explicar(x), true); h.forEach(y => vistos.delete(y)); } }
   });
 
   /* ---------- Cambios de los demás ---------- */
@@ -145,10 +147,10 @@ if (NUBE) {
       const e = JSON.stringify(equipoDe(r));
       if (e !== JSON.stringify(equipo) && !document.querySelector('dialog[open]')) { NUBE.equipo = equipo = JSON.parse(e); equipo.historial.forEach(x => vistos.add(x)); armarEquipo(); pintarRol(); pintarMenu(); algo = true; }
       if (algo) { indice = null; completarCatalogos(); persistir(); repintar(); }
-      if ($('sinc')?.className) estado('Conectado');
-    } catch (x) { if (x instanceof Vencida) { persistir(); entrada(x.message && x.message !== 'No tienes acceso.' ? x.message : 'Tu sesión terminó. Entra otra vez.'); } else if (x instanceof TypeError) estado('Sin conexión', true); }
+      enLinea();
+    } catch (x) { if (x instanceof Vencida) { persistir(); entrada(x.message && x.message !== 'No tienes acceso.' ? x.message : 'Tu sesión terminó. Entra otra vez.'); } else if (x instanceof TypeError) sinInternet(); }
   }
-  setInterval(traer, 15000); document.addEventListener('visibilitychange', traer); addEventListener('online', () => { if (NUBE.pend) enviar(); else traer(); });
+  setInterval(traer, 15000); document.addEventListener('visibilitychange', traer); addEventListener('online', () => { if (NUBE.pend) enviar(); else traer(); }); addEventListener('offline', sinInternet);
   setTimeout(() => { if (NUBE.pend || faltaban.size) enviar(); else traer(); }, 300);
   addEventListener('beforeunload', e => { if (!saliendo && (enviando || NUBE.pend)) { persistir(); e.preventDefault(); } });
 }
@@ -262,7 +264,7 @@ function prepararLlave() {
 }
 const verMuestra = () => { almacen(sessionStorage, MUESTRA, '1'); if (NUBE) { saliendo = true; almacen(sessionStorage, CLAVE_NUBE, null); location.reload(); } else dlg.close(); };
 
-/* ---------- Mi cuenta y franja de arriba ---------- */
+/* ---------- Mi cuenta y punto de conexión ---------- */
 async function salir() {
   if (NUBE?.pend && !confirm('Hay cambios sin guardar. Si sales ahora se pierden. ¿Salir?')) return;
   try { await pedir('/auth/v1/logout?scope=local', {}, await token()); } catch { /* la sesión ya no servía */ }
@@ -270,7 +272,7 @@ async function salir() {
   [SESION].forEach(k => almacen(localStorage, k, null)); [CLAVE_NUBE, MUESTRA].forEach(k => almacen(sessionStorage, k, null)); location.reload();
 }
 function miCuenta() {
-  marco(esc(yo().nombre), `<p class="nota">${esc(yo().rol)} · Usuario: ${esc(NUBE.usuario || '')}</p>${hayLlaves ? '<button type="button" class="btn principal" id="cuLlave">Activar Face ID o huella en este equipo</button>' : ''}
+  marco(esc(yo().nombre), `<p class="nota">${esc(yo().rol)} · Usuario: ${esc(NUBE.usuario || '')}</p>${NUBE.etapa === 'prueba' ? '<p class="nota">Etapa de prueba: lo que cambies se guarda en TuttoOS, no en Comanda.</p>' : ''}${hayLlaves ? '<button type="button" class="btn principal" id="cuLlave">Activar Face ID o huella en este equipo</button>' : ''}
     <button type="button" class="btn" id="cuClave">Cambiar mi clave</button><button type="button" class="btn" id="cuSalir">Salir</button>${err()}<button type="button" class="enlace" id="cuCerrar">Cerrar</button>`);
   $('cuCerrar').onclick = () => dlg.close(); $('cuSalir').onclick = salir; dlg.querySelector('form').onsubmit = e => e.preventDefault();
   if ($('cuLlave')) $('cuLlave').onclick = async e => { const b = e.target; b.disabled = true; $('enErr').textContent = ''; try { await activarLlave(); dlg.close(); toast('✓ Listo. La próxima vez entra con Face ID o huella'); } catch (x) { $('enErr').textContent = x.name === 'InvalidStateError' ? 'Este equipo ya está activado.' : x.name === 'NotAllowedError' ? 'No se completó.' : explicar(x); b.disabled = false; } };
@@ -288,7 +290,7 @@ function miCuenta() {
 {
   const f = document.querySelector('.aviso');
   if (NUBE) {
-    f.classList.add('real'); f.innerHTML = `<span id="sinc" role="status">Conectado</span>${NUBE.etapa === 'prueba' ? ' · Prueba: se guarda en TuttoOS, no en Comanda' : ''}`;
+    f.hidden = true; $('cuenta').insertAdjacentHTML('beforebegin', `<span id="sinc" role="status">En línea</span>`);
     if ($('reiniciar')) $('reiniciar').hidden = true;
     $('cuenta').onclick = miCuenta;
   } else {
