@@ -2,7 +2,8 @@
 /* Ver los datos reales de Comanda, solo de lectura.
    - A la base solo se le piden lecturas (GET). Este archivo no tiene ninguna forma de guardar en ella.
    - Se entra con el usuario y el PIN de Comanda, y solo si tiene acceso a Configuración.
-   - Los datos y lo que se pruebe quedan en esta pestaña y se borran al cerrarla. El PIN y la sesión no se guardan. */
+   - Se entra una vez: la sesión queda en el equipo, como en Comanda, hasta tocar Salir. El PIN no se guarda.
+   - Los datos y lo que se pruebe quedan en esta pestaña y se borran al cerrarla. */
 const BASE = 'https://ujfdsabypflseijatxba.supabase.co', LLAVE = 'sb_publishable_CiZo8xFKkaT7mdRrQUYxuQ_48F6Vx3w';
 const LEER = {
   clientes: 'id,nombre,telefono,telefono_general,correo,correo_general,notas,activo,rif_cedula,direccion',
@@ -86,50 +87,89 @@ async function leerTabla(token, tabla) {
   }
   throw new Error(`${tabla} tiene demasiadas filas.`);
 }
-async function traerReales(nombre, pin) {
-  const e = await fetch(`${BASE}/functions/v1/comanda-login`, { method: 'POST', headers: { apikey: LLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', nombre, clave: pin }) });
-  const s = await e.json().catch(() => ({})), token = s.session?.access_token;
-  if (!e.ok || !token) throw new Error(s.error || 'No se pudo entrar.');
-  try {
-    if (s.operador?.puede_configuracion !== true) throw new Error('Solo quien maneja Configuración puede ver los datos reales aquí.');
-    const tablas = Object.keys(LEER), l = await Promise.all(tablas.map(t => leerTabla(token, t)));
-    return Object.fromEntries(tablas.map((t, i) => [t, l[i]]));
-  } finally { fetch(`${BASE}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: LLAVE, Authorization: `Bearer ${token}` } }).catch(() => {}); }
+const CLAVE_SESION = 'tuttoos_sesion_v1', CLAVE_MUESTRA = 'tuttoos_ver_muestra', CLAVE_NOMBRE = 'tuttoos_nombre', CLAVE_USO = 'tuttoos_uso', SEMANA = 7 * 864e5;
+const almacen = (a, k, v) => { try { if (v === undefined) return a.getItem(k); if (v === null) a.removeItem(k); else a.setItem(k, v); } catch { /* sin almacenamiento */ } return null; };
+const pedir = async (ruta, cuerpo, token) => { const r = await fetch(BASE + ruta, { method: 'POST', headers: { apikey: LLAVE, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(cuerpo) }); return { ok: r.ok, estado: r.status, ...(await r.json().catch(() => ({}))) }; };
+class Vencida extends Error {}
+async function entrar(nombre, pin) {
+  const s = await pedir('/functions/v1/comanda-login', { action: 'login', nombre, clave: pin });
+  if (!s.session?.access_token) throw new Error(s.error || 'No se pudo entrar.');
+  if (s.operador?.puede_configuracion !== true) { pedir('/auth/v1/logout?scope=local', {}, s.session.access_token).catch(() => {}); throw new Error('Por ahora solo entra quien maneja Configuración.'); }
+  almacen(localStorage, CLAVE_SESION, s.session.refresh_token);
+  almacen(localStorage, CLAVE_NOMBRE, nombre); almacen(localStorage, CLAVE_USO, String(Date.now()));
+  return s.session.access_token;
 }
+async function renovar() {
+  const r = almacen(localStorage, CLAVE_SESION); if (!r) throw new Vencida();
+  /* Un equipo sin usar por una semana vuelve a pedir el PIN. */
+  if (Date.now() - Number(almacen(localStorage, CLAVE_USO) || 0) > SEMANA) { almacen(localStorage, CLAVE_SESION, null); throw new Vencida(); }
+  const s = await pedir('/auth/v1/token?grant_type=refresh_token', { refresh_token: r });
+  if (!s.access_token) {
+    /* Otra pestaña pudo renovarla a la vez: si ya cambió, se usa la nueva. */
+    const otra = almacen(localStorage, CLAVE_SESION); if (otra && otra !== r) return renovar();
+    if (s.estado >= 400 && s.estado < 500 && s.estado !== 429) { almacen(localStorage, CLAVE_SESION, null); throw new Vencida(); }
+    throw new Error('No hay conexión con la base.');
+  }
+  almacen(localStorage, CLAVE_SESION, s.refresh_token); almacen(localStorage, CLAVE_USO, String(Date.now())); return s.access_token;
+}
+async function cargarReales(token) {
+  const tablas = Object.keys(LEER), l = await Promise.all(tablas.map(t => leerTabla(token, t)));
+  const c = convertir(Object.fromEntries(tablas.map((t, i) => [t, l[i]])));
+  if (!c.datos.pedidos.length || !c.datos.clientes.length) throw new Error('Tu usuario no puede leer los pedidos.');
+  sessionStorage.setItem(CLAVE_REAL, JSON.stringify({ hora: Date.now(), ...c })); almacen(sessionStorage, CLAVE_MUESTRA, null);
+  location.reload();
+}
+const explicar = x => x.name === 'QuotaExceededError' ? 'Este navegador no tiene espacio para los datos.' : x instanceof TypeError ? 'No hay conexión. Intenta de nuevo.' : x.message;
 
 /* ---------- Franja de arriba y ventana para entrar ---------- */
 {
-  const f = document.querySelector('.aviso');
-  f.innerHTML = REAL
-    ? `<strong>Datos reales de Comanda</strong>, leídos el ${hora(REAL.hora)}<br>Lo que pruebes aquí no cambia nada en Comanda. <button type="button" id="verReales">Actualizar</button> <button type="button" id="salirReales">Volver a la muestra</button>`
-    : '<strong>Muestra.</strong> Los datos son inventados. <button type="button" id="verReales">Ver mis datos reales</button>';
-  f.classList.toggle('real', !!REAL);
-  if (REAL) {
-    if ($('reiniciar')) $('reiniciar').hidden = true;
-    $('salirReales').onclick = () => { sessionStorage.removeItem(CLAVE_REAL); location.reload(); };
-  }
+  const f = document.querySelector('.aviso'), haySesion = !!almacen(localStorage, CLAVE_SESION), muestra = !!almacen(sessionStorage, CLAVE_MUESTRA);
+  const reloj = h => new Date(h).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' });
+  const franja = (t, bot) => { f.innerHTML = `${t} ${bot.map(([id, n]) => `<button type="button" id="${id}">${n}</button>`).join(' ')}`; };
+  const pintarFranja = () => {
+    f.classList.toggle('real', !!REAL);
+    if (REAL) franja(`<strong>Comanda, ${reloj(REAL.hora)}</strong> · ${REAL.probado ? 'Hay pruebas tuyas que no se guardan en Comanda.' : 'Lo que pruebes no se guarda en Comanda.'}`, [['verReales', 'Actualizar'], ['salirReales', 'Salir']]);
+    else franja('<strong>Muestra.</strong> Los datos son inventados.', [['verReales', 'Ver mis datos reales']]);
+    $('verReales').onclick = actualizar;
+    if (REAL) $('salirReales').onclick = salir;
+  };
   const d = document.createElement('dialog'); d.setAttribute('aria-labelledby', 'tituloReal'); document.body.append(d);
-  $('verReales').onclick = () => {
-    d.innerHTML = `<form class="hoja"><header><h2 id="tituloReal">Ver mis datos reales</h2><button type="button" class="cerrar" aria-label="Cerrar">×</button></header><div class="cuerpo">
-      <p>Entra igual que en Comanda. Solo se leen los datos: nada de lo que hagas aquí se guarda allá.${REAL ? ' Al actualizar se pierde lo que probaste.' : ''}</p>
-      ${campo('Tu nombre en Comanda', '<input id="rnNombre" autocomplete="username" maxlength="120" required>')}${campo('PIN', '<input id="rnPin" type="password" autocomplete="current-password" maxlength="200" required>')}
-      <p class="nota">Si tienes Comanda abierta, puede pedirte entrar otra vez. Al cerrar esta pestaña, los datos se borran de aquí.</p><p id="rnErr" class="error" role="alert"></p></div>
-      <div class="pie"><button type="submit" class="btn principal">Ver mis datos</button></div></form>`;
-    d.showModal(); $('rnNombre').focus();
-    d.querySelector('.cerrar').onclick = () => d.close();
+  d.onclose = () => { d.innerHTML = ''; };
+  function ventana(aviso = '') {
+    d.innerHTML = `<form class="hoja"><header><h2 id="tituloReal">Entrar a TuttoOS</h2></header><div class="cuerpo">
+      <p>Usa tu nombre y tu PIN de Comanda. Queda abierto en este equipo hasta que toques Salir.</p>
+      ${campo('Nombre', '<input id="rnNombre" autocomplete="username" maxlength="120" required>')}${campo('PIN', '<input id="rnPin" type="password" autocomplete="current-password" maxlength="200" required>')}
+      <p class="nota">Si tienes Comanda abierta, puede pedirte entrar otra vez.</p><p id="rnErr" class="error" role="alert">${esc(aviso)}</p></div>
+      <div class="pie"><button type="button" class="btn" id="rnMuestra">Ver la muestra</button><button type="submit" class="btn principal">Entrar</button></div></form>`;
+    if (!d.open) d.showModal(); $('rnNombre').value = almacen(localStorage, CLAVE_NOMBRE) || ''; ($('rnNombre').value ? $('rnPin') : $('rnNombre')).focus();
+    $('rnMuestra').onclick = () => { almacen(sessionStorage, CLAVE_MUESTRA, '1'); d.close(); };
+    d.oncancel = () => almacen(sessionStorage, CLAVE_MUESTRA, '1');
     d.querySelector('form').onsubmit = async e => {
       e.preventDefault();
-      const b = d.querySelector('.principal'), pin = $('rnPin').value; b.disabled = true; b.textContent = 'Leyendo…'; $('rnErr').textContent = '';
-      try {
-        const c = convertir(await traerReales($('rnNombre').value.trim(), pin));
-        if (!c.datos.pedidos.length || !c.datos.clientes.length) throw new Error('Tu usuario no puede leer los pedidos.');
-        sessionStorage.setItem(CLAVE_REAL, JSON.stringify({ hora: Date.now(), ...c }));
-        location.reload();
-      } catch (x) {
-        $('rnErr').textContent = x.name === 'QuotaExceededError' ? 'Este navegador no tiene espacio para los datos.' : x instanceof TypeError ? 'No hay conexión. Intenta de nuevo.' : x.message;
-        $('rnPin').value = ''; b.disabled = false; b.textContent = 'Ver mis datos';
-      }
+      const b = d.querySelector('.principal'), pin = $('rnPin').value; b.disabled = true; b.textContent = 'Entrando…'; $('rnErr').textContent = '';
+      try { await cargarReales(await entrar($('rnNombre').value.trim(), pin)); }
+      catch (x) { if (!d.open) return; $('rnErr').textContent = explicar(x); $('rnPin').value = ''; b.disabled = false; b.textContent = 'Entrar'; }
     };
-  };
-  d.onclose = () => { d.innerHTML = ''; };
+  }
+  async function traer(sola) {
+    f.innerHTML = '<strong>Leyendo tus datos de Comanda…</strong>';
+    try { await cargarReales(await renovar()); }
+    catch (x) { pintarFranja(); if (x instanceof Vencida) ventana(sola ? '' : 'Tu sesión terminó. Entra otra vez.'); else toast(explicar(x), true); }
+  }
+  function actualizar() {
+    if (REAL?.probado && !confirm('Se perderá lo que probaste aquí. ¿Traer los datos de Comanda?')) return;
+    if (almacen(localStorage, CLAVE_SESION)) traer(); else ventana();
+  }
+  async function salir() {
+    try { const t = await renovar(); await pedir('/auth/v1/logout?scope=local', {}, t); } catch { /* la sesión ya no servía */ }
+    almacen(localStorage, CLAVE_SESION, null); almacen(sessionStorage, CLAVE_REAL, null); almacen(sessionStorage, CLAVE_MUESTRA, null); location.reload();
+  }
+  pintarFranja();
+  document.addEventListener('probado', pintarFranja);
+  if (REAL) {
+    if ($('reiniciar')) $('reiniciar').hidden = true;
+    /* Al volver a la página se ponen al día solos, salvo que haya pruebas o una ventana abierta. */
+    const alDia = () => { if (!document.hidden && !REAL.probado && Date.now() - REAL.hora > 5 * 60e3 && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && almacen(localStorage, CLAVE_SESION)) traer(true); };
+    alDia(); document.addEventListener('visibilitychange', alDia);
+  } else if (!muestra) { if (haySesion) traer(true); else ventana(); }
 }

@@ -95,10 +95,17 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Pedidos y proyectos comparten la cuenta del cliente. Al abonar se elige qué se paga primero; lo que sobra pasa al otro grupo y lo último queda a favor. Dentro de cada grupo, primero lo más viejo.
 - Un pago mayor que la deuda pide confirmación.
 
+## Acceso
+
+- En la base propia, la entrada principal será la huella o Face ID (passkey), con dominio `tuttovinilos.com`. No se debe cambiar ese dominio después: anularía todas las huellas.
+- La clave es solo respaldo y se guarda cifrada. Los permisos los hace cumplir la base, no la pantalla.
+- Las páginas solo cargan código propio y solo se comunican con la base (`Content-Security-Policy`). Por eso no se usan scripts de otros sitios ni código dentro del HTML.
+
 ## Datos reales, solo de lectura
 
-- Desde la franja de arriba se pueden ver los datos de Comanda. Se entra con el usuario y PIN de Comanda, y solo quien tiene Configuración.
-- `recursos/real.js` solo pide lecturas. Lo que se prueba queda en la pestaña y se borra al cerrarla; el PIN y la sesión no se guardan.
+- TuttoOS abre pidiendo el usuario y PIN de Comanda, y muestra los datos reales. Por ahora solo entra quien tiene Configuración. "Ver la muestra" sigue disponible.
+- La sesión queda en el equipo hasta tocar Salir o pasar una semana sin uso. El PIN no se guarda.
+- `recursos/real.js` solo pide lecturas. Lo que se prueba queda en la pestaña y se borra al cerrarla. Los datos se ponen al día solos si no hay pruebas.
 - El total pagado es siempre el de Comanda. Si falta el detalle, aparece como "Pagado en Comanda, sin detalle".
 - Un pedido pagado sin monto anotado cuenta como pagado, no como "Falta monto".
 - Los proyectos archivados no se traen. La ficha que falta queda por definir.

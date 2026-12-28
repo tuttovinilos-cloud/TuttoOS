@@ -1,4 +1,6 @@
 'use strict';
+/* Ninguna otra página puede mostrar TuttoOS dentro de ella para robar toques. */
+if (window.top !== window.self) { document.documentElement.hidden = true; throw new Error('TuttoOS no se abre dentro de otra página.'); }
 /* Base común de TuttoOS: roles, menú y utilidades. La carga toda página antes que su propio código.
    En la muestra los permisos solo cambian lo que se ve; en la versión real los hace cumplir la base. */
 

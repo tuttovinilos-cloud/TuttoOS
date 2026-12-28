@@ -148,7 +148,7 @@ function cargarDatos(nuevos) {
   cobrables().forEach(vincular);
 }
 cargarDatos();
-const guardar = () => { indice = null; try { if (REAL) sessionStorage.setItem(CLAVE_REAL, JSON.stringify(REAL)); else localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
+const guardar = () => { indice = null; if (REAL && !REAL.probado) { REAL.probado = true; document.dispatchEvent(new Event('probado')); } try { if (REAL) sessionStorage.setItem(CLAVE_REAL, JSON.stringify(REAL)); else localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
 /* Si otra pestaña guarda algo, esta se pone al día. */
 addEventListener('storage', e => { if (e.key === CLAVE && !REAL) { cargarDatos(); document.dispatchEvent(new Event('cambiodatos')); } });
 
