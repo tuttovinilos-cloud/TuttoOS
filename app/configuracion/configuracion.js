@@ -1,12 +1,15 @@
 'use strict';
 /* Configuración: el equipo, los permisos de cada rol y los cambios. Solo entra el Administrador. */
+/* Las páginas se autorizan a cada persona. Lo demás viene del rol. */
+const ABRIR = [['Páginas que puede abrir', { pedidos: 'Pedidos', proyectos: 'Proyecto', clientes: 'Clientes', compras: 'Compras y gastos fijos', estadisticas: 'Estadística' }]];
 const PERMISOS = [
   ['Pedidos y proyectos', { crear: 'Montar pedidos y proyectos', operador: 'Elegir quién es el operador', metros: 'Poner y corregir metros', pasos: 'Marcar pasos de un proyecto', estado: 'Cambiar el estatus de cualquiera', datos: 'Corregir después de los 5 minutos' }],
-  ['Dinero', { precio: 'Poner montos y precios', confirmar: 'Confirmar pagos', anular: 'Anular pagos' }],
-  ['Clientes', { clientes: 'Entrar a Clientes', desactivar: 'Desactivar clientes' }],
-  ['Compras', { compras: 'Entrar a Compras y gastos fijos' }],
-  ['Estadística', { estadisticas: 'Entrar a Estadística', cuentas: 'Ver ahí las cuentas por cobrar' }]
+  ['Dinero', { precio: 'Poner montos y precios', confirmar: 'Confirmar pagos', anular: 'Anular pagos', cuentas: 'Ver cuentas por cobrar en Estadística' }],
+  ['Clientes', { desactivar: 'Desactivar clientes' }]
 ];
+const PAGS = ABRIR[0][1];
+const abre = g => g.rol === 'admin' ? 'Todas' : PAGINAS.filter(p => PAGS[p.id] && GENTE[g.id]?.[p.puede]).map(p => p.nombre).join(', ');
+const soloPaginas = x => Object.fromEntries(Object.entries(x).filter(([k]) => PAGS[k]));
 const NOMBRES = Object.assign({}, ...PERMISOS.map(x => x[1]));
 const ENTRADA = '09:00';
 const DAR = () => Object.keys(ROLES).filter(k => k !== 'admin');
@@ -16,11 +19,11 @@ const persona = id => equipo.gente.find(g => g.id === id);
 const hoyTarde = g => g.tardes[dia()];
 const h12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; };
 const cambio = t => { equipo.historial.unshift({ hora: Date.now(), quien: rol, texto: t }); equipo.historial.length = Math.min(equipo.historial.length, 300); };
-const especiales = g => Object.keys(g.extra).length;
+const especiales = g => Object.keys(g.extra).filter(k => !PAGS[k]).length;
 
 /* ---------- Pantalla ---------- */
 const VISTAS = { equipo: 'Equipo', permisos: 'Permisos', historial: 'Cambios', ...(NUBE ? { datos: 'Datos' } : {}) };
-const casillas = (tiene, nombre, dato) => PERMISOS.map(([t, l]) => `<fieldset><legend>${t}</legend>${Object.entries(l).map(([k, n]) => `<label class="llave"><span>${n}</span><input type="checkbox" role="switch" data-permiso="${k}" ${dato}${tiene(k) ? ' checked' : ''}></label>`).join('')}</fieldset>`).join('');
+const casillas = (tiene, nombre, dato, grupos = PERMISOS) => grupos.map(([t, l]) => `<fieldset><legend>${t}</legend>${Object.entries(l).map(([k, n]) => `<label class="llave"><span>${n}</span><input type="checkbox" role="switch" data-permiso="${k}" ${dato}${tiene(k) ? ' checked' : ''}></label>`).join('')}</fieldset>`).join('');
 function pintar() {
   const puede = !!yo().config;
   $('sinAcceso').hidden = puede; $('contenido').hidden = !puede;
@@ -29,15 +32,15 @@ function pintar() {
   $('nuevo').hidden = $('buscar').hidden = vista !== 'equipo';
   if (vista === 'equipo') {
     const q = $('buscar').value, l = equipo.gente.filter(g => !clave(q) || coincide(`${g.nombre} ${ROLES[g.rol].nombre} ${g.telefono}`, q)).sort((a, b) => b.activo - a.activo);
-    $('caja').innerHTML = `<section class="tabla"><div class="cabecera" aria-hidden="true"><span>Nombre</span><span>Rol</span><span>Teléfono</span><span>Llegada de hoy</span><span>Estado</span></div><div id="lista">${l.map(g => {
+    $('caja').innerHTML = `<section class="tabla"><div class="cabecera" aria-hidden="true"><span>Nombre</span><span>Rol</span><span>Páginas que abre</span><span>Llegada de hoy</span><span>Estado</span></div><div id="lista">${l.map(g => {
       const t = hoyTarde(g), lleg = t ? `<span class="tarde">Tarde, ${h12(t)}</span>` : '<span>A tiempo</span>', r = ROLES[g.rol].nombre + (especiales(g) ? ' con cambios' : '');
       return pc.matches
-        ? `<article class="fila${g.activo ? '' : ' off'}" data-id="${g.id}"><button type="button" class="cli">${esc(g.nombre)}</button><span><b class="rolp r-${g.rol}">${r}</b></span><span>${esc(g.telefono) || '—'}</span>${g.activo ? lleg : '<span>—</span>'}<span>${g.activo ? (NUBE ? (g.acceso ? 'Con acceso' : 'Sin acceso') : 'Activo') : 'Inactivo'}</span></article>`
-        : `<article class="ficha${g.activo ? '' : ' off'}" data-id="${g.id}"><div><button type="button" class="cli">${esc(g.nombre)}</button><b class="rolp r-${g.rol}">${r}</b></div><div><span class="esp">${esc(g.telefono) || 'Sin teléfono'}</span>${g.activo ? lleg : '<span>Inactivo</span>'}</div></article>`;
+        ? `<article class="fila${g.activo ? '' : ' off'}" data-id="${g.id}"><button type="button" class="cli">${esc(g.nombre)}</button><span><b class="rolp r-${g.rol}">${r}</b></span><span>${g.activo ? abre(g) || '<b class="ninguna">Ninguna</b>' : '—'}</span>${g.activo ? lleg : '<span>—</span>'}<span>${g.activo ? (NUBE ? (g.acceso ? 'Con acceso' : 'Sin acceso') : 'Activo') : 'Inactivo'}</span></article>`
+        : `<article class="ficha${g.activo ? '' : ' off'}" data-id="${g.id}"><div><button type="button" class="cli">${esc(g.nombre)}</button><b class="rolp r-${g.rol}">${r}</b></div><div><span class="esp">${abre(g) || '<b class="ninguna">Sin páginas</b>'}</span>${g.activo ? lleg : '<span>Inactivo</span>'}</div></article>`;
     }).join('') || '<p class="vacio">Nadie coincide con la búsqueda.</p>'}</div></section>`;
   } else if (vista === 'permisos') {
     const abiertos = new Set([...$('caja').querySelectorAll('details[open]')].map(d => d.dataset.rol));
-    $('caja').innerHTML = `<div class="roles"><p class="nota">Lo que cambies aquí vale para todos los que tengan ese rol. Todos pueden registrar pagos. Configuración y fusionar clientes son solo del Administrador.</p>${DAR().map(k => {
+    $('caja').innerHTML = `<div class="roles"><p class="nota">Lo que cambies aquí vale para todos los que tengan ese rol. Las páginas no van aquí: se autorizan a cada persona, en Equipo. Configuración y fusionar clientes son solo del Administrador.</p>${DAR().map(k => {
       const n = Object.keys(NOMBRES).filter(p => ROLES[k][p]).length, gente = equipo.gente.filter(g => g.rol === k && g.activo).map(g => g.nombre);
       return `<details class="rolc" data-rol="${k}"${abiertos.has(k) ? ' open' : ''}><summary><span><b>${ROLES[k].nombre}</b><small>${gente.length ? esc(gente.join(', ')) : 'Sin personas'}</small></span><small>${n} permiso${n === 1 ? '' : 's'}</small></summary>${casillas(p => ROLES[k][p], ROLES[k].nombre, `data-rol="${k}"`)}</details>`;
     }).join('')}</div>`;
@@ -66,10 +69,10 @@ function hojaPersona(id) {
   const g = id ? persona(id) : personaNueva('', '', 'empleado');
   abierto = id;
   const tardes = Object.entries(g.tardes).filter(([f]) => f.slice(0, 7) === dia().slice(0, 7)).sort().reverse(), t = hoyTarde(g);
-  mostrar(id ? esc(g.nombre) : 'Nueva persona', `<div class="grupo">${formPersona(g)}</div><p id="err" class="error" role="alert"></p>
+  mostrar(id ? esc(g.nombre) : 'Nueva persona', `${id && g.rol !== 'admin' ? `<section class="paso paginas">${casillas(k => GENTE[id][k], g.nombre, '', ABRIR)}${abre(g) ? '' : '<p class="nota">Sin ninguna, no verá nada aunque tenga su clave.</p>'}</section>` : ''}<div class="grupo">${formPersona(g)}</div><p id="err" class="error" role="alert"></p>
     ${id && g.activo ? `<section class="paso"><h3>Llegada de hoy</h3><p>${t ? `Llegó tarde, a las ${h12(t)}` : `A tiempo (${h12(ENTRADA)}). Anótalo solo si llega tarde.`}</p><div class="linea" style="margin-top:12px">${campo('Hora', `<input id="pHora" type="time" value="${t || ''}">`)}<button type="button" class="btn" data-ac="tarde">Llegó tarde</button></div>${t ? '<button type="button" class="enlace izq" data-ac="tiempo">Fue un error: llegó a tiempo</button>' : ''}
       <p class="nota">${tardes.length ? `Este mes: ${tardes.length} vez${tardes.length === 1 ? '' : 'es'} tarde. ${tardes.map(([f, h]) => `${larga(f)}, ${h12(h)}`).join('; ')}` : 'Este mes no ha llegado tarde.'}</p></section>` : ''}
-    ${id && g.rol !== 'admin' ? `<details${especiales(g) ? ' open' : ''}><summary>Permisos solo para esta persona</summary><p class="nota">Vienen de su rol. Cambia uno solo si es una excepción.</p>${casillas(k => GENTE[id][k], g.nombre, '')}${especiales(g) ? '<button type="button" class="btn" data-ac="igualar">Volver a los de su rol</button>' : ''}</details>
+    ${id && g.rol !== 'admin' ? `<details${especiales(g) ? ' open' : ''}><summary>Lo que puede hacer</summary><p class="nota">Vienen de su rol. Cambia uno solo si es una excepción.</p>${casillas(k => GENTE[id][k], g.nombre, '')}${especiales(g) ? '<button type="button" class="btn" data-ac="igualar">Volver a los de su rol</button>' : ''}</details>
       ${NUBE && g.activo ? `<section class="paso"><h3>Acceso</h3><p>${g.acceso ? `Ya tiene su clave. ` : 'Todavía no puede entrar.'}</p><button type="button" class="btn" style="margin-top:12px" data-ac="acceso">${g.acceso ? 'Olvidó su clave: dar otro código' : 'Dar acceso'}</button></section>` : ''}
       <button type="button" class="enlace izq${g.activo ? ' peligro' : ''}" data-ac="activar">${g.activo ? 'Desactivar: ya no podrá entrar' : 'Activar de nuevo'}</button>` : ''}`,
     `<button type="button" class="btn principal" data-ac="guardar">Guardar</button>`);
@@ -102,11 +105,11 @@ const ACCIONES = {
     if (!g) {
       const n = Math.max(0, ...equipo.gente.map(x => Number(/^p(\d+)$/.exec(x.id)?.[1] || 0))) + 1;
       equipo.gente.push(personaNueva('p' + n, nombre, r, { telefono, nota })); cambio(`Añadió a ${nombre}, ${ROLES[r].nombre}`);
-      guardarEquipo(); pintar(); $('hoja').close(); return toast(`✓ ${nombre} añadido como ${ROLES[r].nombre}`);
+      abierto = 'p' + n; return listo(`${nombre} añadido. Ahora elige qué páginas puede abrir`);
     }
     if (nombre === g.nombre && r === g.rol && telefono === g.telefono && nota === g.nota) return toast('No hay cambios');
     if (nombre !== g.nombre) { cambio(`Cambió el nombre: ${g.nombre} → ${nombre}`); renombrar(g.nombre, nombre); g.nombre = nombre; }
-    if (r !== g.rol) { cambio(`Cambió el rol de ${nombre}: ${ROLES[g.rol].nombre} → ${ROLES[r].nombre}`); g.rol = r; g.extra = {}; }
+    if (r !== g.rol) { cambio(`Cambió el rol de ${nombre}: ${ROLES[g.rol].nombre} → ${ROLES[r].nombre}`); g.rol = r; g.extra = soloPaginas(g.extra); }
     if (telefono !== g.telefono || nota !== g.nota) cambio(`Cambió los datos de ${nombre}`);
     g.telefono = telefono; g.nota = nota; listo('Cambios guardados');
   },
@@ -116,7 +119,7 @@ const ACCIONES = {
     g.tardes[dia()] = h; cambio(`${g.nombre} llegó tarde el ${larga(dia())}, a las ${h12(h)}`); listo('Llegada anotada');
   },
   tiempo(g) { delete g.tardes[dia()]; cambio(`Corrigió la llegada de ${g.nombre} del ${larga(dia())}: a tiempo`); listo('Llegada corregida'); },
-  igualar(g) { g.extra = {}; cambio(`${g.nombre} volvió a los permisos de ${ROLES[g.rol].nombre}`); listo('Permisos de su rol'); },
+  igualar(g) { g.extra = soloPaginas(g.extra); cambio(`${g.nombre} volvió a los permisos de ${ROLES[g.rol].nombre}`); listo('Permisos de su rol'); },
   activar(g) {
     if (g.activo && !confirm(`${g.nombre} ya no podrá entrar. Su historial se conserva. ¿Desactivar?`)) return;
     g.activo = !g.activo; cambio(`${g.activo ? 'Activó' : 'Desactivó'} a ${g.nombre}`); listo(g.activo ? 'Activo de nuevo' : 'Desactivado');
@@ -135,7 +138,7 @@ function importar() {
     if (!confirm(`¿Cargar este equipo?\n\n${l.map(([n, r]) => `${n}: ${ROLES[r].nombre}`).join('\n')}`)) return;
     /* La primera persona de cada rol toma los datos de ejemplo de ese rol. */
     const usados = new Set(), viejos = Object.fromEntries(equipo.gente.map(g => [g.id, g.nombre]));
-    equipo.gente = l.map(([nombre, r]) => { let id = r, i = 1; while (usados.has(id)) id = r + ++i; usados.add(id); return personaNueva(id, nombre, r); });
+    equipo.gente = l.map(([nombre, r]) => { let id = r, i = 1; while (usados.has(id)) id = r + ++i; usados.add(id); return deMuestra(id, nombre, r); });
     equipo.gente.forEach(g => { if (viejos[g.id] && viejos[g.id] !== g.nombre) renombrar(viejos[g.id], g.nombre); });
     rol = 'admin'; try { localStorage.setItem('tuttoos_muestra_rol', rol); } catch { /* sin almacenamiento */ }
     cambio(`Cargó el equipo: ${l.length} personas`); guardarEquipo(); toast(`✓ Equipo cargado: ${l.length} personas`);
@@ -157,10 +160,10 @@ $('caja').onchange = e => {
 $('hoja').onclick = e => { if (e.target === $('hoja')) return $('hoja').close(); const b = e.target.closest('[data-ac]'); if (b) ACCIONES[b.dataset.ac](persona(abierto), b); };
 $('hoja').onchange = e => {
   const p = e.target.dataset.permiso; if (!p) return;
-  const g = persona(abierto), si = e.target.checked, y = $('hoja').querySelector('.cuerpo').scrollTop;
+  const g = persona(abierto), si = e.target.checked, plegado = $('hoja').querySelector('details').open, y = $('hoja').querySelector('.cuerpo').scrollTop;
   if (!!ROLES[g.rol][p] === si) delete g.extra[p]; else g.extra[p] = si;
-  cambio(`${g.nombre}: ${si ? 'puede' : 'ya no puede'} ${NOMBRES[p].toLowerCase()}`); guardarEquipo(); pintar(); hojaPersona(abierto);
-  $('hoja').querySelector('details').open = true; $('hoja').querySelector('.cuerpo').scrollTop = y; $('hoja').querySelector(`[data-permiso="${p}"]`).focus({ preventScroll: true }); toast('✓ Permiso guardado');
+  cambio(PAGS[p] ? `${g.nombre}: ${si ? 'puede' : 'ya no puede'} abrir ${PAGS[p]}` : `${g.nombre}: ${si ? 'puede' : 'ya no puede'} ${NOMBRES[p].toLowerCase()}`); guardarEquipo(); pintar(); hojaPersona(abierto);
+  $('hoja').querySelector('details').open = plegado; $('hoja').querySelector('.cuerpo').scrollTop = y; $('hoja').querySelector(`[data-permiso="${p}"]`).focus({ preventScroll: true }); toast('✓ Permiso guardado');
 };
 $('hoja').onclose = () => { abierto = null; };
 importar(); pintar();

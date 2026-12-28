@@ -144,8 +144,8 @@ if (NUBE) {
       let algo = false;
       r.fichas.forEach(f => { const o = deTipo(f.t).get(f.i); if (!o || fotos.get(f.t + '/' + f.i) === sinVinculo(o)) { if (poner(f)) algo = true; } });
       NUBE.rev = r.rev; NUBE.hora = Date.now();
-      const e = JSON.stringify(equipoDe(r)), antes = !!yo().compras;
-      if (e !== JSON.stringify(equipo) && !document.querySelector('dialog[open]')) { NUBE.equipo = equipo = JSON.parse(e); equipo.historial.forEach(x => vistos.add(x)); armarEquipo(); /* Si cambió el permiso de Compras, se trae todo otra vez: la base decide qué manda. */ if (antes !== !!yo().compras) return recargar(); pintarRol(); pintarMenu(); algo = true; }
+      const e = JSON.stringify(equipoDe(r)), abre = () => PAGINAS.map(p => !!yo()[p.puede]).join(), antes = abre();
+      if (e !== JSON.stringify(equipo) && !document.querySelector('dialog[open]')) { NUBE.equipo = equipo = JSON.parse(e); equipo.historial.forEach(x => vistos.add(x)); armarEquipo(); /* Si cambió lo que puede abrir, se trae todo otra vez: la base decide qué manda. */ if (antes !== abre()) return recargar(); pintarRol(); pintarMenu(); algo = true; }
       if (algo) { indice = null; completarCatalogos(); persistir(); repintar(); }
       enLinea();
     } catch (x) { if (x instanceof Vencida) { persistir(); entrada(x.message && x.message !== 'No tienes acceso.' ? x.message : 'Tu sesión terminó. Entra otra vez.'); } else if (x instanceof TypeError) sinInternet(); }

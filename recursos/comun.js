@@ -5,12 +5,13 @@ if (window.top !== window.self) { document.documentElement.hidden = true; throw 
    En la muestra los permisos solo cambian lo que se ve; en la versión real los hace cumplir la base. */
 
 /* Cada rol es un grupo de permisos. Estos son los iniciales; se cambian en Configuración, sin tocar código.
-   Solo el Administrador tiene config y fusionar, y ese rol no se puede dar a nadie más. */
+   Solo el Administrador tiene config y fusionar, y ese rol no se puede dar a nadie más.
+   Las páginas no van aquí: se autorizan persona por persona, y nadie nace con ninguna. */
 const ROLES = {
-  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, compras: 1, estadisticas: 1, cuentas: 1, fusionar: 1, config: 1 },
-  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, compras: 1, estadisticas: 1, cuentas: 1 },
-  ventas:     { nombre: 'Ventas',        crear: 1, clientes: 1 },
-  contador:   { nombre: 'Contador',      confirmar: 1, clientes: 1, compras: 1 },
+  admin:      { nombre: 'Administrador', pedidos: 1, proyectos: 1, crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, compras: 1, estadisticas: 1, cuentas: 1, fusionar: 1, config: 1 },
+  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, desactivar: 1, cuentas: 1 },
+  ventas:     { nombre: 'Ventas',        crear: 1 },
+  contador:   { nombre: 'Contador',      confirmar: 1 },
   operador:   { nombre: 'Operador',      crear: 1, operador: 1, metros: 1, estado: 'todos', pasos: 1 },
   disenador:  { nombre: 'Diseñador',     crear: 1, pasos: 1 },
   marketing:  { nombre: 'Marketing',     crear: 1 },
@@ -23,10 +24,13 @@ const ROLES_INICIALES = JSON.parse(JSON.stringify(ROLES));
 const CLAVE_NUBE = 'tuttoos_nube_v1';
 let NUBE = null;
 try { const g = JSON.parse(sessionStorage.getItem(CLAVE_NUBE)); if (g?.datos && g.yo && localStorage.getItem('tuttoos_sesion_v2')) NUBE = g; } catch { /* sin almacenamiento */ }
-const CLAVE_EQUIPO = 'tuttoos_equipo_v1';
+const CLAVE_EQUIPO = 'tuttoos_equipo_v2';
 const limpio = (v, n = 40) => String(v ?? '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const personaNueva = (id, nombre, rol, mas) => ({ id, nombre, rol, activo: true, telefono: '', nota: '', extra: {}, tardes: {}, ...mas });
-const equipoInicial = () => ({ gente: [...Object.keys(ROLES_INICIALES).map(k => personaNueva(k, ROLES_INICIALES[k].nombre, k)), personaNueva('empleado2', 'Empleado 2', 'empleado'), personaNueva('empleado3', 'Empleado 3', 'empleado')], roles: {}, historial: [] });
+/* Páginas de las personas de la muestra. */
+const ABRE = { supervisor: ['pedidos', 'proyectos', 'clientes', 'compras', 'estadisticas'], contador: ['pedidos', 'proyectos', 'clientes', 'compras'], ventas: ['pedidos', 'proyectos', 'clientes'] };
+const deMuestra = (id, nombre, r) => personaNueva(id, nombre, r, { extra: r === 'admin' ? {} : Object.fromEntries((ABRE[r] || ['pedidos', 'proyectos']).map(k => [k, true])) });
+const equipoInicial = () => ({ gente: [...Object.keys(ROLES_INICIALES).map(k => deMuestra(k, ROLES_INICIALES[k].nombre, k)), deMuestra('empleado2', 'Empleado 2', 'empleado'), deMuestra('empleado3', 'Empleado 3', 'empleado')], roles: {}, historial: [] });
 let equipo;
 /* Cada persona con sus permisos: los de su rol más sus excepciones. Las inactivas quedan para que el historial diga quién fue. */
 const GENTE = {}, quienes = [];
@@ -49,10 +53,10 @@ function cargarEquipo() {
 cargarEquipo();
 const guardarEquipo = () => { armarEquipo(); if (NUBE) document.dispatchEvent(new Event('equipo')); else try { localStorage.setItem(CLAVE_EQUIPO, JSON.stringify(equipo)); } catch { /* sin almacenamiento */ } pintarRol(); pintarMenu(); };
 
-/* Menú general. Para sumar una página basta con agregarla aquí; "puede" dice qué permiso la abre. */
+/* Menú general. Para sumar una página basta con agregarla aquí; "puede" dice qué permiso la abre. Toda página pide uno. */
 const PAGINAS = [
-  { id: 'pedidos', nombre: 'Pedidos' },
-  { id: 'proyectos', nombre: 'Proyecto' },
+  { id: 'pedidos', nombre: 'Pedidos', puede: 'pedidos' },
+  { id: 'proyectos', nombre: 'Proyecto', puede: 'proyectos' },
   { id: 'clientes', nombre: 'Clientes', puede: 'clientes' },
   { id: 'compras', nombre: 'Compras', puede: 'compras' },
   { id: 'estadisticas', nombre: 'Estadística', puede: 'estadisticas' },
@@ -92,12 +96,22 @@ const yo = () => GENTE[rol];
 
 /* La carpeta de este archivo da la raíz del sitio, sin importar en qué página esté. */
 const RAIZ = new URL('..', document.currentScript.src).href;
+/* Sin permiso, la página no se muestra. Los datos tampoco llegan: eso lo decide la base. */
+function revisarPagina(mias) {
+  const esta = PAGINAS.find(p => p.id === document.body.dataset.pagina), si = !!yo()[esta.puede], main = document.querySelector('main');
+  main.hidden = !si; $('sinPagina')?.remove(); if (si) return;
+  /* Todos llegan primero a Pedidos: quien no lo tenga pasa a la suya. */
+  if (NUBE && esta.id === 'pedidos' && mias.length) return location.replace(`${RAIZ}app/${mias[0].id}/`);
+  const jefe = Object.values(GENTE).find(g => g.config)?.nombre;
+  main.insertAdjacentHTML('beforebegin', `<section id="sinPagina" class="sin-pagina"><b>${mias.length ? `No tienes permiso para abrir ${esta.nombre}` : 'Todavía no tienes páginas autorizadas'}</b><p>Pídele a ${esc(jefe || 'tu administrador')} que te autorice.</p></section>`);
+}
 function pintarMenu() {
   const actual = document.body.dataset.pagina;
-  const l = PAGINAS.filter(p => !p.puede || yo()[p.puede]), enlaces = x => x.map(p => `<a href="${RAIZ}app/${p.id}/"${p.id === actual ? ' aria-current="page"' : ''}>${p.nombre}</a>`).join('');
+  const l = PAGINAS.filter(p => yo()[p.puede]), enlaces = x => x.map(p => `<a href="${RAIZ}app/${p.id}/"${p.id === actual ? ' aria-current="page"' : ''}>${p.nombre}</a>`).join('');
   /* En el teléfono caben cuatro; las demás van en "Más". En PC se ven todas. */
   const corte = l.length > 5 ? 4 : l.length, resto = l.slice(corte);
   $('menu').innerHTML = enlaces(l.slice(0, corte)) + (resto.length ? `<button type="button" id="mas" aria-expanded="false" aria-controls="extras"${resto.some(p => p.id === actual) ? ' class="aqui"' : ''}>Más</button><div id="extras" class="extras">${enlaces(resto)}</div>` : '');
+  revisarPagina(l);
 }
 $('barraGeneral').innerHTML = `<a class="marca" href="${RAIZ}app/"><img src="${RAIZ}recursos/logo-tutto.svg" alt="Tutto Vinilos, inicio" width="108" height="32"></a>
   <nav id="menu" class="menu" aria-label="Páginas"></nav>

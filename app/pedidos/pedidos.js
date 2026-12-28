@@ -271,4 +271,4 @@ pintar();
 document.addEventListener('cambiodatos', () => { if (!$('hoja').open) pintar(); });
 /* Enlace directo desde otra página: ?pedido=105 */
 const directo = Number(new URLSearchParams(location.search).get('pedido'));
-if (directo) { history.replaceState(null, '', location.pathname); hojaPedido(directo); }
+if (directo) { history.replaceState(null, '', location.pathname); if (yo().pedidos) hojaPedido(directo); }

@@ -125,7 +125,7 @@ function verAbono() {
 }
 function verPedidos(c) {
   const l = pedidosDe(c).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
-  return l.length ? `<ul class="lp">${l.map(p => { const g = pago(p); return `<li><a href="${enlace(p)}"><b>${esc(p.trabajo.split('\n')[0])}</b><span class="fp p-${g.c}">${g.t}</span><small>${folio(p)}${p.sucursalId ? ', ' + esc(sucursalDe(c, p.sucursalId).nombre) : ''}, ${larga(p.fecha)}${p.metros ? ', ' + mts(p.metros) : ''}</small><small style="text-align:right">${p.estado}</small></a></li>`; }).join('')}</ul>` : '<p class="vacio">Todavía no tiene pedidos.</p>';
+  return l.length ? `<ul class="lp">${l.map(p => { const g = pago(p); return `<li><a${yo()[p.clase === 'proyecto' ? 'proyectos' : 'pedidos'] ? ` href="${enlace(p)}"` : ''}><b>${esc(p.trabajo.split('\n')[0])}</b><span class="fp p-${g.c}">${g.t}</span><small>${folio(p)}${p.sucursalId ? ', ' + esc(sucursalDe(c, p.sucursalId).nombre) : ''}, ${larga(p.fecha)}${p.metros ? ', ' + mts(p.metros) : ''}</small><small style="text-align:right">${p.estado}</small></a></li>`; }).join('')}</ul>` : '<p class="vacio">Todavía no tiene pedidos.</p>';
 }
 function verMovimientos(c) {
   const l = movsDe(c);

@@ -312,4 +312,4 @@ filaRapida();
 pintar();
 /* Enlace directo desde otra página: ?proyecto=2 */
 const directo = Number(new URLSearchParams(location.search).get('proyecto'));
-if (directo) { history.replaceState(null, '', location.pathname); hojaProyecto(900000 + directo); }
+if (directo) { history.replaceState(null, '', location.pathname); if (yo().proyectos) hojaProyecto(900000 + directo); }

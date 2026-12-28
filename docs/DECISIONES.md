@@ -20,7 +20,8 @@ Actualizado: 28/12/2026. Si algo contradice a `FINANZAS.md`, vale este documento
 
 Administrador, Supervisor, Contador, Ventas, Diseñador, Marketing, Operador y Empleado. Cada persona tiene un rol, con excepciones si hace falta. Ninguna acción depende del nombre de la persona.
 
-- Los permisos se cambian en **Configuración**, por rol. Una persona puede tener excepciones; al cambiarle el rol se borran.
+- **Las páginas se autorizan persona por persona.** Nadie nace con ninguna. Sin permiso la página no se abre, y la base tampoco manda sus datos.
+- Lo que cada quien puede hacer viene de su rol y se cambia en **Configuración**. Una persona puede tener excepciones; al cambiarle el rol se borran, pero conserva sus páginas.
 - Solo hay un Administrador. Solo él entra a Configuración, y ese rol no se puede dar a otro. En la versión real lo hace cumplir la base.
 - Una persona se desactiva, no se borra: su historial conserva el nombre.
 - La llegada se da por puntual a las 9:00 a. m.; solo se anota la tardanza.
@@ -98,7 +99,6 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 ## Compras
 
 - Lo mismo que en Comanda: General, Facturas y notas, Materiales, Proveedores, Gastos fijos y Estadísticas.
-- Entran el administrador, el supervisor y el contador. A los demás la base no les manda estos datos.
 - Una compra se guarda completa o no se guarda. No se borra: se anula con motivo.
 - El último precio de un material sale de sus compras; no se escribe a mano. Al registrar se ve el precio anterior y se avisa si cambió 40 % o más.
 - Factura pide número y RIF. Un documento no se puede repetir con el mismo proveedor.
@@ -110,7 +110,7 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 
 - Muestra lo mismo que Comanda: metros, trabajos tomados, pendientes, clientes nuevos, clientes por cantidad y recurrentes, y metros por mes y por año. Abre en el mes actual.
 - Todo se puede ver junto, solo pedidos o solo proyectos. Los pedidos se miden en metros; los proyectos, por sus trabajos.
-- Entran el administrador y el supervisor. "Cuentas por cobrar" tiene un permiso aparte.
+- "Cuentas por cobrar" tiene un permiso aparte: administrador y supervisor.
 - El saldo a favor se descuenta en su misma cuenta: primero de los pedidos y luego de los proyectos.
 
 ## Base de datos y acceso
