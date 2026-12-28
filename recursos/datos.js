@@ -1,7 +1,7 @@
 'use strict';
 /* Datos y reglas de dinero que comparten todas las páginas. Inventados y guardados solo en este equipo. */
 
-const CLAVE = 'tuttoos_muestra_v8';
+const CLAVE = 'tuttoos_muestra_v9';
 const TASA_EJEMPLO = 100;
 
 /* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
@@ -77,7 +77,7 @@ function ejemplo() {
       ] }),
       c(9, 'Aurora Sur (Grupo Austral, C.A.)', { rif: 'J-00000003-3' })
     ],
-    abonos: [], fusiones: [],
+    abonos: [], fusiones: [], ...comprasEjemplo(atras),
     proyectos: proyectosEjemplo(atras),
     pedidos: [
       p(108, 'supervisor', 1, '250 etiquetas redondas\n\nMedidas:\n  5 × 5 cm, 150 unidades\n  8 × 8 cm, 100 unidades\n\nTroquel redondo, entregar en rollos.', 'Blanco mate', 'Barniz', null, null, 'Solicitud', 0, dia(1)),
@@ -97,6 +97,19 @@ function ejemplo() {
   };
 }
 
+function comprasEjemplo(atras) {
+  const c = (id, proveedorId, tipo, numero, dias, estado, lineas) => ({ id, proveedorId, tipo, numero, fecha: dia(-dias), estado, pagado: estado === 'Pagado' ? dia(-dias) : '', nota: '', emite: 'contador', creado: atras(dias), historial: [{ hora: atras(dias), rol: 'contador', texto: 'Registró la compra' }], lineas: lineas.map(([materialId, cantidad, precio, codigo = '', alias = '']) => ({ materialId, codigo, alias, unidad: '', cantidad, precio })) });
+  const m = (id, nombre, categoria, unidad, stock = null, proveedores = [], favorito = false) => ({ id, nombre, categoria, unidad, codigo: '', stock, stockFecha: stock === null ? '' : dia(-5), favorito, activo: true, proveedores: proveedores.map(([proveedorId, codigo, alias]) => ({ proveedorId, codigo, alias })), historial: [] });
+  const g = (id, nombre, categoria, monto, frecuencia, d1, d2 = null) => ({ id, nombre, categoria, monto, frecuencia, dia: d1, dia2: d2, nota: '', activo: true, historial: [] });
+  const v = (id, nombre, rif = '', telefono = '') => ({ id, nombre, rif, telefono, correo: '', contacto: '', direccion: '', nota: '', activo: true, historial: [] });
+  return {
+    proveedores: [v(1, 'Insumos del Centro, C.A.', 'J-00000011-1', '0400-0000011'), v(2, 'Acrílicos Bahía', 'J-00000012-2'), v(3, 'Ferretería La Tuerca')],
+    insumos: [m(1, 'Tinta Cyan 1L', 'Tinta', 'Litro', 3, [[1, 'TC-1L', 'Cyan UV']], true), m(2, 'Tinta Magenta 1L', 'Tinta', 'Litro', 2, [[1, 'TM-1L', '']]), m(3, 'Vinil blanco mate', 'Vinil', 'Rollo', 4, [[1, 'VB-50', '']]), m(4, 'Acrílico 3 mm blanco', 'Acrílico', 'Lámina', 6, [[2, '', 'Acrílico opal']]), m(5, 'Tornillos', 'Herrajes', 'Caja')],
+    compras: [c(6, 1, 'F', '00-1182', 1, 'Pendiente', [[1, 1, 80, 'TC-1L', 'Cyan UV'], [2, 2, 78, 'TM-1L']]), c(5, 2, 'N', 'A-310', 3, 'Pagado', [[4, 4, 62.5, '', 'Acrílico opal']]), c(4, 3, 'N', '', 8, 'Pagado', [[5, 2, 6]]), c(3, 1, 'N', '7741', 15, 'Pendiente', [[3, 3, 110, 'VB-50']]), c(2, 1, 'F', '00-1033', 40, 'Pagado', [[1, 2, 70, 'TC-1L'], [3, 2, 105, 'VB-50']]), c(1, 2, 'N', 'A-201', 62, 'Pagado', [[4, 5, 60]])],
+    gastos: [g(1, 'Alquiler del local', 'Alquiler', 500, 'Mensual', 1), g(2, 'Internet', 'Internet', 40, 'Mensual', 5), g(3, 'Ayudante', 'Nómina', 90, 'Quincenal', 15, 30)],
+    cortes: [{ id: 1, gastoId: 1, fecha: dia().slice(0, 8) + '01', monto: 500, estado: 'Pagado', pagado: dia().slice(0, 8) + '01', nota: '', emite: 'contador', creado: atras(2), historial: [] }]
+  };
+}
 function proyectosEjemplo(atras) {
   const t = (id, nombre, tipo, op, monto, hechos = 0, mas = {}) => { const x = { id, nombre, tipo, cantidad: 1, medidas: '', op, monto, nota: '', manuales: [], hechos: {}, ...mas }; pasosDe(x).slice(0, hechos).forEach(y => { x.hechos[y.n] = { quien: 'operador', hora: atras(1) }; }); return x; };
   const p = (numero, expres, clienteId, nombre, dias, entrega, estado, trabajos, pagos = [], seg = {}) => ({
@@ -143,6 +156,8 @@ function cargarDatos(nuevos) {
   datos = indice = null;
   if (NUBE) { datos = NUBE.datos; [MATERIALES, IMPRESIONES].forEach(cat => Object.values(cat).forEach(v => { v[0] = 0; })); completarCatalogos(); } else if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.proyectos) datos = g; } catch { /* sin almacenamiento */ }
   datos ||= ejemplo();
+  /* Una copia abierta antes de que existiera Compras no trae estas listas. */
+  ['proveedores', 'insumos', 'gastos', 'compras', 'cortes'].forEach(t => { datos[t] ||= []; });
   cobrables().forEach(vincular);
 }
 cargarDatos();

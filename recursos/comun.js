@@ -7,10 +7,10 @@ if (window.top !== window.self) { document.documentElement.hidden = true; throw 
 /* Cada rol es un grupo de permisos. Estos son los iniciales; se cambian en Configuración, sin tocar código.
    Solo el Administrador tiene config y fusionar, y ese rol no se puede dar a nadie más. */
 const ROLES = {
-  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, estadisticas: 1, cuentas: 1, fusionar: 1, config: 1 },
-  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, estadisticas: 1, cuentas: 1 },
+  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, compras: 1, estadisticas: 1, cuentas: 1, fusionar: 1, config: 1 },
+  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, pasos: 1, confirmar: 1, anular: 1, clientes: 1, desactivar: 1, compras: 1, estadisticas: 1, cuentas: 1 },
   ventas:     { nombre: 'Ventas',        crear: 1, clientes: 1 },
-  contador:   { nombre: 'Contador',      confirmar: 1, clientes: 1 },
+  contador:   { nombre: 'Contador',      confirmar: 1, clientes: 1, compras: 1 },
   operador:   { nombre: 'Operador',      crear: 1, operador: 1, metros: 1, estado: 'todos', pasos: 1 },
   disenador:  { nombre: 'Diseñador',     crear: 1, pasos: 1 },
   marketing:  { nombre: 'Marketing',     crear: 1 },
@@ -54,6 +54,7 @@ const PAGINAS = [
   { id: 'pedidos', nombre: 'Pedidos' },
   { id: 'proyectos', nombre: 'Proyecto' },
   { id: 'clientes', nombre: 'Clientes', puede: 'clientes' },
+  { id: 'compras', nombre: 'Compras', puede: 'compras' },
   { id: 'estadisticas', nombre: 'Estadística', puede: 'estadisticas' },
   { id: 'configuracion', nombre: 'Configuración', puede: 'config' }
 ];
@@ -93,15 +94,18 @@ const yo = () => GENTE[rol];
 const RAIZ = new URL('..', document.currentScript.src).href;
 function pintarMenu() {
   const actual = document.body.dataset.pagina;
-  $('menu').innerHTML = PAGINAS.filter(p => !p.puede || yo()[p.puede]).map(p => p.pronto
-    ? `<span>${p.nombre}<small>pronto</small></span>`
-    : `<a href="${RAIZ}app/${p.id}/"${p.id === actual ? ' aria-current="page"' : ''}>${p.nombre}</a>`).join('');
+  const l = PAGINAS.filter(p => !p.puede || yo()[p.puede]), enlaces = x => x.map(p => `<a href="${RAIZ}app/${p.id}/"${p.id === actual ? ' aria-current="page"' : ''}>${p.nombre}</a>`).join('');
+  /* En el teléfono caben cuatro; las demás van en "Más". En PC se ven todas. */
+  const corte = l.length > 5 ? 4 : l.length, resto = l.slice(corte);
+  $('menu').innerHTML = enlaces(l.slice(0, corte)) + (resto.length ? `<button type="button" id="mas" aria-expanded="false" aria-controls="extras"${resto.some(p => p.id === actual) ? ' class="aqui"' : ''}>Más</button><div id="extras" class="extras">${enlaces(resto)}</div>` : '');
 }
 $('barraGeneral').innerHTML = `<a class="marca" href="${RAIZ}app/"><img src="${RAIZ}recursos/logo-tutto.svg" alt="Tutto Vinilos, inicio" width="108" height="32"></a>
   <nav id="menu" class="menu" aria-label="Páginas"></nav>
   <div class="rol"><label for="rol">Ver como</label><select id="rol"></select></div>`;
 function pintarRol() { if (NUBE) { $('rol').hidden = true; $('rol').previousElementSibling.hidden = true; if (!$('cuenta')) $('rol').parentElement.insertAdjacentHTML('beforeend', '<button type="button" id="cuenta"></button>'); $('cuenta').textContent = yo().nombre; return; } $('rol').innerHTML = Object.entries(GENTE).filter(([, p]) => p.activo).map(([k, p]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${p.nombre}${p.nombre.startsWith(p.rol) ? '' : ` (${p.rol})`}</option>`).join(''); }
 pintarRol(); pintarMenu();
+document.addEventListener('click', e => { const b = $('mas'); if (b) b.setAttribute('aria-expanded', e.target === b && b.getAttribute('aria-expanded') !== 'true'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('mas')?.setAttribute('aria-expanded', false); });
 addEventListener('storage', e => { if (e.key === CLAVE_EQUIPO && !NUBE) location.reload(); });
 $('rol').onchange = e => {
   rol = e.target.value;

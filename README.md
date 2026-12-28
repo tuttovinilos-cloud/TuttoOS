@@ -9,6 +9,7 @@ Plataforma interna de gestión de Tuttovinilos.
 - `app/pedidos/`: muestra de Pedidos
 - `app/proyectos/`: muestra de Proyecto
 - `app/clientes/`: muestra de Clientes, unida a Pedidos
+- `app/compras/`: Compras, proveedores, materiales y gastos fijos
 - `app/estadisticas/`: Estadística, por pedido o proyecto
 - `app/configuracion/`: muestra de Configuración, solo para el Administrador
 - `docs/DECISIONES.md`: reglas acordadas

@@ -6,8 +6,17 @@ const LEER = {
   clientes: 'id,nombre,telefono,telefono_general,correo,correo_general,notas,activo,rif_cedula,direccion',
   pedidos: 'id,fecha,operador,cliente,cliente_id,descripcion,cantidad,material,tipo_impresion,estatus_trabajo,fecha_entrega,tipo_entrega,pago_simple_total,pago_simple_tipo,pago_simple_pagado,pago_simple_estado',
   pedidos_pagos: 'id,pedido_id,cliente_pago_id,monto_aplicado,metodo_pago,referencia,nota,fecha_pago,tasa_usada,registrado_por,created_at,estado',
-  clientes_pagos: 'id,cliente_id,tipo_pago,metodo_pago,referencia,nota,fecha_pago,registrado_por,saldo_a_favor,created_at,estado'
+  clientes_pagos: 'id,cliente_id,tipo_pago,metodo_pago,referencia,nota,fecha_pago,registrado_por,saldo_a_favor,created_at,estado',
+  compras_proveedores: 'id,nombre,rif,telefono,correo,direccion,observacion,activo',
+  compras_materiales: 'id,nombre,categoria,unidad,codigo,stock_actual,favorito,activo',
+  compras_materiales_proveedores: 'id,material_id,proveedor_id,codigo_proveedor,alias_proveedor',
+  compras_notas: 'id,proveedor_id,tipo_documento,nro_nota,fecha,estado,observacion,creado_por,created_at',
+  compras_detalle: 'id,nota_id,material_id,codigo,alias_proveedor,unidad,cantidad,precio_unitario',
+  gastos_fijos: 'id,nombre,categoria,monto_base,frecuencia,dia_pago,dia_pago_2,observacion,activo',
+  gastos_fijos_pagos: 'id,gasto_fijo_id,periodo,fecha_vencimiento,monto,estado,fecha_pago,observacion,created_at'
 };
+/* Estas van tal cual: las convierte la base (base/05_compras.sql). */
+const DE_COMPRAS = Object.keys(LEER).filter(t => /^(compras|gastos)_/.test(t));
 
 /* ---------- De Comanda a TuttoOS ---------- */
 const ALIAS = { petfilm: 'PetFilm', texturizado: 'Vinil texturizado', cbc: 'CBC', canvas: 'Canva', micro: 'Microperforado', retiroentienda: 'Retiro' };
@@ -75,7 +84,7 @@ async function traerComanda(token) {
   const tablas = Object.keys(LEER), l = await Promise.all(tablas.map(t => leerTabla(token, t)));
   const c = convertir(Object.fromEntries(tablas.map((t, i) => [t, l[i]])));
   if (!c.datos.pedidos.length || !c.datos.clientes.length) throw new Error('No llegaron los datos de Comanda.');
-  return c.datos;
+  return { ...c.datos, compras: Object.fromEntries(DE_COMPRAS.map(t => [t, l[tablas.indexOf(t)]])) };
 }
 /* Entra a Comanda con el PIN solo para leer, y cierra esa sesión al terminar. */
 async function leerComanda(nombre, pin) {

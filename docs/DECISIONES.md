@@ -95,6 +95,17 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Pedidos y proyectos comparten la cuenta del cliente. Al abonar se elige qué se paga primero; lo que sobra pasa al otro grupo y lo último queda a favor. Dentro de cada grupo, primero lo más viejo.
 - Un pago mayor que la deuda pide confirmación.
 
+## Compras
+
+- Lo mismo que en Comanda: General, Facturas y notas, Materiales, Proveedores, Gastos fijos y Estadísticas.
+- Entran el administrador, el supervisor y el contador. A los demás la base no les manda estos datos.
+- Una compra se guarda completa o no se guarda. No se borra: se anula con motivo.
+- El último precio de un material sale de sus compras; no se escribe a mano. Al registrar se ve el precio anterior y se avisa si cambió 40 % o más.
+- Factura pide número y RIF. Un documento no se puede repetir con el mismo proveedor.
+- Unir repetidos es solo del administrador y se puede deshacer: el repetido apunta al que queda y las compras no se tocan.
+- La existencia se cuenta a mano. Las compras no la suman, porque todavía no se registra lo que se gasta.
+- Un gasto fijo tiene sus días de corte. Cada corte se agrega al mes con un toque, o todos los que faltan juntos.
+
 ## Estadística
 
 - Muestra lo mismo que Comanda: metros, trabajos tomados, pendientes, clientes nuevos, clientes por cantidad y recurrentes, y metros por mes y por año. Abre en el mes actual.
@@ -130,8 +141,9 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 4. Configuración
 5. Base de datos e inicio de sesión (en prueba)
 6. Estadística
-7. Etiquetas y entrega
-8. Cotizador, compras y contabilidad
+7. Compras
+8. Etiquetas y entrega
+9. Cotizador y contabilidad
 
 ## Por decidir
 

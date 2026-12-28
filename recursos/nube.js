@@ -2,7 +2,7 @@
 /* La base de TuttoOS: entrar, traer los datos y guardar cada cambio.
    La pantalla se actualiza al momento y el cambio sale enseguida. La base revisa los permisos y, si no lo acepta, la pantalla vuelve a lo guardado. */
 const BASE = 'https://qnlyowkarzvabfjiosiu.supabase.co', LLAVE = 'sb_publishable_u7__s4FH9mpPnkQV1PRqbg_HrCN0zfe';
-const SESION = 'tuttoos_sesion_v2', USUARIO = 'tuttoos_usuario', MUESTRA = 'tuttoos_ver_muestra', TIPOS_FICHA = ['clientes', 'pedidos', 'proyectos', 'abonos', 'fusiones'];
+const SESION = 'tuttoos_sesion_v2', USUARIO = 'tuttoos_usuario', MUESTRA = 'tuttoos_ver_muestra', TIPOS_FICHA = ['clientes', 'pedidos', 'proyectos', 'abonos', 'fusiones', 'proveedores', 'insumos', 'gastos', 'compras', 'cortes'];
 const almacen = (a, k, v) => { try { if (v === undefined) return a.getItem(k); if (v === null) a.removeItem(k); else a.setItem(k, v); } catch { /* sin almacenamiento */ } return null; };
 class Vencida extends Error {}
 class Rechazo extends Error {}
@@ -105,7 +105,7 @@ if (NUBE) {
         NUBE.pend = null; espera = 0; let otro = false;
         for (const f of r) {
           const k = f.t + '/' + (f.de ?? f.i), o = deTipo(f.t).get(String(f.de ?? f.i));
-          if (f.de) toast(`Otra persona usó ese número: quedó como ${f.t === 'proyectos' ? 'P-' + f.d.numero : '#' + f.i}`);
+          if (f.de && ['pedidos', 'proyectos'].includes(f.t)) toast(`Otra persona usó ese número: quedó como ${f.t === 'proyectos' ? 'P-' + f.d.numero : '#' + f.i}`);
           /* Si se siguió cambiando mientras se guardaba, eso va en el próximo envío. */
           if (!f.de && o && sinVinculo(o) !== mandado.get(k)) { NUBE.revs[k] = f.r; fotos.set(k, sinVinculo(f.d)); sucio = true; } else if (poner(f)) otro = true;
         }
@@ -144,8 +144,8 @@ if (NUBE) {
       let algo = false;
       r.fichas.forEach(f => { const o = deTipo(f.t).get(f.i); if (!o || fotos.get(f.t + '/' + f.i) === sinVinculo(o)) { if (poner(f)) algo = true; } });
       NUBE.rev = r.rev; NUBE.hora = Date.now();
-      const e = JSON.stringify(equipoDe(r));
-      if (e !== JSON.stringify(equipo) && !document.querySelector('dialog[open]')) { NUBE.equipo = equipo = JSON.parse(e); equipo.historial.forEach(x => vistos.add(x)); armarEquipo(); pintarRol(); pintarMenu(); algo = true; }
+      const e = JSON.stringify(equipoDe(r)), antes = !!yo().compras;
+      if (e !== JSON.stringify(equipo) && !document.querySelector('dialog[open]')) { NUBE.equipo = equipo = JSON.parse(e); equipo.historial.forEach(x => vistos.add(x)); armarEquipo(); /* Si cambió el permiso de Compras, se trae todo otra vez: la base decide qué manda. */ if (antes !== !!yo().compras) return recargar(); pintarRol(); pintarMenu(); algo = true; }
       if (algo) { indice = null; completarCatalogos(); persistir(); repintar(); }
       enLinea();
     } catch (x) { if (x instanceof Vencida) { persistir(); entrada(x.message && x.message !== 'No tienes acceso.' ? x.message : 'Tu sesión terminó. Entra otra vez.'); } else if (x instanceof TypeError) sinInternet(); }

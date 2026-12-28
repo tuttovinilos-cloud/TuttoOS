@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://qnlyowkarzvabfjiosiu.supabase.co https://ujfdsabypflseijatxba.supabase.co; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#153bff">
+<title>Compras · TuttoOS (muestra)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../../recursos/comun.css?v=29">
+<link rel="stylesheet" href="../../recursos/tarjetas.css?v=29">
+<link rel="stylesheet" href="compras.css?v=29">
+</head>
+<body data-pagina="compras">
+<p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
+<header class="barra" id="barraGeneral"></header>
+<h1 class="oculto">Compras</h1>
+<main>
+  <p id="sinAcceso" class="vacio" hidden>Tu rol no tiene acceso a Compras.</p>
+  <div id="contenido">
+  <section class="panel">
+    <div class="acciones">
+      <input id="buscar" type="search" aria-label="Buscar" autocomplete="off">
+      <select id="fPeriodo" aria-label="Período"></select>
+      <button id="verFiltros" class="btn" type="button" aria-expanded="false" aria-controls="barra">Filtros</button>
+      <div id="barra" class="avanzados">
+        <input id="fDesde" type="date" aria-label="Desde"><input id="fHasta" type="date" aria-label="Hasta">
+        <select id="fTipo" aria-label="Tipo"></select><select id="fEstado" aria-label="Estado"></select><select id="fCategoria" aria-label="Categoría"></select>
+      </div>
+      <button id="nuevo" class="btn principal" type="button"></button>
+    </div>
+    <nav id="filtros" class="filtros" aria-label="Secciones de Compras"></nav>
+  </section>
+  <div id="caja"></div>
+  </div>
+</main>
+<dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
+<script src="../../recursos/comun.js?v=29"></script>
+<script src="../../recursos/tipos.js?v=29"></script>
+<script src="../../recursos/datos.js?v=29"></script>
+<script src="../../recursos/comanda.js?v=29"></script>
+<script src="../../recursos/nube.js?v=29"></script>
+<script src="compras.js?v=29"></script>
+</body>
+</html>
