@@ -48,7 +48,7 @@ function pintar() {
   $('filtros').innerHTML = Object.entries(FILTROS).map(([k, [n, f]]) => `<button type="button" data-filtro="${k}" aria-pressed="${k === filtro}">${n} <i>${datos.pedidos.filter(f).length}</i></button>`).join('');
   const q = clave($('buscar').value);
   /* Al buscar se mira en todos los pedidos, sin importar el filtro. */
-  const lista = datos.pedidos.filter(p => !pasaBarra(p) ? false : q ? clave(p.id + ' ' + p.cliente + ' ' + p.trabajo + ' ' + p.operador).includes(q) : FILTROS[filtro][1](p)).sort((a, b) => b.id - a.id);
+  const lista = datos.pedidos.filter(p => !pasaBarra(p) ? false : q ? coincide(p.id + ' ' + p.cliente + ' ' + p.trabajo + ' ' + p.operador, $('buscar').value) : FILTROS[filtro][1](p)).sort((a, b) => b.id - a.id);
   $('lista').innerHTML = lista.map(p => {
     const g = pago(p), tarde = p.estado !== 'Listo' && p.entrega && p.entrega < dia();
     if (!pc.matches) return tarjeta(p, g, tarde);
@@ -141,7 +141,7 @@ function contar() {
 }
 function sugerir(pre) {
   const v = $(pre + 'Cliente').value, q = clave(v), caja = $(pre === 'f' ? 'sug' : 'rSug');
-  caja.innerHTML = q && !nombresActivos().includes(v) ? nombresActivos().filter(c => clave(c).includes(q)).sort((a, b) => clave(b).startsWith(q) - clave(a).startsWith(q)).slice(0, 5).map(c => `<button type="button" data-cliente="${esc(c)}">${esc(c)}</button>`).join('') : '';
+  caja.innerHTML = q && !nombresActivos().includes(v) ? nombresActivos().filter(c => coincide(c, v)).sort(primeroLosQueEmpiezan(v)).slice(0, 8).map(c => `<button type="button" data-cliente="${esc(c)}">${esc(c)}</button>`).join('') : '';
 }
 
 
@@ -162,7 +162,7 @@ function crearDesde(pre) {
   const m = leer('Metros'), monto = leer('Monto');
   if (m !== null && !(m > 0)) return fallo(pre, 'Los metros deben ser un número mayor que cero.');
   if (monto !== null && !(monto > 0)) return fallo(pre, 'El monto debe ser un número mayor que cero.');
-  const p = { clienteId: asegurarCliente(l.nombre).id, id: Math.max(100, ...datos.pedidos.map(x => x.id)) + 1, emite: rol, operador: pre === 'r' ? $('rOperador').value : yo().nombre, ...l.d, metros: m, precio: m && monto ? monto / m : null, monto, estado: $('rEstado') && pre === 'r' ? $('rEstado').value : ESTADOS[0], cuenta: 'USD', fecha: pre === 'r' && $('rFecha').value || dia(), creado: Date.now(), pagos: [], propuesta: null, historial: [] };
+  const p = { ...asegurarDestino(l.nombre), id: Math.max(100, ...datos.pedidos.map(x => x.id)) + 1, emite: rol, operador: pre === 'r' ? $('rOperador').value : yo().nombre, ...l.d, metros: m, precio: m && monto ? monto / m : null, monto, estado: $('rEstado') && pre === 'r' ? $('rEstado').value : ESTADOS[0], cuenta: 'USD', fecha: pre === 'r' && $('rFecha').value || dia(), creado: Date.now(), pagos: [], propuesta: null, historial: [] };
   vincular(p);
   anotar(p, 'Montó el pedido' + (monto ? ` con monto de ${usd(monto)}` : '')); datos.pedidos.push(p); guardar();
   filtro = 'todos'; $('buscar').value = ''; limpiarBarra(); pintar(); $('hoja').close(); toast(`Pedido #${p.id} guardado`);
@@ -202,10 +202,10 @@ const ACCIONES = {
     if (!puedeDatos(p)) return error('Pasaron los 5 minutos. Pide el cambio a un supervisor.');
     const l = leerDatos(); if (!l) return;
     const nombres = { trabajo: 'descripción', material: 'material', impresion: 'impresión', entrega: 'fecha de entrega', tipoEntrega: 'entrega' };
-    const cambios = Object.keys(l.d).filter(k => l.d[k] !== p[k]), otro = buscarCliente(l.nombre)?.id !== p.clienteId;
-    if (!cambios.length && !otro) return toast('No hay cambios');
+    const cambios = Object.keys(l.d).filter(k => l.d[k] !== p[k]), d = buscarDestino(l.nombre), otro = d?.c.id !== p.clienteId, otraSuc = !otro && d.suc !== p.sucursalId;
+    if (!cambios.length && !otro && !otraSuc) return toast('No hay cambios');
     if (otro && p.pagos.some(x => !x.anulado)) return error('Este pedido ya tiene pagos. Anúlalos antes de pasarlo a otro cliente.');
-    if (otro) { const antes = p.cliente; p.clienteId = asegurarCliente(l.nombre).id; anotar(p, `Cambió cliente: ${antes} → ${p.cliente}`); }
+    if (otro || otraSuc) { const antes = p.cliente; Object.assign(p, asegurarDestino(l.nombre)); anotar(p, `Cambió cliente: ${antes} → ${p.cliente}`); }
     cambios.forEach(k => { anotar(p, `Cambió ${nombres[k]}: ${p[k] || 'vacío'} → ${l.d[k] || 'vacío'}`); p[k] = l.d[k]; });
     listo(p, 'Cambios guardados');
   },

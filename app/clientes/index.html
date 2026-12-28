@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="../../recursos/comun.css?v=2">
-<link rel="stylesheet" href="clientes.css?v=1">
+<link rel="stylesheet" href="../../recursos/comun.css?v=3">
+<link rel="stylesheet" href="clientes.css?v=2">
 </head>
 <body data-pagina="clientes">
 <p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
@@ -21,14 +21,15 @@
   <div id="contenido">
   <section class="panel">
     <div class="acciones">
-      <input id="buscar" type="search" placeholder="Nombre, teléfono o RIF" aria-label="Buscar clientes" autocomplete="off">
+      <input id="buscar" type="search" placeholder="Busca o añade un cliente" aria-label="Buscar clientes" autocomplete="off">
       <select id="orden" aria-label="Ordenar"><option value="nombre">Por nombre</option><option value="deuda">Más deuda</option><option value="pedidos">Más pedidos</option><option value="ultimo">Pedido más reciente</option></select>
       <button id="nuevo" class="btn principal" type="button">Nuevo cliente</button>
     </div>
     <nav id="filtros" class="filtros" aria-label="Filtrar clientes"></nav>
   </section>
   <section class="tabla">
-    <div class="cabecera" aria-hidden="true"><span>Cliente</span><span>Teléfono</span><span>Notas</span><span>Pedidos</span><span>Último pedido</span><span>Divisa</span><span>BCV</span></div>
+    <div class="cabecera" aria-hidden="true"><span>Cliente</span><span>Contacto</span><span>Notas</span><span>Pedidos</span><span>Último pedido</span><span>Divisa</span><span>BCV</span></div>
+    <button id="crear" class="crear" type="button" hidden></button>
     <div id="lista"></div>
   </section>
   </div>
@@ -36,8 +37,8 @@
 <dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
-<script src="../../recursos/comun.js?v=2"></script>
-<script src="../../recursos/datos.js?v=1"></script>
-<script src="clientes.js?v=1"></script>
+<script src="../../recursos/comun.js?v=3"></script>
+<script src="../../recursos/datos.js?v=2"></script>
+<script src="clientes.js?v=2"></script>
 </body>
 </html>

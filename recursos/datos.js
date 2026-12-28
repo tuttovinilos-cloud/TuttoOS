@@ -1,7 +1,7 @@
 'use strict';
 /* Datos y reglas de dinero que comparten todas las páginas. Inventados y guardados solo en este equipo. */
 
-const CLAVE = 'tuttoos_muestra_v5';
+const CLAVE = 'tuttoos_muestra_v6';
 const TASA_EJEMPLO = 100;
 
 /* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
@@ -43,20 +43,29 @@ function mostrar(titulo, cuerpo, pie = '') {
 const campo = (n, html) => `<label class="campo"><span>${n}</span>${html}</label>`;
 const error = t => { $('err').textContent = t; $('err').scrollIntoView({ block: 'center' }); };
 
+/* Una sucursal tiene su propio RIF, razón social y persona de contacto, pero la cuenta es del cliente. */
+const sucursalVacia = () => ({ nombre: '', razon: '', rif: '', contacto: '', telefono: '', correo: '', direccion: '', activa: true });
+const clienteVacio = () => ({ nombre: '', razon: '', rif: '', contacto: '', telefono: '', correo: '', direccion: '', notas: '', activo: true, sucursales: [], historial: [] });
+
 /* ---------- Datos de ejemplo ---------- */
 function ejemplo() {
   const viejo = Date.now() - 3600e3 * 5, atras = n => viejo - 864e5 * n;
-  const c = (id, nombre, mas = {}) => ({ id, nombre, telefono: '', correo: '', rif: '', direccion: '', notas: '', confianza: false, activo: true, historial: [], ...mas });
+  const c = (id, nombre, mas = {}) => ({ ...clienteVacio(), id, nombre, ...mas });
   const p = (id, emite, clienteId, trabajo, material, impresion, metros, precio, estado, dias, entrega, pagos = [], cuenta = 'USD') => ({
     id, emite, operador: ROLES[emite].nombre, clienteId, trabajo, material, impresion, metros, precio, monto: metros && precio ? cent(metros * precio) : null, estado, entrega, cuenta, fecha: dia(-dias),
     tipoEntrega: ENTREGAS[1], creado: atras(dias), pagos: pagos.map(([monto, metodo, ref, confirmado = true], i) => ({ id: i + 1, grupo: `P${id}-${i + 1}`, monto, metodo, banco: '', ref, tasa: cuenta === 'BCV' ? TASA_EJEMPLO : null, quien: 'ventas', hora: atras(dias), confirmado })),
-    propuesta: null, historial: [{ hora: atras(dias), rol: emite, texto: 'Montó el pedido' }]
+    sucursalId: null, propuesta: null, historial: [{ hora: atras(dias), rol: emite, texto: 'Montó el pedido' }]
   });
   return {
     clientes: [
-      c(1, 'LM7', { telefono: '0400-0000001', notas: 'Siempre pide rollos de 10 m', confianza: true }), c(2, 'Café Nube', { telefono: '0400-0000002', correo: 'compras@cafenube.example' }),
-      c(3, 'Panadería Sol'), c(4, 'Ferretería Norte', { rif: 'J-00000000-0', confianza: true }), c(5, 'Estudio Coral', { notas: 'Paga en bolívares' }),
-      c(6, 'Panaderia el Sol'), c(7, 'Taller Viejo', { activo: false })
+      c(1, 'LM7', { telefono: '0400-0000001', notas: 'Siempre pide rollos de 10 m' }), c(2, 'Café Nube', { telefono: '0400-0000002', correo: 'compras@cafenube.example' }),
+      c(3, 'Panadería Sol'), c(4, 'Ferretería Norte', { rif: 'J-00000000-0', razon: 'Ferretería Norte, C.A.', contacto: 'Pedro' }), c(5, 'Estudio Coral', { notas: 'Paga en bolívares' }),
+      c(6, 'Panaderia el Sol'), c(7, 'Taller Viejo', { activo: false }),
+      c(8, 'Tiendas Aurora', { sucursales: [
+        { ...sucursalVacia(), id: 1, nombre: 'Centro', razon: 'Inversiones Alba, C.A.', rif: 'J-00000001-1', contacto: 'María', telefono: '0400-0000081' },
+        { ...sucursalVacia(), id: 2, nombre: 'Norte', razon: 'Comercial Boreal, C.A.', rif: 'J-00000002-2', contacto: 'José' }
+      ] }),
+      c(9, 'Aurora Sur (Grupo Austral, C.A.)', { rif: 'J-00000003-3' })
     ],
     abonos: [], fusiones: [],
     pedidos: [
@@ -69,15 +78,20 @@ function ejemplo() {
       p(102, 'ventas', 4, 'Vinil para vitrina', 'Vinil de corte', 'Vinil de corte', 6, 10, 'Listo', 6, dia(-4)),
       p(101, 'supervisor', 1, 'Etiquetas de prueba', 'Bond', 'Normal', 10, 6, 'Listo', 9, dia(-7)),
       p(100, 'ventas', 5, 'Stickers troquelados', 'Clear brillante', 'Barniz', 3, 16, 'Listo', 12, dia(-10), [], 'BCV'),
-      p(99, 'ventas', 6, 'Aviso de horario', 'Blanco mate', 'Normal', 2, 15, 'Listo', 20, dia(-18))
+      p(99, 'ventas', 6, 'Aviso de horario', 'Blanco mate', 'Normal', 2, 15, 'Listo', 20, dia(-18)),
+      { ...p(98, 'supervisor', 8, 'Vinil de vitrina', 'Microperforado', 'Normal', 5, 12, 'Listo', 22, dia(-20)), sucursalId: 1 },
+      { ...p(97, 'supervisor', 8, 'Habladores de precio', 'Blanco mate', 'Barniz', 4, 10, 'Listo', 25, dia(-22)), sucursalId: 2 },
+      p(96, 'ventas', 9, 'Lona de temporada', 'Lona', 'Normal', 5, 5, 'Listo', 30, dia(-28))
     ]
   };
 }
 
 let datos;
+const sucursalDe = (c, id) => c.sucursales.find(s => s.id === id);
+const nombreCompleto = (c, sucId) => c.nombre + (sucId && sucursalDe(c, sucId) ? ' · ' + sucursalDe(c, sucId).nombre : '');
 const clientePorId = id => datos.clientes.find(c => c.id === id);
 /* El pedido guarda el número del cliente, no su nombre: si el nombre cambia, cambia en todas partes. */
-const vincular = p => Object.defineProperty(p, 'cliente', { configurable: true, get() { return clientePorId(this.clienteId).nombre; } });
+const vincular = p => Object.defineProperty(p, 'cliente', { configurable: true, get() { return nombreCompleto(clientePorId(this.clienteId), this.sucursalId); } });
 function cargarDatos(nuevos) {
   datos = null;
   if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.abonos) datos = g; } catch { /* sin almacenamiento */ }
@@ -90,25 +104,45 @@ const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos))
 addEventListener('storage', e => { if (e.key === CLAVE) { cargarDatos(); document.dispatchEvent(new Event('cambiodatos')); } });
 
 /* ---------- Clientes ---------- */
-/* "lm 7", "Lm7" y "L.M.7" son el mismo. Un cliente fusionado lleva al que quedó. */
-function buscarCliente(nombre) {
-  let c = datos.clientes.find(x => !x.fusionado && clave(x.nombre) === clave(nombre)) || datos.clientes.find(x => clave(x.nombre) === clave(nombre));
-  while (c?.fusionado) c = clientePorId(c.fusionado);
-  return c || null;
+/* El buscador de todo TuttoOS: ignora espacios, mayúsculas, acentos y signos, y acepta las palabras en cualquier orden. */
+function coincide(texto, buscado) {
+  const t = clave(texto), q = clave(buscado);
+  return !!q && (t.includes(q) || buscado.trim().split(/\s+/).map(clave).filter(Boolean).every(w => t.includes(w)));
 }
-function crearCliente(nombre, mas = {}) {
-  const c = { id: Math.max(0, ...datos.clientes.map(x => x.id)) + 1, nombre: nombre.trim().replace(/\s+/g, ' '), telefono: '', correo: '', rif: '', direccion: '', notas: '', confianza: false, activo: true, historial: [], ...mas };
+const primeroLosQueEmpiezan = (q, nombre = x => x) => (a, b) => clave(nombre(b)).startsWith(clave(q)) - clave(nombre(a)).startsWith(clave(q)) || nombre(a).localeCompare(nombre(b), 'es');
+/* A quién se refiere un nombre exacto: "lm 7", "Lm7" y "L.M.7" son el mismo. Puede ser un cliente o una de sus sucursales. */
+function buscarDestino(nombre) {
+  const q = clave(nombre);
+  if (!q) return null;
+  let c = datos.clientes.find(x => !x.fusionado && clave(x.nombre) === q);
+  if (c) return { c, suc: null };
+  for (const x of datos.clientes) if (!x.fusionado) { const s = x.sucursales.find(y => clave(x.nombre + y.nombre) === q); if (s) return { c: x, suc: s.id }; }
+  /* Un nombre ya fusionado lleva al cliente, o a la sucursal, que quedó. */
+  c = datos.clientes.find(x => clave(x.nombre) === q);
+  let suc = null;
+  while (c?.fusionado) { suc = c.fusionadoSuc ?? suc; c = clientePorId(c.fusionado); }
+  return c ? { c, suc: suc && sucursalDe(c, suc) ? suc : null } : null;
+}
+const buscarCliente = nombre => buscarDestino(nombre)?.c || null;
+function crearCliente(nombre) {
+  const c = { ...clienteVacio(), id: Math.max(0, ...datos.clientes.map(x => x.id)) + 1, nombre: nombre.trim().replace(/\s+/g, ' ') };
   datos.clientes.push(c); anotar(c, 'Creó el cliente');
   return c;
 }
-/* Al montar un pedido: usa el que existe, lo reactiva si estaba inactivo, o lo crea. */
-function asegurarCliente(nombre) {
-  const c = buscarCliente(nombre);
-  if (!c) return crearCliente(nombre);
-  if (!c.activo) { c.activo = true; anotar(c, 'Se reactivó al montar un pedido'); }
-  return c;
+function crearSucursal(c, valores) {
+  const s = { ...sucursalVacia(), ...valores, id: Math.max(0, ...datos.clientes.flatMap(x => x.sucursales.map(y => y.id))) + 1 };
+  c.sucursales.push(s); return s;
 }
-const nombresActivos = () => datos.clientes.filter(c => c.activo && !c.fusionado).map(c => c.nombre);
+/* Al montar un pedido: usa el que existe, lo reactiva si estaba inactivo, o lo crea. */
+function asegurarDestino(nombre) {
+  const d = buscarDestino(nombre);
+  if (!d) return { clienteId: crearCliente(nombre).id, sucursalId: null };
+  if (!d.c.activo) { d.c.activo = true; anotar(d.c, 'Se reactivó al montar un pedido'); }
+  if (d.suc) sucursalDe(d.c, d.suc).activa = true;
+  return { clienteId: d.c.id, sucursalId: d.suc };
+}
+/* Clientes y sucursales que se ofrecen al escribir en un pedido. */
+const nombresActivos = () => datos.clientes.filter(c => c.activo && !c.fusionado).flatMap(c => [c.nombre, ...c.sucursales.filter(s => s.activa).map(s => nombreCompleto(c, s.id))]);
 const pedidosDe = c => datos.pedidos.filter(p => p.clienteId === c.id);
 
 /* ---------- Dinero ---------- */
@@ -130,18 +164,18 @@ function pago(p) {
 /* Lo que queda sin usar de un abono general. */
 const resto = a => a.anulado ? 0 : cent(a.monto - datos.pedidos.reduce((s, p) => s + activos(p).reduce((t, x) => t + (x.grupo === a.id ? x.monto : 0), 0), 0));
 const viejoPrimero = (a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id;
-const conDeuda = (c, cuenta) => pedidosDe(c).filter(p => p.cuenta === cuenta && total(p) !== null && pago(p).saldo > 0).sort(viejoPrimero);
+const conDeuda = (c, cuenta, suc) => pedidosDe(c).filter(p => (!suc || p.sucursalId === suc) && p.cuenta === cuenta && total(p) !== null && pago(p).saldo > 0).sort(viejoPrimero);
 /* Divisa y BCV son cuentas aparte: nunca se compensan entre sí. */
-function saldos(c, cuenta) {
-  const mios = pedidosDe(c).filter(p => p.cuenta === cuenta && total(p) !== null);
+function saldos(c, cuenta, suc) {
+  const mios = pedidosDe(c).filter(p => (!suc || p.sucursalId === suc) && p.cuenta === cuenta && total(p) !== null);
   const debe = cent(mios.reduce((s, p) => s + Math.max(pago(p).saldo, 0), 0));
-  const favor = cent(mios.reduce((s, p) => s + Math.max(-pago(p).saldo, 0), 0) + datos.abonos.filter(a => a.clienteId === c.id && a.cuenta === cuenta).reduce((s, a) => s + resto(a), 0));
+  const favor = cent(mios.reduce((s, p) => s + Math.max(-pago(p).saldo, 0), 0) + datos.abonos.filter(a => !suc && a.clienteId === c.id && a.cuenta === cuenta).reduce((s, a) => s + resto(a), 0));
   return { debe, favor };
 }
 /* Reparte un monto del pedido más viejo al más nuevo. */
-function repartir(c, cuenta, monto) {
+function repartir(c, cuenta, monto, suc) {
   const partes = [];
-  for (const p of conDeuda(c, cuenta)) {
+  for (const p of conDeuda(c, cuenta, suc)) {
     if (monto <= 0) break;
     const q = cent(Math.min(monto, pago(p).saldo));
     partes.push([p, q]); monto = cent(monto - q);
@@ -150,13 +184,13 @@ function repartir(c, cuenta, monto) {
 }
 const nuevoGrupo = l => `${l}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const agregarPago = (p, x) => p.pagos.push({ id: Math.max(0, ...p.pagos.map(y => y.id)) + 1, ...x });
-function abonar(c, cuenta, monto, cobro) {
+function abonar(c, cuenta, monto, cobro, suc) {
   const a = { id: nuevoGrupo('A'), clienteId: c.id, cuenta, monto, ...cobro, quien: rol, hora: Date.now(), confirmado: false };
-  const { partes } = repartir(c, cuenta, monto);
+  const { partes } = repartir(c, cuenta, monto, suc);
   datos.abonos.push(a);
   const { id, clienteId, cuenta: _c, monto: _m, ...igual } = a;
   partes.forEach(([p, q]) => { agregarPago(p, { ...igual, grupo: id, monto: q }); anotar(p, `Recibió ${usd(q)} de un abono general de ${usd(monto)}`); });
-  anotar(c, `Registró abono de ${usd(monto)}, ${CUENTAS[cuenta]}, ${cobro.metodo}`);
+  anotar(c, `Registró abono de ${usd(monto)}, ${CUENTAS[cuenta]}, ${cobro.metodo}${suc ? ', sucursal ' + sucursalDe(c, suc).nombre : ''}`);
 }
 /* Usa el saldo a favor en las deudas de la misma cuenta. Solo cuando alguien lo pide. */
 function aplicarFavor(c, cuenta) {

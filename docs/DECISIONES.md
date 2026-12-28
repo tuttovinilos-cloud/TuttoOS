@@ -68,6 +68,9 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Fusionar une el repetido al que se está viendo. Escribir el nombre viejo lleva al que quedó, y se puede deshacer.
 - El abono general se reparte del pedido más viejo al más nuevo. Lo que sobra queda a favor.
 - Nadie confirma un pago que recibió él mismo.
+- El buscador también añade: si nadie se llama así, ofrece crearlo.
+- Un cliente puede tener sucursales, cada una con su razón social, RIF y persona de contacto. El pedido se monta a la sucursal; la cuenta es una sola y muestra cuánto debe cada una.
+- Un cliente suelto se puede convertir en sucursal de otro, y deshacerlo.
 - La ficha reúne pedidos, pagos y saldo. Los demás datos son opcionales.
 
 ## Entrega
@@ -75,7 +78,7 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - La unidad es el rollo. Cada rollo lleva una etiqueta con cliente, pedido, "1 de 2", metros y QR.
 - Al marcar Listo se proponen los rollos, de hasta 10 m, y se imprimen las etiquetas.
 - Se escanea cada rollo que sale. Las entregas parciales se cuentan solas.
-- La pantalla del punto de entrega dice si se puede entregar. "De confianza: sí o no" se marca en la ficha.
+- La pantalla del punto de entrega dice si se puede entregar. Si el cliente debe, un supervisor lo autoriza. No hay marca de "cliente de confianza".
 - Si el lector falla, se marca a mano.
 
 ## Orden
