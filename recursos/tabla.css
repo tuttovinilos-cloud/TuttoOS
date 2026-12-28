@@ -1,0 +1,55 @@
+/* Tabla de trabajo en PC y fila rápida. La usan Pedidos y Proyectos; cada página pone sus columnas. */
+.cabecera,.rapida{display:none}
+.titulo{display:none}
+.punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 5px;box-shadow:0 0 0 1px rgba(19,26,46,.25)}
+.fe{position:relative;flex:none;font-weight:700;padding:4px 0 4px 12px}
+.fe select{position:absolute;inset:-6px 0;width:100%;height:36px;min-height:0;opacity:0;cursor:pointer}
+.c-solicitud{color:#8b35b5}
+.c-encurso{color:#0060c0}
+.c-revisado{color:#8a5200}
+.c-listo{color:#13713a}
+.est b{display:inline-block;padding:4px 12px;border-radius:14px;font-weight:600}
+.e-solicitud{background-color:#fde3e3!important;color:#b01c1c!important}
+.e-encurso{background-color:#1c2745!important;color:#fff!important}
+.e-revisado{background-color:#fff0c9!important;color:#754900!important}
+.e-listo{background-color:#d6f5e0!important;color:#0a6330!important}
+.pedido select option,.rapida select:not(.color) option{background:#fff;color:var(--texto)}
+@media(max-width:999px){
+ .titulo{display:none}
+ .acciones #nuevo{order:-1;flex:1 1 100%}
+}
+@media(min-width:1000px){
+ .titulo,#verFiltros{display:none}
+ .cabecera,.rapida,.pedido{display:grid;gap:10px;align-items:center;padding-inline:14px;min-width:1230px}
+ .rapida{position:relative;background:#f7f9ff;border-bottom:1px solid var(--linea);padding-block:12px}
+ .tabla input,.tabla select,.tabla textarea,.tabla .btn{height:32px;min-height:32px;padding:0 8px;font-size:13px;border-radius:10px;border-color:#d3daea}
+ .rapida select{padding-inline:5px}
+ .rapida input,.rapida select{font-weight:500}
+ .area{position:relative;height:32px}
+ .tabla textarea{position:absolute;inset:0 0 auto;resize:none;line-height:1.4;padding:6px 8px;overflow:hidden}
+ .tabla textarea:focus{height:130px;z-index:4;overflow:auto;box-shadow:0 14px 34px rgba(16,28,80,.2)}
+ .rapida input[type=date]{position:relative;padding-inline:5px;font-size:12.5px;letter-spacing:-.2px}
+ .rapida input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+ .rapida :disabled{background:#e9ecf4;color:#677189;cursor:not-allowed}
+ .rapida .error{grid-column:2/-1;font-size:14px}
+ .cierre{display:flex;gap:7px}
+ .cierre input{flex:1;min-width:0}
+ .tabla .cierre .btn{flex:none;width:44px;padding:0;font-size:21px;line-height:1}
+ .limpiar{width:32px;height:32px;border:1px solid #d3daea;border-radius:10px;background:#fff;color:var(--azul);font-size:18px;line-height:1}
+ .flota{position:absolute;top:100%;left:0;width:260px;z-index:4;box-shadow:0 14px 34px rgba(16,28,80,.2)}
+ .pedido{height:47px;border-bottom:1px solid #e6eaf4;font-size:13.5px;cursor:pointer}
+ .pedido:nth-child(even){background:#fafbff}
+ .pedido:hover{background:#eff3ff}
+ .pedido>*{min-width:0}
+ .num,.fec,.ent{font-size:13px;color:#566079;white-space:nowrap}
+ .ent.tarde{color:#b81c1c}
+ .ope{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pedido .cli{background:none;border:0;padding:0;height:32px;text-align:left;font-weight:700;color:var(--marino);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tra{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:32px;border-radius:6px}
+ .pedido .tip select{border-radius:16px;background-color:#eef1ff;border-color:#cfd8fb;color:#1a37cf;font-weight:600}
+ .pedido .est select{border:0;border-radius:16px;font-weight:700}
+ .pedido .met input{font-weight:500}
+ .pedido .pill{display:block;width:100%;height:32px;padding:0 8px;border:0;border-radius:10px;font-size:13px;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pedido .pill:hover{filter:brightness(.93)}
+ .pedido .pill small{font-size:12px;font-weight:500;opacity:.95}
+}

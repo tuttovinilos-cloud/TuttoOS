@@ -2,10 +2,11 @@
 
 Plataforma interna de gestión de Tuttovinilos.
 
-**Estado:** muestra de Pedidos y Clientes con datos inventados. No está conectada a Supabase. Comanda sigue siendo el sistema en uso.
+**Estado:** muestra de Pedidos, Proyecto y Clientes con datos inventados. No está conectada a Supabase. Comanda sigue siendo el sistema en uso.
 
 - `recursos/`: base común de todas las páginas (barra, estilos, roles)
 - `app/pedidos/`: muestra de Pedidos
+- `app/proyectos/`: muestra de Proyecto
 - `app/clientes/`: muestra de Clientes, unida a Pedidos
 - `docs/DECISIONES.md`: reglas acordadas
 - `docs/FINANZAS.md`: propuesta anterior de finanzas, como referencia

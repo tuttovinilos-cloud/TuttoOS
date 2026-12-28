@@ -98,35 +98,6 @@ function hojaPedido(id) {
   contar();
 }
 
-/* Todo el dinero del pedido en una sola ventana: lo que debe, el abono y los movimientos. */
-function hojaPago(p) {
-  abierto = p.id;
-  const r = yo(), t = total(p), g = pago(p), a = pagado(p), dinero = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`;
-  const por = p.precio ?? (t === null ? sugerido(p.material, p.impresion) : null);
-  mostrar(`Pago de #${p.id} ${esc(p.cliente)}`, `<span class="pill ${g.c}">${g.t}</span>
-    ${t === null ? '' : `<dl class="kpi">${dinero('Total', usd(t))}${dinero('Pagado', usd(a))}${g.saldo < 0 ? dinero('A favor', usd(-g.saldo)) : dinero('Saldo', usd(g.saldo))}</dl>`}
-    ${r.precio ? `<section class="paso"><h3>Lo que debe</h3><div class="dos">${campo('Monto ($)', `<input id="iMonto" inputmode="decimal" autocomplete="off" value="${p.monto ?? (p.metros ? cent(p.metros * por) : '')}">`)}${campo('Tipo', `<select id="iCuenta" ${activos(p).length ? 'disabled' : ''}>${Object.entries(CUENTAS).map(([k, n]) => `<option value="${k}"${k === p.cuenta ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}${p.metros ? campo(`Por metro ($), son ${mts(p.metros)}`, `<input id="iPrecio" inputmode="decimal" autocomplete="off" value="${por === null ? '' : cent(por)}">`) : ''}</div></section>` : t === null ? '<p class="nota">Un supervisor debe poner el monto.</p>' : ''}
-    <section><h3>Registrar abono</h3>${htmlCobro()}</section>
-    ${p.pagos.length ? `<section><h3>Movimientos</h3>${htmlMovimientos(movimientos([p]))}</section>` : ''}
-    <p id="err" class="error" role="alert"></p>`,
-    '<button type="button" class="btn" data-ac="volver">Ver pedido</button><button type="button" class="btn principal" data-ac="pagar">Guardar</button>');
-  camposPago(p);
-}
-const cuentaElegida = p => $('iCuenta')?.value || p.cuenta;
-const montoEscrito = p => $('iMonto') ? ($('iMonto').value.trim() ? cent(num($('iMonto').value)) : null) : p.monto;
-function camposPago(p) {
-  const monto = num($('gMonto').value) || 0, debe = montoEscrito(p);
-  let t = verCobro(cuentaElegida(p));
-  if (monto > 0 && debe > 0) { const q = cent(debe - pagado(p) - monto); t += q > 0 ? `Quedará debiendo ${usd(q)}.` : q < 0 ? `Quedará a favor ${usd(-q)}.` : 'Quedará solvente.'; }
-  $('gNota').textContent = t;
-}
-/* Precio por metro y monto se calculan entre sí: se escribe el que se sepa. */
-function enlazar(campoTocado) {
-  const p = datos.pedidos.find(x => x.id === abierto);
-  if (!p?.metros) return;
-  const v = num($(campoTocado).value), otro = campoTocado === 'iPrecio' ? 'iMonto' : 'iPrecio';
-  $(otro).value = v > 0 ? cent(campoTocado === 'iPrecio' ? v * p.metros : v / p.metros) : '';
-}
 function contar() {
   clearInterval(reloj);
   const p = datos.pedidos.find(x => x.id === abierto);
@@ -139,12 +110,6 @@ function contar() {
   };
   paso(); reloj = setInterval(paso, 1000);
 }
-function sugerir(pre) {
-  const v = $(pre + 'Cliente').value, q = clave(v), caja = $(pre === 'f' ? 'sug' : 'rSug');
-  caja.innerHTML = q && !nombresActivos().includes(v) ? nombresActivos().filter(c => coincide(c, v)).sort(primeroLosQueEmpiezan(v)).slice(0, 8).map(c => `<button type="button" data-cliente="${esc(c)}">${esc(c)}</button>`).join('') : '';
-}
-
-
 /* Un solo cliente por nombre: "lm 7", "Lm7" y "L.M.7" son el mismo. */
 const fallo = (pre, t) => { if (pre === 'f') error(t); else $('rErr').textContent = t; };
 function leerDatos(pre = 'f') {
@@ -195,6 +160,7 @@ function guardarEstado(p, v) {
 }
 
 const ACCIONES = {
+  ...COBRO,
   cerrar() { $('hoja').close(); },
   volver() { hojaPedido(abierto); },
   crear() { crearDesde('f'); },
@@ -221,23 +187,6 @@ const ACCIONES = {
     if (!puedeEstado(p) || b.dataset.v === p.estado) return;
     listo(p, guardarEstado(p, b.dataset.v));
   },
-  cobrar(p) { hojaPago(p); },
-  completo(p) { const q = cent((montoEscrito(p) || 0) - pagado(p)); if (q > 0) { $('gMonto').value = q; camposPago(p); } else error('Este pedido no tiene saldo por cobrar.'); },
-  pagar(p) {
-    const debe = montoEscrito(p), cuenta = cuentaElegida(p), cambia = yo().precio && (debe !== p.monto || cuenta !== p.cuenta);
-    if (cambia && !(debe > 0)) return error('El monto que debe tiene que ser un número mayor que cero.');
-    const escrito = $('gMonto').value.trim(), monto = escrito ? cent(num(escrito)) : 0;
-    if (escrito && !(monto > 0)) return error('El abono debe ser un número mayor que cero.');
-    if (!cambia && !monto) return toast('No hay cambios');
-    const cobro = monto ? leerCobro(cuenta) : null;
-    if (monto && !cobro) return;
-    if (cambia) { anotar(p, `Monto: ${p.monto === null ? 'vacío' : usd(p.monto)} → ${usd(debe)}, ${CUENTAS[cuenta]}`); p.monto = debe; p.precio = p.metros ? debe / p.metros : null; p.cuenta = cuenta; }
-    if (monto) { agregarPago(p, { grupo: nuevoGrupo('P'), monto, ...cobro, quien: rol, hora: Date.now(), confirmado: false }); anotar(p, `Registró abono de ${usd(monto)}, ${cobro.metodo}${cobro.tasa ? `, tasa ${cobro.tasa}` : ''}`); }
-    guardar(); pintar(); hojaPago(p);
-    avisar(monto ? `Abono de ${usd(monto)} guardado` : 'Monto guardado', monto ? detallePago(cobro, `El pedido #${p.id} queda: ${pago(p).t}.`) : `El pedido #${p.id} queda: ${pago(p).t}.`);
-  },
-  anular(p, b) { if (yo().anular && anularPago(b.dataset.grupo)) { pintar(); hojaPago(p); avisar('Pago anulado'); } },
-  confirmar(p, b) { confirmarPago(b.dataset.grupo); pintar(); hojaPago(p); avisar('Pago confirmado'); }
 };
 
 /* ---------- Eventos ---------- */

@@ -1,7 +1,7 @@
 'use strict';
 /* Datos y reglas de dinero que comparten todas las páginas. Inventados y guardados solo en este equipo. */
 
-const CLAVE = 'tuttoos_muestra_v7';
+const CLAVE = 'tuttoos_muestra_v8';
 const TASA_EJEMPLO = 100;
 
 /* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
@@ -70,6 +70,7 @@ function ejemplo() {
       c(9, 'Aurora Sur (Grupo Austral, C.A.)', { rif: 'J-00000003-3' })
     ],
     abonos: [], fusiones: [],
+    proyectos: proyectosEjemplo(atras),
     pedidos: [
       p(108, 'supervisor', 1, '250 etiquetas redondas\n\nMedidas:\n  5 × 5 cm, 150 unidades\n  8 × 8 cm, 100 unidades\n\nTroquel redondo, entregar en rollos.', 'Blanco mate', 'Barniz', null, null, 'Solicitud', 0, dia(1)),
       p(107, 'ventas', 2, 'Etiquetas para bolsas de 500 g', 'Clear mate', 'Base blanco', 6, null, 'En curso', 0, dia(1)),
@@ -88,17 +89,43 @@ function ejemplo() {
   };
 }
 
+function proyectosEjemplo(atras) {
+  const t = (id, nombre, tipo, op, monto, hechos = 0, mas = {}) => { const x = { id, nombre, tipo, cantidad: 1, medidas: '', op, monto, nota: '', manuales: [], hechos: {}, ...mas }; pasosDe(x).slice(0, hechos).forEach(y => { x.hechos[y.n] = { quien: 'operador', hora: atras(1) }; }); return x; };
+  const p = (numero, expres, clienteId, nombre, dias, entrega, estado, trabajos, pagos = [], seg = {}) => ({
+    clase: 'proyecto', numero, id: 900000 + numero, expres, emite: 'supervisor', operador: 'Supervisor', clienteId, sucursalId: null, nombre, fecha: dia(-dias), entrega, estado, cuenta: 'USD',
+    monto: trabajos.some(x => x.monto) ? trabajos.reduce((s, x) => s + (x.monto || 0), 0) : null, trabajos: expres ? trabajos.map(x => ({ ...x, monto: null })) : trabajos, creado: atras(dias), seguimiento: { accion: '', quien: '', fecha: '', espera: '', ...seg },
+    pagos: pagos.map(([monto, metodo, r], i) => ({ id: i + 1, grupo: `Y${numero}-${i + 1}`, monto, metodo, banco: '', ref: r, nota: '', fecha: dia(-dias), tasa: null, quien: 'ventas', hora: atras(dias), confirmado: true })),
+    historial: [{ hora: atras(dias), rol: 'supervisor', texto: 'Creó el proyecto' }]
+  });
+  return [
+    p(3, true, 1, 'Corte de 40 piezas en acrílico del cliente', 0, dia(1), 'Solicitud', [t(1, 'Corte láser', 'Corte láser', {}, 25)]),
+    p(2, false, 4, 'Fachada principal', 6, dia(5), 'En curso', [
+      t(1, 'Letras grandes', 'Front Lit', { base: '9 mm', banda: '6 cm', acabadoBanda: 'Color de stock', ambiente: 'Exterior', luz: 'Frontal', tecnologia: 'Módulos LED', temperatura: '6.500 K', fijacion: 'Tornillos', plantilla: 'Papel bond', instalacion: 'Sí' }, 900, 3, { cantidad: 8, medidas: '40 cm de alto' }),
+      t(2, 'Placa de horario', 'Acrílico', { acabado: 'Color sólido', espesor: '3 mm', ambiente: 'Interior', luz: 'Sin luz', fijacion: 'Separadores', plantilla: 'Sin plantilla', instalacion: 'Sí' }, 150)
+    ], [[500, 'Zelle', 'ZL-7001']], { accion: 'Confirmar fecha de instalación', quien: 'Supervisor', fecha: dia(1) }),
+    p(1, false, 2, 'Letrero de recepción', 12, dia(-1), 'En curso', [
+      t(1, 'Logo', 'Automotriz', { espesor: '30 mm (15 + 15)', ambiente: 'Interior', luz: 'Sin luz', fijacion: 'Cinta doble faz', plantilla: 'Papel bond', instalacion: 'No' }, null, 2)
+    ], [], { accion: 'Llamar para saber si aprobó el color', quien: 'Ventas', fecha: dia(-1), espera: 'Aprobación del cliente', desde: dia(-4) })
+  ];
+}
+
 let datos;
+/* Lo que se cobra: pedidos y proyectos. Comparten las mismas reglas de dinero. */
+const cobrables = () => [...datos.pedidos, ...datos.proyectos];
+const cobrable = id => cobrables().find(p => p.id === id);
+const folio = p => p.clase === 'proyecto' ? `P-${p.numero}` : `#${p.id}`;
+const enlace = p => p.clase === 'proyecto' ? `../proyectos/?proyecto=${p.numero}` : `../pedidos/?pedido=${p.id}`;
+const pedidosDe = c => cobrables().filter(p => p.clienteId === c.id);
 const sucursalDe = (c, id) => c.sucursales.find(s => s.id === id);
 const nombreCompleto = (c, sucId) => c.nombre + (sucId && sucursalDe(c, sucId) ? ' · ' + sucursalDe(c, sucId).nombre : '');
 const clientePorId = id => datos.clientes.find(c => c.id === id);
 /* El pedido guarda el número del cliente, no su nombre: si el nombre cambia, cambia en todas partes. */
-const vincular = p => Object.defineProperty(p, 'cliente', { configurable: true, get() { return nombreCompleto(clientePorId(this.clienteId), this.sucursalId); } });
+const vincular = p => { if (p.clase === 'proyecto') Object.defineProperty(p, 'trabajo', { configurable: true, get() { return this.nombre; } }); return Object.defineProperty(p, 'cliente', { configurable: true, get() { return nombreCompleto(clientePorId(this.clienteId), this.sucursalId); } }); };
 function cargarDatos(nuevos) {
   datos = null;
-  if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.abonos) datos = g; } catch { /* sin almacenamiento */ }
+  if (!nuevos) try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes && g?.proyectos) datos = g; } catch { /* sin almacenamiento */ }
   datos ||= ejemplo();
-  datos.pedidos.forEach(vincular);
+  cobrables().forEach(vincular);
 }
 cargarDatos();
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
@@ -145,7 +172,10 @@ function asegurarDestino(nombre) {
 }
 /* Clientes y sucursales que se ofrecen al escribir en un pedido. */
 const nombresActivos = () => datos.clientes.filter(c => c.activo && !c.fusionado).flatMap(c => [c.nombre, ...c.sucursales.filter(s => s.activa).map(s => nombreCompleto(c, s.id))]);
-const pedidosDe = c => datos.pedidos.filter(p => p.clienteId === c.id);
+function sugerir(pre) {
+  const v = $(pre + 'Cliente').value, q = clave(v), caja = $(pre === 'f' ? 'sug' : 'rSug');
+  caja.innerHTML = q && !nombresActivos().includes(v) ? nombresActivos().filter(c => coincide(c, v)).sort(primeroLosQueEmpiezan(v)).slice(0, 8).map(c => `<button type="button" data-cliente="${esc(c)}">${esc(c)}</button>`).join('') : '';
+}
 
 /* ---------- Dinero ---------- */
 const anotar = (p, texto) => p.historial.unshift({ hora: Date.now(), rol, texto });
@@ -164,7 +194,7 @@ function pago(p) {
 }
 
 /* Lo que queda sin usar de un abono general. */
-const resto = a => a.anulado ? 0 : cent(a.monto - datos.pedidos.reduce((s, p) => s + activos(p).reduce((t, x) => t + (x.grupo === a.id ? x.monto : 0), 0), 0));
+const resto = a => a.anulado ? 0 : cent(a.monto - cobrables().reduce((s, p) => s + activos(p).reduce((t, x) => t + (x.grupo === a.id ? x.monto : 0), 0), 0));
 const viejoPrimero = (a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id;
 const conDeuda = (c, cuenta, suc) => pedidosDe(c).filter(p => (!suc || p.sucursalId === suc) && p.cuenta === cuenta && total(p) !== null && pago(p).saldo > 0).sort(viejoPrimero);
 /* Divisa y BCV son cuentas aparte: nunca se compensan entre sí. */
@@ -175,9 +205,10 @@ function saldos(c, cuenta, suc) {
   return { debe, favor };
 }
 /* Reparte un monto del pedido más viejo al más nuevo. */
-function repartir(c, cuenta, monto, suc) {
-  const partes = [];
-  for (const p of conDeuda(c, cuenta, suc)) {
+/* "primero" dice adónde va antes el dinero: 'pedidos' o 'proyectos'. Lo que sobra pasa al otro grupo. */
+function repartir(c, cuenta, monto, suc, primero = 'pedidos') {
+  const partes = [], turno = p => (p.clase === 'proyecto') === (primero === 'proyectos') ? 0 : 1;
+  for (const p of conDeuda(c, cuenta, suc).sort((a, b) => turno(a) - turno(b))) {
     if (monto <= 0) break;
     const q = cent(Math.min(monto, pago(p).saldo));
     partes.push([p, q]); monto = cent(monto - q);
@@ -188,9 +219,11 @@ const nuevoGrupo = l => `${l}${Date.now().toString(36)}${Math.random().toString(
 const agregarPago = (p, x) => p.pagos.push({ id: Math.max(0, ...p.pagos.map(y => y.id)) + 1, ...x });
 /* Resumen de un pago para la confirmación. */
 const detallePago = (cobro, resto) => [`${cobro.metodo}${cobro.banco ? ' ' + cobro.banco : ''}${cobro.ref ? ', referencia ' + cobro.ref : ''}, fecha ${larga(cobro.fecha)}.`, resto].filter(Boolean).join(' ');
-function abonar(c, cuenta, monto, cobro, suc) {
+/* Un pago mayor que la deuda siempre se confirma: así se evita un cero de más. */
+const confirmarExceso = (sobra, sinMonto) => sinMonto ? confirm('Todavía no tiene monto. El pago quedará como adelanto. ¿Continuar?') : sobra <= 0 || confirm(`El pago supera lo que debe: quedarán ${usd(sobra)} a favor. ¿El monto está bien?`);
+function abonar(c, cuenta, monto, cobro, suc, primero) {
   const a = { id: nuevoGrupo('A'), clienteId: c.id, cuenta, monto, ...cobro, quien: rol, hora: Date.now(), confirmado: false };
-  const { partes } = repartir(c, cuenta, monto, suc);
+  const { partes } = repartir(c, cuenta, monto, suc, primero);
   datos.abonos.push(a);
   const { id, clienteId, cuenta: _c, monto: _m, ...igual } = a;
   partes.forEach(([p, q]) => { agregarPago(p, { ...igual, grupo: id, monto: q }); anotar(p, `Recibió ${usd(q)} de un abono general de ${usd(monto)}`); });
@@ -207,7 +240,7 @@ function aplicarFavor(c, cuenta) {
     repartir(c, cuenta, -pago(o).saldo).partes.forEach(([p, q]) => {
       const x = { grupo: nuevoGrupo('T'), metodo: 'Traslado', banco: '', ref: '', nota: '', fecha: dia(), tasa: null, quien: rol, hora: Date.now(), confirmado: true };
       agregarPago(o, { ...x, monto: -q }); agregarPago(p, { ...x, monto: q });
-      anotar(o, `Pasó ${usd(q)} de saldo a favor al pedido #${p.id}`); anotar(p, `Usó ${usd(q)} de saldo a favor del pedido #${o.id}`); usado += q;
+      anotar(o, `Pasó ${usd(q)} de saldo a favor a ${folio(p)}`); anotar(p, `Usó ${usd(q)} de saldo a favor de ${folio(o)}`); usado += q;
     });
   }
   usado = cent(usado);
@@ -224,25 +257,25 @@ function movimientos(pedidos, abonos = []) {
   }
   return [...m.values()].sort((a, b) => b.hora - a.hora);
 }
-const delGrupo = g => [...datos.abonos.filter(a => a.id === g), ...datos.pedidos.flatMap(p => p.pagos.filter(x => x.grupo === g))];
+const delGrupo = g => [...datos.abonos.filter(a => a.id === g), ...cobrables().flatMap(p => p.pagos.filter(x => x.grupo === g))];
 /* Nadie confirma un pago que recibió él mismo. */
 const puedeConfirmar = m => !!yo().confirmar && !m.anulado && !m.confirmado && m.quien !== rol;
-function confirmarPago(g) { delGrupo(g).forEach(x => { x.confirmado = true; }); datos.pedidos.filter(p => p.pagos.some(x => x.grupo === g)).forEach(p => anotar(p, 'Confirmó un pago')); guardar(); }
+function confirmarPago(g) { delGrupo(g).forEach(x => { x.confirmado = true; }); cobrables().filter(p => p.pagos.some(x => x.grupo === g)).forEach(p => anotar(p, 'Confirmó un pago')); guardar(); }
 function anularPago(g) {
   const todos = delGrupo(g), general = datos.abonos.find(a => a.id === g), monto = general ? general.monto : Math.abs(todos[0].monto);
   const motivo = prompt(general ? `Es un abono general de ${usd(monto)}: se anulará completo, en todos sus pedidos. ¿Por qué lo anulas?` : `¿Por qué anulas este pago de ${usd(monto)}?`)?.trim();
   if (!motivo) return false;
   todos.forEach(x => { x.anulado = true; });
-  datos.pedidos.filter(p => p.pagos.some(x => x.grupo === g)).forEach(p => anotar(p, `Anuló pago de ${usd(monto)}. Motivo: ${motivo}`));
+  cobrables().filter(p => p.pagos.some(x => x.grupo === g)).forEach(p => anotar(p, `Anuló pago de ${usd(monto)}. Motivo: ${motivo}`));
   if (general) anotar(clientePorId(general.clienteId), `Anuló abono de ${usd(monto)}. Motivo: ${motivo}`);
   guardar(); return true;
 }
 function htmlMovimientos(lista, conPedidos) {
   return `<ul class="pagos">${lista.map(m => {
-    const det = conPedidos || m.general || m.metodo === 'Traslado' ? m.partes.filter(([, q]) => q > 0).map(([p, q]) => `#${p.id} ${usd(q)}`).join(', ') : '';
+    const det = conPedidos || m.general || m.metodo === 'Traslado' ? m.partes.filter(([, q]) => q > 0).map(([p, q]) => `${folio(p)} ${usd(q)}`).join(', ') : '';
     const linea = (n, v) => v ? `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>` : '';
     return `<li class="${m.anulado ? 'nulo' : ''}"><div class="mov"><div class="cab"><b>${usd(Math.abs(m.monto))}</b><span>${m.metodo === 'Traslado' ? 'Saldo a favor aplicado' : esc(m.metodo)}${conPedidos ? ', ' + CUENTAS[m.cuenta] : ''}</span></div>
-      <dl>${linea('Fecha', larga(m.fecha))}${linea('Referencia', m.ref)}${linea('Banco', m.banco)}${linea('Tasa', m.tasa && String(m.tasa))}${linea(m.general ? 'Repartido en' : 'Pedido', det)}${linea('Nota', m.nota)}</dl><small>Lo registró ${ROLES[m.quien].nombre}, ${hora(m.hora)}</small></div>
+      <dl>${linea('Fecha', larga(m.fecha))}${linea('Referencia', m.ref)}${linea('Banco', m.banco)}${linea('Tasa', m.tasa && String(m.tasa))}${linea(m.general ? 'Repartido en' : 'Aplicado a', det)}${linea('Nota', m.nota)}</dl><small>Lo registró ${ROLES[m.quien].nombre}, ${hora(m.hora)}</small></div>
       <span class="hacer">${m.anulado ? '<em class="rj">Anulado</em>' : (m.confirmado ? '<em class="vd">Confirmado</em>' : puedeConfirmar(m) ? `<button type="button" class="btn" data-ac="confirmar" data-grupo="${m.grupo}">Confirmar</button>` : '<em>Por confirmar</em>') + (yo().anular ? `<button type="button" class="btn" data-ac="anular" data-grupo="${m.grupo}">Anular</button>` : '')}</span></li>`;
   }).join('')}</ul>`;
 }
@@ -271,8 +304,8 @@ function leerCobro(cuenta) {
   if (pide.includes('ref') && !clave(ref)) return error('Escribe la referencia.');
   const igual = x => !x.anulado && x.metodo === metodo && clave(x.ref) === clave(ref) && clave(x.banco) === clave(banco);
   if (clave(ref)) {
-    const p = datos.pedidos.find(o => o.pagos.some(igual)), a = datos.abonos.find(igual);
-    if (p || a) return error(`Esa referencia ya está registrada ${p ? `en el pedido #${p.id}` : `en un abono de ${clientePorId(a.clienteId).nombre}`}.`);
+    const p = cobrables().find(o => o.pagos.some(igual)), a = datos.abonos.find(igual);
+    if (p || a) return error(`Esa referencia ya está registrada ${p ? `en ${folio(p)}` : `en un abono de ${clientePorId(a.clienteId).nombre}`}.`);
   }
   if (tasa !== null && !(tasa > 0)) return error('Escribe la tasa BCV.');
   return { metodo, banco, ref, tasa, fecha, nota: $('iNota').value.trim() };

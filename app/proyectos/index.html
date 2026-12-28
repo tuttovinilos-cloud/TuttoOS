@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#153bff">
+<title>Proyecto · TuttoOS (muestra)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../../recursos/comun.css?v=12">
+<link rel="stylesheet" href="../../recursos/tabla.css?v=12">
+<link rel="stylesheet" href="proyectos.css?v=12">
+</head>
+<body data-pagina="proyectos">
+<p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
+<header class="barra" id="barraGeneral"></header>
+<h1 class="oculto">Proyecto</h1>
+<main>
+  <section class="panel">
+  <div class="acciones">
+    <input id="buscar" type="search" placeholder="Nombre, número o descripción" aria-label="Buscar proyectos" autocomplete="off">
+    <button id="verFiltros" class="btn" type="button" aria-expanded="false" aria-controls="barra">Filtros</button>
+    <div id="barra" class="avanzados">
+      <select id="bEstado" aria-label="Filtrar por estado"></select><select id="bPago" aria-label="Filtrar por pago"></select>
+      <input id="bDesde" type="date" aria-label="Desde" title="Desde"><input id="bHasta" type="date" aria-label="Hasta" title="Hasta">
+      <select id="bOperador" aria-label="Filtrar por operador"></select>
+    </div>
+    <button id="nuevo" class="btn principal" type="button">Nuevo proyecto</button>
+  </div>
+  <nav id="filtros" class="filtros" aria-label="Filtrar proyectos"></nav>
+  </section>
+  <section class="tabla">
+  <div class="cabecera" aria-hidden="true"><span>#</span><span>Fecha</span><span>Cliente</span><span>Descripción</span><span>Tipo</span><span>Avance</span><span>Estatus</span><span>Fecha entrega</span><span>Pago</span></div>
+  <div id="rapida" class="rapida" role="group" aria-label="Agregar rápido"></div>
+  <div id="lista"></div>
+  </section>
+  <button id="reiniciar" class="enlace" type="button">Reiniciar la muestra</button>
+</main>
+<dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
+<div id="globo" role="tooltip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
+<script src="../../recursos/comun.js?v=12"></script>
+<script src="../../recursos/tipos.js?v=12"></script>
+<script src="../../recursos/datos.js?v=12"></script>
+<script src="../../recursos/cobro.js?v=12"></script>
+<script src="proyectos.js?v=12"></script>
+</body>
+</html>

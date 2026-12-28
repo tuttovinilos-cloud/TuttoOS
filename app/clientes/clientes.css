@@ -31,3 +31,6 @@
 @media(min-width:1000px){.fila.hija{height:40px;background:#f7f9fe;font-size:13px;color:#4c5a73}.fila.hija .cli{position:relative;padding-left:30px;font-weight:600}.fila.hija .cli::before{content:"";position:absolute;left:11px;top:-4px;width:10px;height:19px;border:solid #9fb0d6;border-width:0 0 2px 2px;border-radius:0 0 0 5px}
  .fila .debe{text-align:center;font-weight:600;color:#aa1831}.fila.hija .nada{text-align:center;line-height:32px}}
 @media(max-width:999px){.acciones.admin #buscar{flex:1 1 100%}.acciones.admin #orden{order:3;flex:1 1 0;width:auto;min-width:0}}
+.abrir{display:inline-flex;align-items:center;gap:6px;border:0;min-height:26px;font-weight:600;cursor:pointer}.abrir::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.abrir[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+.ficha .abrir{padding:3px 11px;background:#dfe6ff;min-height:30px}
+.cel{display:flex;align-items:center}.cel .cli{overflow:hidden;text-overflow:ellipsis}.cel .marca-c{flex:none}
