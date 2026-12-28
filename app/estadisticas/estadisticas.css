@@ -18,3 +18,9 @@
  #contenido{gap:0}.acciones #fAno{width:150px}.acciones #fMes{width:170px}.con-ano select{min-height:40px}
  .zona{width:100%;max-width:1440px;margin:auto;padding:20px 18px 0;gap:18px}
 }
+
+em.sube,em.baja,.kpi-t em,.cobrar em{font-style:normal;font-weight:700}em.sube{color:#0f6b35}em.baja{color:#a81c1c}.cobrar small em{margin-right:5px}
+.ojo{padding:12px 16px;border-radius:14px;background:#fff1dd;color:#6b3d00;font-size:14px}.ojo a{color:inherit}.tarj .ojo{margin-top:14px}#ventas>.par{margin-top:14px}
+.edades{list-style:none;padding:12px 0 0;margin-top:6px;border-top:1px solid #dfe5f4;display:grid;gap:6px}.edades li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}.edades b{font-variant-numeric:tabular-nums;min-width:78px;text-align:right}.edades .via{background:#e0e6f8}.ed1 .via i{background:#c77700}.ed2 .via i{background:#c21d1d}.ed2 b{color:#a81c1c}
+.lista.junta{gap:11px}#dormidos .ver{margin-top:14px;border:1px solid #dfe5f2;border-radius:12px}.lista small a{color:var(--azul)}
+@media(min-width:1200px){.cuatro-v{grid-template-columns:repeat(4,minmax(0,1fr))}.cuatro-v strong{font-size:26px}}

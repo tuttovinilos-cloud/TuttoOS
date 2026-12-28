@@ -112,6 +112,10 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Todo se puede ver junto, solo pedidos o solo proyectos. Los pedidos se miden en metros; los proyectos, por sus trabajos.
 - "Cuentas por cobrar" tiene un permiso aparte: administrador y supervisor.
 - El saldo a favor se descuenta en su misma cuenta: primero de los pedidos y luego de los proyectos.
+- Vendido va por la fecha del trabajo y cobrado por la del pago. Se comparan con el mes o el año anterior, y se avisa cuántos trabajos no tienen monto.
+- La deuda se separa en hasta 30 días, de 31 a 60 y más de 60.
+- "Dejaron de venir": 5 pedidos o más y más de 60 días sin pedir. También se avisa si un solo cliente hace el 40 % o más del período.
+- No se muestra ganancia mientras no se registren los costos de cada trabajo.
 
 ## Base de datos y acceso
 
