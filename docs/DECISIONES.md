@@ -56,6 +56,10 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Todos pueden registrar pagos. Nadie los modifica: se anulan con motivo.
 - Pago móvil y transferencia piden banco y referencia. Zelle y Binance piden referencia.
 - Una referencia no se puede repetir.
+- Todo pago lleva fecha, método y referencia a la vista. En efectivo la referencia es opcional.
+- Divisa acepta efectivo, Zelle, Binance y transferencia. BCV acepta pago móvil y transferencia.
+- Los montos se escriben como 2.000,25.
+- Cada cambio guardado se confirma dentro de la misma ventana.
 - Las cuentas en $ y en $ BCV son independientes. Cada pago guarda su tasa.
 - Una sola pantalla muestra quién tiene efectivo y cuánto.
 
@@ -65,12 +69,13 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Espacios, mayúsculas, acentos y puntos no crean otro cliente.
 - El pedido guarda el número del cliente, no su nombre: si cambia, cambia en todas partes.
 - Un cliente no se borra: se desactiva. Al montarle un pedido se reactiva solo.
-- Fusionar une el repetido al que se está viendo. Escribir el nombre viejo lleva al que quedó, y se puede deshacer.
+- Fusionar une el repetido al que se está viendo. Escribir el nombre viejo lleva al que quedó.
 - El abono general se reparte del pedido más viejo al más nuevo. Lo que sobra queda a favor.
 - Nadie confirma un pago que recibió él mismo.
 - El buscador también añade: si nadie se llama así, ofrece crearlo.
 - Un cliente puede tener sucursales, cada una con su razón social, RIF y persona de contacto. El pedido se monta a la sucursal; la cuenta es una sola y muestra cuánto debe cada una.
 - Un cliente suelto se puede convertir en sucursal de otro, y deshacerlo.
+- Solo el administrador fusiona. Cada fusión se puede deshacer, de la más reciente a la más antigua, sin límite de veces.
 - La ficha reúne pedidos, pagos y saldo. Los demás datos son opcionales.
 
 ## Entrega

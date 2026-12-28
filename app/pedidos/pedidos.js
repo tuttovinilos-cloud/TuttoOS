@@ -153,7 +153,7 @@ function leerDatos(pre = 'f') {
   if (!trabajo) return fallo(pre, 'Escribe la descripción.');
   return { nombre: escrito, d: { trabajo, material: $(pre + 'Material').value, impresion: $(pre + 'Impresion').value, entrega: $(pre + 'Entrega').value, tipoEntrega: $(pre + 'Tipo').value } };
 }
-function listo(p, texto) { guardar(); pintar(); hojaPedido(p.id); toast(texto); }
+function listo(p, texto) { guardar(); pintar(); hojaPedido(p.id); avisar(texto); }
 
 function crearDesde(pre) {
   if (pre === 'r') $('rErr').textContent = '';
@@ -165,7 +165,7 @@ function crearDesde(pre) {
   const p = { ...asegurarDestino(l.nombre), id: Math.max(100, ...datos.pedidos.map(x => x.id)) + 1, emite: rol, operador: pre === 'r' ? $('rOperador').value : yo().nombre, ...l.d, metros: m, precio: m && monto ? monto / m : null, monto, estado: $('rEstado') && pre === 'r' ? $('rEstado').value : ESTADOS[0], cuenta: 'USD', fecha: pre === 'r' && $('rFecha').value || dia(), creado: Date.now(), pagos: [], propuesta: null, historial: [] };
   vincular(p);
   anotar(p, 'Montó el pedido' + (monto ? ` con monto de ${usd(monto)}` : '')); datos.pedidos.push(p); guardar();
-  filtro = 'todos'; $('buscar').value = ''; limpiarBarra(); pintar(); $('hoja').close(); toast(`Pedido #${p.id} guardado`);
+  filtro = 'todos'; $('buscar').value = ''; limpiarBarra(); pintar(); $('hoja').close(); toast(`✓ Pedido #${p.id} guardado`);
   return p;
 }
 /* Fila rápida de PC: se llena sin abrir ninguna ventana. Enter guarda. */
@@ -233,10 +233,11 @@ const ACCIONES = {
     if (monto && !cobro) return;
     if (cambia) { anotar(p, `Monto: ${p.monto === null ? 'vacío' : usd(p.monto)} → ${usd(debe)}, ${CUENTAS[cuenta]}`); p.monto = debe; p.precio = p.metros ? debe / p.metros : null; p.cuenta = cuenta; }
     if (monto) { agregarPago(p, { grupo: nuevoGrupo('P'), monto, ...cobro, quien: rol, hora: Date.now(), confirmado: false }); anotar(p, `Registró abono de ${usd(monto)}, ${cobro.metodo}${cobro.tasa ? `, tasa ${cobro.tasa}` : ''}`); }
-    guardar(); pintar(); $('hoja').close(); toast(`#${p.id}: ${pago(p).t}`);
+    guardar(); pintar(); hojaPago(p);
+    avisar(monto ? `Abono de ${usd(monto)} guardado` : 'Monto guardado', monto ? detallePago(cobro, `El pedido #${p.id} queda: ${pago(p).t}.`) : `El pedido #${p.id} queda: ${pago(p).t}.`);
   },
-  anular(p, b) { if (yo().anular && anularPago(b.dataset.grupo)) { pintar(); hojaPago(p); toast('Pago anulado'); } },
-  confirmar(p, b) { confirmarPago(b.dataset.grupo); pintar(); hojaPago(p); toast('Pago confirmado'); }
+  anular(p, b) { if (yo().anular && anularPago(b.dataset.grupo)) { pintar(); hojaPago(p); avisar('Pago anulado'); } },
+  confirmar(p, b) { confirmarPago(b.dataset.grupo); pintar(); hojaPago(p); avisar('Pago confirmado'); }
 };
 
 /* ---------- Eventos ---------- */
@@ -263,7 +264,7 @@ $('lista').onchange = e => {
   else if (c === 'metros') { const m = cent(num(el.value)); aviso = !(m > 0) ? 'Los metros deben ser un número mayor que cero.' : m === p.metros ? '' : guardarMetros(p, m); }
   else if (c === 'tipoEntrega' && !puedeDatos(p)) aviso = 'Pasaron los 5 minutos. Pide el cambio a un supervisor.';
   else { anotar(p, `${c === 'operador' ? 'Operador' : 'Entrega'}: ${p[c]} → ${el.value}`); p[c] = el.value; aviso = 'Cambio guardado'; }
-  guardar(); pintar(); if (aviso) toast(aviso);
+  guardar(); pintar(); if (aviso) toast(aviso, /deben|Pasaron/.test(aviso));
 };
 const pintarColor = el => { if (el.classList.contains('color')) el.style.cssText = estilo((el.id.endsWith('Material') ? MATERIALES : IMPRESIONES)[el.value]); };
 /* El monto se propone solo con metros y material, hasta que alguien lo escriba. */

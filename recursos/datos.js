@@ -1,7 +1,7 @@
 'use strict';
 /* Datos y reglas de dinero que comparten todas las páginas. Inventados y guardados solo en este equipo. */
 
-const CLAVE = 'tuttoos_muestra_v6';
+const CLAVE = 'tuttoos_muestra_v7';
 const TASA_EJEMPLO = 100;
 
 /* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
@@ -21,7 +21,9 @@ const IMPRESIONES = {
 const ESTADOS = ['Solicitud', 'En curso', 'Revisado', 'Listo'];
 const ENTREGAS = ['Por definir', 'Retiro', 'Delivery', 'Envío'];
 const CUENTAS = { USD: 'Divisa', BCV: 'BCV' };
+/* Qué pide cada método. Los que se ofrecen dependen de la cuenta, igual que en Comanda. */
 const METODOS = { 'Efectivo': [], 'Pago móvil': ['banco', 'ref'], 'Transferencia': ['banco', 'ref'], 'Zelle': ['ref'], 'Binance': ['ref'] };
+const METODOS_DE = { USD: ['Efectivo', 'Zelle', 'Binance', 'Transferencia'], BCV: ['Pago móvil', 'Transferencia'] };
 
 const usd = n => '$' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const mts = n => Number(n).toLocaleString('es-VE', { maximumFractionDigits: 2 }) + ' m';
@@ -53,7 +55,7 @@ function ejemplo() {
   const c = (id, nombre, mas = {}) => ({ ...clienteVacio(), id, nombre, ...mas });
   const p = (id, emite, clienteId, trabajo, material, impresion, metros, precio, estado, dias, entrega, pagos = [], cuenta = 'USD') => ({
     id, emite, operador: ROLES[emite].nombre, clienteId, trabajo, material, impresion, metros, precio, monto: metros && precio ? cent(metros * precio) : null, estado, entrega, cuenta, fecha: dia(-dias),
-    tipoEntrega: ENTREGAS[1], creado: atras(dias), pagos: pagos.map(([monto, metodo, ref, confirmado = true], i) => ({ id: i + 1, grupo: `P${id}-${i + 1}`, monto, metodo, banco: '', ref, tasa: cuenta === 'BCV' ? TASA_EJEMPLO : null, quien: 'ventas', hora: atras(dias), confirmado })),
+    tipoEntrega: ENTREGAS[1], creado: atras(dias), pagos: pagos.map(([monto, metodo, ref, confirmado = true], i) => ({ id: i + 1, grupo: `P${id}-${i + 1}`, monto, metodo, banco: metodo === 'Pago móvil' ? 'Banesco' : '', ref, nota: '', fecha: dia(-dias), tasa: cuenta === 'BCV' ? TASA_EJEMPLO : null, quien: 'ventas', hora: atras(dias), confirmado })),
     sucursalId: null, propuesta: null, historial: [{ hora: atras(dias), rol: emite, texto: 'Montó el pedido' }]
   });
   return {
@@ -73,7 +75,7 @@ function ejemplo() {
       p(107, 'ventas', 2, 'Etiquetas para bolsas de 500 g', 'Clear mate', 'Base blanco', 6, null, 'En curso', 0, dia(1)),
       p(106, 'ventas', 3, 'Lona para la entrada', 'Lona', 'Normal', 4, 15, 'En curso', 0, dia(-1)),
       p(105, 'supervisor', 4, 'Rótulos de precio', 'Blanco brillante', 'Normal', 10, 15, 'Listo', 0, dia(), [[80, 'Zelle', 'ZL-4471', false]]),
-      p(104, 'empleado', 5, 'Stickers holográficos', 'Holográfico', 'Normal', 5, 18, 'Listo', 0, dia(), [[90, 'Efectivo', '']], 'BCV'),
+      p(104, 'empleado', 5, 'Stickers holográficos', 'Holográfico', 'Normal', 5, 18, 'Listo', 0, dia(), [[90, 'Pago móvil', 'PM-1001']], 'BCV'),
       p(103, 'supervisor', 1, 'Etiquetas rectangulares', 'Blanco mate', 'Normal', 8, 15, 'Listo', 2, dia(-2), [[150, 'Binance', 'BN-9920']]),
       p(102, 'ventas', 4, 'Vinil para vitrina', 'Vinil de corte', 'Vinil de corte', 6, 10, 'Listo', 6, dia(-4)),
       p(101, 'supervisor', 1, 'Etiquetas de prueba', 'Bond', 'Normal', 10, 6, 'Listo', 9, dia(-7)),
@@ -184,6 +186,8 @@ function repartir(c, cuenta, monto, suc) {
 }
 const nuevoGrupo = l => `${l}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const agregarPago = (p, x) => p.pagos.push({ id: Math.max(0, ...p.pagos.map(y => y.id)) + 1, ...x });
+/* Resumen de un pago para la confirmación. */
+const detallePago = (cobro, resto) => [`${cobro.metodo}${cobro.banco ? ' ' + cobro.banco : ''}${cobro.ref ? ', referencia ' + cobro.ref : ''}, fecha ${larga(cobro.fecha)}.`, resto].filter(Boolean).join(' ');
 function abonar(c, cuenta, monto, cobro, suc) {
   const a = { id: nuevoGrupo('A'), clienteId: c.id, cuenta, monto, ...cobro, quien: rol, hora: Date.now(), confirmado: false };
   const { partes } = repartir(c, cuenta, monto, suc);
@@ -201,7 +205,7 @@ function aplicarFavor(c, cuenta) {
   }
   for (const o of pedidosDe(c).filter(p => p.cuenta === cuenta && total(p) !== null && pago(p).saldo < 0).sort(viejoPrimero)) {
     repartir(c, cuenta, -pago(o).saldo).partes.forEach(([p, q]) => {
-      const x = { grupo: nuevoGrupo('T'), metodo: 'Traslado', banco: '', ref: '', tasa: null, quien: rol, hora: Date.now(), confirmado: true };
+      const x = { grupo: nuevoGrupo('T'), metodo: 'Traslado', banco: '', ref: '', nota: '', fecha: dia(), tasa: null, quien: rol, hora: Date.now(), confirmado: true };
       agregarPago(o, { ...x, monto: -q }); agregarPago(p, { ...x, monto: q });
       anotar(o, `Pasó ${usd(q)} de saldo a favor al pedido #${p.id}`); anotar(p, `Usó ${usd(q)} de saldo a favor del pedido #${o.id}`); usado += q;
     });
@@ -236,32 +240,40 @@ function anularPago(g) {
 function htmlMovimientos(lista, conPedidos) {
   return `<ul class="pagos">${lista.map(m => {
     const det = conPedidos || m.general || m.metodo === 'Traslado' ? m.partes.filter(([, q]) => q > 0).map(([p, q]) => `#${p.id} ${usd(q)}`).join(', ') : '';
-    const que = m.metodo === 'Traslado' ? 'Saldo a favor aplicado' : `${esc(m.metodo)}${m.banco ? ' ' + esc(m.banco) : ''}${m.ref ? ', ref. ' + esc(m.ref) : ''}`;
-    return `<li><span class="${m.anulado ? 'anulado' : ''}"><b>${usd(Math.abs(m.monto))}</b> ${que}${conPedidos ? ', ' + CUENTAS[m.cuenta] : ''}${det ? `<br><small>${m.general ? 'Abono general: ' : ''}${det}</small>` : ''}<br><small>${ROLES[m.quien].nombre}, ${hora(m.hora)}</small></span>
-      <span class="hacer">${m.anulado ? '<em>Anulado</em>' : (m.confirmado ? '' : puedeConfirmar(m) ? `<button type="button" class="btn" data-ac="confirmar" data-grupo="${m.grupo}">Confirmar</button>` : '<em>Por confirmar</em>') + (yo().anular ? `<button type="button" class="btn" data-ac="anular" data-grupo="${m.grupo}">Anular</button>` : '')}</span></li>`;
+    const linea = (n, v) => v ? `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>` : '';
+    return `<li class="${m.anulado ? 'nulo' : ''}"><div class="mov"><div class="cab"><b>${usd(Math.abs(m.monto))}</b><span>${m.metodo === 'Traslado' ? 'Saldo a favor aplicado' : esc(m.metodo)}${conPedidos ? ', ' + CUENTAS[m.cuenta] : ''}</span></div>
+      <dl>${linea('Fecha', larga(m.fecha))}${linea('Referencia', m.ref)}${linea('Banco', m.banco)}${linea('Tasa', m.tasa && String(m.tasa))}${linea(m.general ? 'Repartido en' : 'Pedido', det)}${linea('Nota', m.nota)}</dl><small>Lo registró ${ROLES[m.quien].nombre}, ${hora(m.hora)}</small></div>
+      <span class="hacer">${m.anulado ? '<em class="rj">Anulado</em>' : (m.confirmado ? '<em class="vd">Confirmado</em>' : puedeConfirmar(m) ? `<button type="button" class="btn" data-ac="confirmar" data-grupo="${m.grupo}">Confirmar</button>` : '<em>Por confirmar</em>') + (yo().anular ? `<button type="button" class="btn" data-ac="anular" data-grupo="${m.grupo}">Anular</button>` : '')}</span></li>`;
   }).join('')}</ul>`;
 }
 
 /* ---------- Formulario de cobro ---------- */
-const htmlCobro = () => `<div class="dos"><div class="linea">${campo('Monto recibido ($)', '<input id="gMonto" inputmode="decimal" autocomplete="off">')}<button type="button" class="btn" data-ac="completo">Todo</button></div>${campo('Método', `<select id="gMetodo">${opciones(Object.keys(METODOS))}</select>`)}
-  <div id="gTasaCaja">${campo('Tasa BCV (ejemplo)', `<input id="gTasa" inputmode="decimal" autocomplete="off" value="${TASA_EJEMPLO}">`)}</div>
-  <div id="gBanco">${campo('Banco', '<input id="iBanco" autocomplete="off" maxlength="40" placeholder="Ej.: Banesco">')}</div><div id="gRef">${campo('Referencia', '<input id="iRef" autocomplete="off" maxlength="40">')}</div></div>
-  <p id="gNota" class="nota" style="margin-top:10px"></p>`;
+const htmlCobro = () => `<div class="dos"><div class="linea">${campo('Monto recibido ($)', '<input id="gMonto" inputmode="decimal" autocomplete="off" placeholder="2.000,25">')}<button type="button" class="btn" data-ac="completo">Todo</button></div>${campo('Fecha del pago', `<input id="gFecha" type="date" value="${dia()}" max="${dia()}">`)}
+  ${campo('Método de pago', '<select id="gMetodo"></select>')}${campo('Referencia', '<input id="iRef" autocomplete="off" maxlength="40">')}
+  <div id="gBanco">${campo('Banco', '<input id="iBanco" autocomplete="off" maxlength="40" placeholder="Ej.: Banesco">')}</div><div id="gTasaCaja">${campo('Tasa BCV (ejemplo)', `<input id="gTasa" inputmode="decimal" autocomplete="off" value="${TASA_EJEMPLO}">`)}</div></div>
+  <div style="margin-top:16px">${campo('Nota (opcional)', '<input id="iNota" autocomplete="off" maxlength="120">')}</div>
+  <p id="gNota" class="nota" style="margin-top:12px"></p>`;
 function verCobro(cuenta) {
-  const m = METODOS[$('gMetodo').value], monto = num($('gMonto').value) || 0, tasa = num($('gTasa').value), bcv = cuenta === 'BCV';
-  $('gBanco').hidden = !(monto && m.includes('banco')); $('gRef').hidden = !(monto && m.includes('ref')); $('gTasaCaja').hidden = !(monto && bcv);
+  const sel = $('gMetodo');
+  if (sel.dataset.cuenta !== cuenta) { const v = sel.value; sel.dataset.cuenta = cuenta; sel.innerHTML = '<option value="">Seleccionar…</option>' + opciones(METODOS_DE[cuenta], v); }
+  const m = METODOS[sel.value] || [], monto = num($('gMonto').value) || 0, tasa = num($('gTasa').value), bcv = cuenta === 'BCV';
+  $('gBanco').hidden = !m.includes('banco'); $('gTasaCaja').hidden = !bcv;
+  $('iRef').placeholder = sel.value && !m.includes('ref') ? 'Opcional' : 'Número de referencia';
   return monto > 0 && bcv && tasa > 0 ? `Son Bs ${cent(monto * tasa).toLocaleString('es-VE', { minimumFractionDigits: 2 })}. ` : '';
 }
 /* Devuelve los datos del cobro, o nada si falta algo. */
 function leerCobro(cuenta) {
-  const metodo = $('gMetodo').value, pide = METODOS[metodo], banco = pide.includes('banco') ? $('iBanco').value.trim() : '', ref = pide.includes('ref') ? $('iRef').value.trim() : '', tasa = cuenta === 'BCV' ? num($('gTasa').value) : null;
+  const metodo = $('gMetodo').value, fecha = $('gFecha').value;
+  if (!fecha || fecha > dia()) return error('Revisa la fecha del pago: no puede ser futura.');
+  if (!metodo) return error('Selecciona el método de pago.');
+  const pide = METODOS[metodo], banco = pide.includes('banco') ? $('iBanco').value.trim() : '', ref = $('iRef').value.trim(), tasa = cuenta === 'BCV' ? num($('gTasa').value) : null;
   if (pide.includes('banco') && !banco) return error('Escribe el banco.');
   if (pide.includes('ref') && !clave(ref)) return error('Escribe la referencia.');
   const igual = x => !x.anulado && x.metodo === metodo && clave(x.ref) === clave(ref) && clave(x.banco) === clave(banco);
-  if (pide.includes('ref')) {
+  if (clave(ref)) {
     const p = datos.pedidos.find(o => o.pagos.some(igual)), a = datos.abonos.find(igual);
     if (p || a) return error(`Esa referencia ya está registrada ${p ? `en el pedido #${p.id}` : `en un abono de ${clientePorId(a.clienteId).nombre}`}.`);
   }
   if (tasa !== null && !(tasa > 0)) return error('Escribe la tasa BCV.');
-  return { metodo, banco, ref, tasa };
+  return { metodo, banco, ref, tasa, fecha, nota: $('iNota').value.trim() };
 }

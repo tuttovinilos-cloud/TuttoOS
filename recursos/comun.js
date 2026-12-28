@@ -23,8 +23,27 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clave = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const cent = n => Math.round((n + Number.EPSILON) * 100) / 100;
-const num = v => { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
-const toast = t => { $('toast').textContent = t; $('toast').classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('ver'), 2600); };
+/* Lee números como se escriben aquí: 2.000,25 es dos mil con veinticinco. También acepta 2000.25. */
+const num = v => {
+  let t = String(v ?? '').replace(/[\s$]/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = t === '' ? NaN : Number(t); return Number.isFinite(n) ? n : NaN;
+};
+/* Aviso corto. Se muestra como "popover" para quedar siempre por encima de las ventanas. */
+const toast = (t, malo) => {
+  const el = $('toast'); el.popover = 'manual'; el.textContent = t; el.classList.toggle('malo', !!malo);
+  if (el.matches(':popover-open')) el.hidePopover();
+  el.showPopover(); clearTimeout(toast.t); toast.t = setTimeout(() => el.hidePopover(), 4000);
+};
+/* Confirmación que se queda a la vista dentro de la ventana, para que no haya duda de que se guardó. */
+const avisar = (t, detalle = '') => {
+  const c = $('hoja').querySelector('.cuerpo'); if (!c) return;
+  c.querySelector('.hecho')?.remove();
+  const p = document.createElement('div'); p.className = 'hecho'; p.setAttribute('role', 'status');
+  p.innerHTML = `<b>✓ ${esc(t)}</b>${detalle ? `<span>${esc(detalle)}</span>` : ''}`;
+  const tabs = c.querySelector(':scope>.filtros'); if (tabs) tabs.after(p); else c.prepend(p);
+  c.scrollTop = 0;
+};
 
 let rol = 'supervisor';
 try { const g = localStorage.getItem('tuttoos_muestra_rol'); if (ROLES[g]) rol = g; } catch { /* sin almacenamiento */ }
