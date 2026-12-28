@@ -15,24 +15,40 @@
 @media(min-width:1000px){
  .crear{margin:0;border-radius:0;border-width:0 0 1px;min-height:47px}
  #contenido{gap:0}.acciones #orden{width:190px;flex:none}
- .cabecera,.fila{display:grid;grid-template-columns:minmax(0,1.5fr) 190px minmax(0,1.5fr) 74px 110px 190px 190px;gap:14px;align-items:center;padding-inline:14px}
- .cabecera span:nth-last-child(2){text-align:center}
- .fila{height:47px;border-bottom:1px solid #e6eaf4;font-size:13.5px;cursor:pointer}.fila:nth-child(even){background:#fafbff}.fila:hover{background:#eff3ff}.fila>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .fila .cli{background:none;border:0;padding:0;height:32px;text-align:left;font-weight:700;color:var(--marino)}
- .fila .pill{width:100%;height:32px;padding:0 8px;border:0;border-radius:10px;font-size:13px;line-height:32px}.fila .pill:hover{filter:brightness(.93)}.fila .pill small{font-size:12px;font-weight:500}
- .fila .nada{height:32px;border:0;background:none;color:var(--suave);font-size:13px}
 }
 .plegado[open]>summary{margin-bottom:12px;padding-block:8px}
 @media(max-width:480px){.cuerpo>.filtros{gap:17px}.cuerpo>.filtros button{font-size:15px}}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.ficha.hija{padding-left:34px;background:#f7f9fe}.ficha.hija .cli{font-size:14px;font-weight:600}
-.ficha.hija::before{content:"";position:absolute;left:17px;top:0;width:9px;height:22px;border:solid #9fb0d6;border-width:0 0 2px 2px;border-radius:0 0 0 5px}
 @media(max-width:999px){.acciones #fusionar,.acciones #deshacer{flex:1 1 0;padding:0 10px;order:3}}
-@media(min-width:1000px){.fila.hija{height:40px;background:#f7f9fe;font-size:13px;color:#4c5a73}.fila.hija .cli{position:relative;padding-left:30px;font-weight:600}.fila.hija .cli::before{content:"";position:absolute;left:11px;top:-4px;width:10px;height:19px;border:solid #9fb0d6;border-width:0 0 2px 2px;border-radius:0 0 0 5px}
- .fila .debe{text-align:center;font-weight:600;color:#aa1831}.fila.hija .nada{text-align:center;line-height:32px}}
 @media(max-width:999px){.acciones.admin #buscar{flex:1 1 100%}.acciones.admin #orden{order:3;flex:1 1 0;width:auto;min-width:0}}
 .abrir{display:inline-flex;align-items:center;gap:6px;border:0;min-height:26px;font-weight:600;cursor:pointer}.abrir::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.abrir[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
 .ficha .abrir{padding:3px 11px;background:#dfe6ff;min-height:30px}
-.cel{display:flex;align-items:center}.cel .cli{overflow:hidden;text-overflow:ellipsis}.cel .marca-c{flex:none}
-@media(min-width:1000px){.cabecera span{min-width:0;overflow:hidden;text-overflow:ellipsis}.cel .cli{flex:0 1 auto;min-width:70px}.cel .marca-c{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-@media(min-width:1000px) and (max-width:1250px){.cabecera,.fila{grid-template-columns:minmax(0,2fr) 120px minmax(0,1fr) 66px 104px 160px 160px;gap:10px}}
+/* ---------- Filas: nombre y contacto, notas, pedidos, las dos cuentas y estado, igual que en Comanda ---------- */
+.saldo{display:inline-block;padding:0 11px;border:1px solid;border-radius:13px;font-weight:700;font-size:13px;line-height:24px;white-space:nowrap}
+.s-rojo{color:#a81c1c;background:#fff0f0;border-color:#f7c4c4}.s-azul{color:#0b4fb0;background:#eaf2ff;border-color:#bcd5fb}.s-verde{color:#0f6b35;background:#eafaf0;border-color:#b5e6c7}.s-gris{color:#5a6680;background:#f5f7fb;border-color:#dde3ee;font-weight:500}
+.est-c{flex:none;font-weight:700;font-size:13px}.est-c.si{color:#0f6b35}.est-c.no{color:#6a3b3b}
+@media(max-width:999px){
+ .ficha .cp{flex:none;font-weight:700;color:var(--azul)}
+ .ficha .cuentas{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start;margin-top:5px;padding-top:5px;border-top:1px solid rgba(80,100,150,.14)}.cuentas>span{display:grid;justify-items:start}.cuentas i{font:600 11.5px/1.5 var(--cuerpo);color:#56607a}
+ .cuentas .saldo{padding:0;border:0;background:none;font-size:14px;line-height:20px}
+ .ficha .abrir{margin:6px 0 2px}
+ .ficha.hija{padding-left:34px;background:#f7f9fe}.ficha.hija .cli{font-size:14px;font-weight:600}
+ .ficha.hija::before{content:"";position:absolute;left:17px;top:0;width:9px;height:22px;border:solid #9fb0d6;border-width:0 0 2px 2px;border-radius:0 0 0 5px}
+}
+@media(min-width:1000px){
+ .cabecera,.fila{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 132px 168px 168px 92px;gap:18px;align-items:center;padding-inline:18px}
+ .cabecera{height:38px}.cabecera span{min-width:0;text-align:left}.cabecera span:last-child{text-align:center}
+ .fila{min-height:68px;padding-block:9px;border-bottom:1px solid #e1e6f1;font-size:14px;cursor:pointer}.fila:nth-child(even){background:#fafbff}.fila:hover{background:#eff3ff}.fila>*{min-width:0}
+ .fila button{background:none;border:0;padding:0;text-align:left}
+ .quien{display:grid;gap:3px}.nom{display:flex;align-items:center;gap:10px;min-width:0}.fila .cli{min-width:0;font:700 16px/1.35 var(--titulo);color:var(--azul);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fila .cli:hover{text-decoration:underline;text-underline-offset:3px}
+ .quien small{font-size:13px;color:#5a6680;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .idc{flex:none;font:500 11.5px var(--cuerpo);color:#5a6680;padding:1px 8px;border:1px solid #dde3ee;border-radius:10px;background:#fff}
+ .nom .abrir{flex:none;margin:0;padding:2px 10px;background:#e3e8ff}
+ .notas{color:#4c5a73;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+ .peds{display:grid;gap:1px;line-height:1.35}.peds b{color:#1a37cf;font-weight:700}.peds small{font-size:12.5px;color:#5a6680}
+ .cta{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:44px}
+ .est-c{justify-self:center;padding:0 11px;border-radius:13px;line-height:24px;font-size:12.5px}.est-c.si{background:#dcfce7}.est-c.no{background:#fde6e6}
+ .fila.hija{min-height:56px;background:#f6f8fe}.fila.hija .quien{position:relative;padding-left:30px}.fila.hija .cli{font-size:14px;color:var(--marino)}
+ .fila.hija .quien::before{content:"";position:absolute;left:11px;top:-6px;width:10px;height:18px;border:solid #9fb0d6;border-width:0 0 2px 2px;border-radius:0 0 0 5px}
+}
+@media(min-width:1000px) and (max-width:1199px){.cabecera,.fila{grid-template-columns:minmax(0,1fr) 124px 146px 146px 84px;gap:14px}.notas,.cabecera span:nth-child(2){display:none}}

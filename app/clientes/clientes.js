@@ -21,11 +21,23 @@ const ORDEN = {
   pedidos: (a, b) => pedidosDe(b).length - pedidosDe(a).length || ORDEN.nombre(a, b),
   ultimo: (a, b) => ultimo(b).localeCompare(ultimo(a)) || ORDEN.nombre(a, b)
 };
+/* Cada cuenta dice siempre algo y en el mismo sitio: lo que debe, lo que tiene a favor, o que está al día. */
+const etiqueta = (color, t) => `<span class="saldo s-${color}">${t}</span>`;
+function cuentaDe({ debe, favor }, usada) {
+  const l = [];
+  if (debe) l.push(etiqueta('rojo', `Debe ${usd(debe)}`));
+  if (favor) l.push(etiqueta('azul', `A favor ${usd(favor)}`));
+  return l.join('') || etiqueta(usada ? 'verde' : 'gris', usada ? 'Pagado' : 'Sin deuda');
+}
+/* Contacto en un renglón: solo lo que existe. */
+const contactoDe = x => [x.contacto, x.telefono, x.correo, x.rif].filter(Boolean);
+const activoDe = si => `<span class="est-c ${si ? 'si' : 'no'}">${si ? 'Activo' : 'Inactivo'}</span>`;
+const botonPedidos = (l, u) => {
+  const y = l.filter(p => p.clase === 'proyecto').length, n = l.length - y, t = (x, k) => `${x} ${k}${x === 1 ? '' : 's'}`;
+  return `<b>${n || !y ? t(n, 'pedido') : t(y, 'proyecto')}</b>${u ? `<small>${n && y ? `${t(y, 'proyecto')} · ` : 'Último, '}${larga(u)}</small>` : ''}`;
+};
 function resumen({ debe, favor }) {
-  if (debe && favor) return ['rojo', `Debe ${usd(debe)}`, `a favor ${usd(favor)}`];
-  if (debe) return ['rojo', `Debe ${usd(debe)}`, ''];
-  if (favor) return ['azul', `A favor ${usd(favor)}`, ''];
-  return null;
+  return debe ? ['rojo', `Debe ${usd(debe)}`, favor ? `a favor ${usd(favor)}` : ''] : favor ? ['azul', `A favor ${usd(favor)}`, ''] : null;
 }
 const marcas = c => (c.sucursales.length ? `<span class="marca-c">${c.sucursales.length} sucursal${c.sucursales.length === 1 ? '' : 'es'}</span>` : '') + (c.activo ? '' : '<span class="marca-c off">Inactivo</span>');
 /* Todo por lo que se puede encontrar a un cliente, incluidas sus sucursales. */
@@ -40,10 +52,10 @@ const estaAbierto = c => desplegados.has(c.id) || (!!clave($('buscar').value) &&
 const botonSuc = c => c.sucursales.length ? `<button type="button" class="marca-c abrir" data-abrir="${c.id}" aria-expanded="${estaAbierto(c)}">${c.sucursales.length} sucursal${c.sucursales.length === 1 ? '' : 'es'}</button>` : '';
 function filasSucursal(c) {
   return !estaAbierto(c) ? '' : c.sucursales.map(x => {
-    const d = Object.keys(CUENTAS).map(k => [k, saldos(c, k, x.id).debe]);
-    const que = [x.razon, x.rif].filter(Boolean).join(', '), con = [x.contacto, x.telefono].filter(Boolean).join(', '), n = pedidosDe(c).filter(p => p.sucursalId === x.id).length;
-    if (!pc.matches) { const t = d.filter(y => y[1]).map(([k, m]) => `Debe ${usd(m)} · ${CUENTAS[k]}`)[0]; return `<article class="ficha hija" data-id="${c.id}" data-suc="${x.id}"><div><span class="cli">${esc(x.nombre)}${x.activa ? '' : ' (inactiva)'}</span><span class="fp p-${t ? 'rojo' : 'verde'}">${t || 'Solvente'}</span></div><div><span class="esp">${esc([que, con].filter(Boolean).join(' · ')) || 'Sin datos'}</span></div></article>`; }
-    return `<article class="fila hija" data-id="${c.id}" data-suc="${x.id}"><button type="button" class="cli">${esc(x.nombre)}${x.activa ? '' : '<span class="marca-c off">Inactiva</span>'}</button><span>${esc(con)}</span><span title="${esc(que)}">${esc(que)}</span><span>${n}</span><span></span>${d.map(([, m]) => m ? `<span class="debe">Debe ${usd(m)}</span>` : '<span class="nada">—</span>').join('')}</article>`;
+    const ps = pedidosDe(c).filter(p => p.sucursalId === x.id), cu = Object.keys(CUENTAS).map(k => [k, cuentaDe({ debe: saldos(c, k, x.id).debe, favor: 0 }, ps.some(p => p.cuenta === k))]), u = ps.reduce((m, p) => p.fecha > m ? p.fecha : m, '');
+    const dat = esc([x.razon, ...contactoDe(x)].filter(Boolean).join(' · ')) || 'Sin datos';
+    if (!pc.matches) return `<article class="ficha hija" data-id="${c.id}" data-suc="${x.id}"><div><span class="cli">${esc(x.nombre)}</span>${activoDe(x.activa)}</div><div><span class="esp">${dat}</span><span class="cp">${cuantos(ps)}</span></div><div class="cuentas">${cu.map(([k, h]) => `<span><i>${CUENTAS[k]}</i>${h}</span>`).join('')}</div></article>`;
+    return `<article class="fila hija" data-id="${c.id}" data-suc="${x.id}"><div class="quien"><button type="button" class="cli">${esc(x.nombre)}</button><small title="${dat}">${dat}</small></div><span class="notas"></span><span class="peds">${botonPedidos(ps, u)}</span>${cu.map(([, h]) => `<span class="cta">${h}</span>`).join('')}${activoDe(x.activa)}</article>`;
   }).join('');
 }
 
@@ -63,13 +75,13 @@ function pintar() {
   $('crear').hidden = !q || !!buscarDestino(escrito);
   $('crear').innerHTML = `<b>+ Añadir “${esc(escrito)}”</b><span>${lista.length ? 'si no es ninguno de estos' : 'como cliente nuevo'}</span>`;
   $('lista').innerHTML = tanda(lista).map(c => {
-    const n = pedidosDe(c).length, r = Object.keys(CUENTAS).map(k => [k, resumen(saldos(c, k))]);
-    if (!pc.matches) {
-      const con = r.filter(x => x[1]);
-      return `<article class="ficha" data-id="${c.id}"><div><button type="button" class="cli">${esc(c.nombre)}</button>${con.length ? con.slice(0, 1).map(([k, x]) => `<span class="fp p-${x[0]}">${x[1]} · ${CUENTAS[k]}</span>`).join('') : `<span class="fp p-${n ? 'verde' : 'gris'}">${n ? 'Solvente' : 'Sin pedidos'}</span>`}</div>
-        <div><span class="esp">${cuantos(pedidosDe(c))}${c.telefono ? ' · ' + esc(c.telefono) : ''}${c.activo ? '' : ' · Inactivo'} ${botonSuc(c)}</span>${con.length > 1 ? `<span class="fp p-${con[1][1][0]}">${con[1][1][1]} · ${CUENTAS[con[1][0]]}</span>` : con[0]?.[1][2] ? `<span class="fp p-azul">${con[0][1][2]}</span>` : ''}</div></article>` + filasSucursal(c);
-    }
-    return `<article class="fila" data-id="${c.id}"><span class="cel"><button type="button" class="cli">${esc(c.nombre)}</button>${botonSuc(c)}${c.activo ? '' : '<span class="marca-c off">Inactivo</span>'}</span><span>${esc([c.contacto, c.telefono].filter(Boolean).join(', '))}</span><span title="${esc(c.notas)}">${esc(c.notas)}</span><span>${n}</span><span>${n ? larga(ultimo(c)) : ''}</span>${r.map(([k, x]) => x ? `<button type="button" class="pill ${x[0]}" data-cuenta="${k}">${x[1]}${x[2] ? ` <small>${x[2]}</small>` : ''}</button>` : `<button type="button" class="nada" data-cuenta="${k}" aria-label="${CUENTAS[k]}: sin saldo">—</button>`).join('')}</article>` + filasSucursal(c);
+    const ps = pedidosDe(c), cu = Object.keys(CUENTAS).map(k => [k, cuentaDe(saldos(c, k), ps.some(p => p.cuenta === k))]), con = contactoDe(c);
+    if (!pc.matches) return `<article class="ficha" data-id="${c.id}"><div><button type="button" class="cli">${esc(c.nombre)}</button>${activoDe(c.activo)}</div>
+      <div><span class="esp">ID ${c.id} · ${esc(c.telefono) || 'Sin teléfono'}</span><span class="cp">${cuantos(ps)}</span></div>
+      <div class="cuentas">${cu.map(([k, h]) => `<span><i>${CUENTAS[k]}</i>${h}</span>`).join('')}</div>${c.sucursales.length ? `<div>${botonSuc(c)}</div>` : ''}</article>` + filasSucursal(c);
+    const dat = con.length ? esc(con.join(' · ')) : 'Sin teléfono ni correo';
+    return `<article class="fila" data-id="${c.id}"><div class="quien"><span class="nom"><button type="button" class="cli" title="${esc(c.nombre)}">${esc(c.nombre)}</button><i class="idc">ID ${c.id}</i>${botonSuc(c)}</span><small title="${dat}">${dat}</small></div>
+      <span class="notas" title="${esc(c.notas)}">${esc(c.notas)}</span><button type="button" class="peds" data-peds="${c.id}">${botonPedidos(ps, ultimo(c))}</button>${cu.map(([k, h]) => `<button type="button" class="cta" data-cuenta="${k}" aria-label="Cuenta ${CUENTAS[k]}">${h}</button>`).join('')}${activoDe(c.activo)}</article>` + filasSucursal(c);
   }).join('') + verMas(lista) || (q ? '' : '<p class="vacio">No hay clientes aquí.</p>');
 }
 
@@ -319,7 +331,7 @@ $('lista').onclick = e => {
   const ab = e.target.closest('[data-abrir]');
   if (ab) { const id = Number(ab.dataset.abrir); if (!desplegados.delete(id)) desplegados.add(id); pintar(); $('lista').querySelector(`[data-abrir="${id}"]`).focus(); return; }
   const f = e.target.closest('[data-id]'), k = e.target.closest('[data-cuenta]');
-  if (f) { if (k) verCuenta.fija = k.dataset.cuenta; ficha(Number(f.dataset.id), f.dataset.suc ? 'sucursales' : 'cuenta'); if (f.dataset.suc) $('s' + f.dataset.suc + '_nombre').closest('details').open = true; }
+  if (f) { if (k) verCuenta.fija = k.dataset.cuenta; ficha(Number(f.dataset.id), f.dataset.suc ? 'sucursales' : e.target.closest('[data-peds]') ? 'pedidos' : 'cuenta'); if (f.dataset.suc) $('s' + f.dataset.suc + '_nombre').closest('details').open = true; }
 };
 $('hoja').onclick = e => {
   if (e.target === $('hoja')) return $('hoja').close();
