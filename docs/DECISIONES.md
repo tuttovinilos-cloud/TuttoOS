@@ -102,7 +102,7 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - La base hace cumplir: los 5 minutos, quién pone metros y montos, que los pagos se anulan y no se borran, que nadie confirma un pago que recibió, y que una referencia no se repite.
 - Cada cambio queda en `tutto.auditoria` con su antes y su después.
 - Si dos personas cambian lo mismo a la vez, vale el primero y se avisa al segundo. Sin internet, el cambio espera y se manda al volver.
-- Entrada: Face ID o huella, o usuario y clave de al menos 10 caracteres. El administrador da un código de un solo uso a cada persona. El dominio de las huellas es `tuttovinilos.com`; no se debe cambiar.
+- Entrada: se elige el nombre en la lista y se usa Face ID o huella, o una clave de al menos 10 caracteres. Quien no tiene clave la crea ahí mismo. El administrador da un código de un solo uso a cada persona. El dominio de las huellas es `tuttovinilos.com`; no se debe cambiar.
 - Las páginas solo cargan código propio (`Content-Security-Policy`).
 - Etapa de prueba: el administrador puede volver a traer los datos de Comanda, que reemplazan todo. Al empezar a usar TuttoOS se cambia `tutto.estado.etapa` y eso queda bloqueado.
 - De Comanda solo se lee (`recursos/comanda.js`). El total pagado es el de Comanda; un pedido pagado sin monto cuenta como pagado. Los proyectos viejos no se traen.

@@ -187,7 +187,7 @@ function alEnviar(f) {
 const malaClave = c => c.length < 10 ? 'La clave debe tener al menos 10 letras o números.' : /^\d+$/.test(c) ? 'Usa también letras, no solo números.' : new Set(c).size < 5 ? 'Esa clave es muy fácil. Usa una frase corta.' : '';
 async function conClave(usuario, clv) {
   const s = await pedir('/auth/v1/token?grant_type=password', { email: `${clave(usuario)}@equipo.tuttovinilos.com`, password: clv });
-  if (!s.j?.access_token) throw new Error(s.estado === 429 ? 'Demasiados intentos. Espera unos minutos.' : s.estado < 500 ? 'Usuario o clave incorrectos.' : SIN_RED);
+  if (!s.j?.access_token) throw new Error(s.estado === 429 ? 'Demasiados intentos. Espera unos minutos.' : s.estado < 500 ? 'La clave no es correcta.' : SIN_RED);
   await dentro(s.j, usuario);
 }
 async function dentro(s, usuario) {
@@ -200,19 +200,56 @@ const acceso = async c => { const r = await pedir('/functions/v1/acceso', c); if
 const reglaClave = '<p class="nota">Al menos 10 caracteres, con letras. Una frase corta es fácil de recordar.</p>';
 const err = t => `<p id="enErr" class="error" role="alert">${esc(t || '')}</p>`;
 
-function entrada(aviso = '') {
+/* Una sola pantalla: se elige el nombre y ella pide lo que falta.
+   Con clave: la clave. Sin clave todavía: el administrador usa su PIN de Comanda; los demás, el código que él les da. */
+let nombres = null;
+async function entrada(aviso = '') {
   marco('Iniciar sesión', `<button type="button" class="btn huella" id="enLlave" hidden>Entrar con Face ID o huella</button>
-    ${campo('Usuario', '<input id="enUsuario" autocomplete="username" autocapitalize="off" maxlength="40" placeholder="Tu nombre" required>')}${cajaClave('enClave', 'Clave', 'current-password')}
-    ${err(aviso)}<button type="submit" class="btn principal">Entrar</button>
-    <p class="nota">Si el equipo es compartido, toca tu nombre y Salir al terminar.</p><div class="opciones"><button type="button" class="enlace" id="enNuevo">Es mi primera vez</button><button type="button" class="enlace" id="enMuestra">Ver la muestra</button></div>`);
-  $('enUsuario').value = almacen(localStorage, USUARIO) || ''; ($('enUsuario').value ? $('enClave') : $('enUsuario')).focus();
-  alEnviar(() => conClave($('enUsuario').value, $('enClave').value));
-  $('enNuevo').onclick = () => primera();
+    ${campo('Usuario', '<select id="enUsuario" autocomplete="username" required><option value="">Cargando nombres…</option></select>')}<div id="enPide" class="pide"></div>
+    ${err(aviso)}<button type="submit" class="btn principal" disabled>Entrar</button><div class="opciones"><button type="button" class="enlace" id="enOlvido" hidden>Olvidé mi clave</button><button type="button" class="enlace" id="enMuestra">Ver la muestra</button></div>`);
   $('enMuestra').onclick = verMuestra;
-  /* El reto se pide antes para que el teléfono muestre Face ID al primer toque. */
+  dlg.querySelector('form').onsubmit = e => e.preventDefault();
+  prepararLlave();
+  try { const r = await pedir('/rest/v1/rpc/usuarios'); if (!Array.isArray(r.j)) throw new TypeError(); nombres = r.j; } catch {
+    if (!$('enPide')) return;
+    $('enUsuario').innerHTML = '<option value="">Sin conexión</option>'; $('enPide').innerHTML = '<button type="button" class="btn" id="enOtra">Intentar de nuevo</button>'; $('enOtra').onclick = () => entrada(aviso); return;
+  }
+  if (!$('enPide')) return;
+  const ultimo = almacen(localStorage, USUARIO);
+  $('enUsuario').innerHTML = '<option value="">Elige tu nombre</option>' + nombres.map(p => `<option value="${esc(p.usuario)}"${p.usuario === ultimo ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('');
+  $('enUsuario').onchange = () => { $('enErr').textContent = ''; pideDe(); };
+  if ($('enUsuario').value) pideDe(); else $('enUsuario').focus();
+}
+function pideDe(olvido) {
+  const p = nombres.find(x => x.usuario === $('enUsuario').value), b = dlg.querySelector('.principal'), nueva = p && (!p.listo || olvido);
+  b.disabled = !p || (olvido && p.admin); $('enOlvido').hidden = !p || !p.listo; $('enOlvido').textContent = olvido ? 'Volver' : 'Olvidé mi clave'; $('enOlvido').onclick = () => { $('enErr').textContent = ''; pideDe(!olvido); };
+  b.textContent = nueva && !b.disabled ? 'Crear mi clave y entrar' : 'Entrar';
+  $('enPide').innerHTML = !p ? '' : !nueva ? cajaClave('enClave', 'Clave', 'current-password')
+    : p.admin && olvido ? '<p>Por seguridad, la clave del administrador solo se cambia desde tu cuenta de Supabase: proyecto TuttoOS, Authentication, Users.</p>'
+    : p.admin ? `<p><b>Hola, ${esc(p.nombre)}. Todavía no tienes clave.</b> Créala ahora: demuestra que eres tú con tu PIN de Comanda.</p>${cajaClave('enPin', 'Tu PIN de Comanda', 'off')}${cajaClave('enNueva', 'Inventa tu clave nueva', 'new-password')}${reglaClave}`
+    : `<p>${olvido ? '' : `<b>Hola, ${esc(p.nombre)}. Todavía no tienes clave.</b> `}Pide un código al administrador y crea tu clave aquí.</p>${campo('Código', '<input id="enCodigo" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required>')}${cajaClave('enNueva', 'Inventa tu clave nueva', 'new-password')}${reglaClave}`;
+  $('enPide').querySelector('input')?.focus();
+  if (!p) return;
+  alEnviar(async paso => {
+    if (!nueva) return conClave(p.usuario, $('enClave').value);
+    const c = $('enNueva').value, m = malaClave(c); if (m) throw new Error(m);
+    if (!p.admin) { const r = await acceso({ accion: 'activar', usuario: p.usuario, codigo: $('enCodigo').value, clave: c }); return dentro(r.session, r.usuario); }
+    const r = await acceso({ accion: 'primera', nombre: p.nombre, pin: $('enPin').value, clave: c });
+    guardarSesion(r.session); almacen(localStorage, USUARIO, r.usuario);
+    paso('Trayendo tus datos…');
+    try {
+      /* Los nombres de Comanda se reconocen con el equipo que ya está en la base. */
+      const g = await llamar('leer', { desde: 0, generacion: 0 }); equipo = equipoDe(g); armarEquipo();
+      await llamar('importar', { datos: await traerComanda(r.comanda) });
+    } catch (x) { almacen(sessionStorage, 'tuttoos_aviso', 'Tu clave quedó creada, pero faltó traer los datos: ' + explicar(x) + ' Hazlo desde Configuración.'); }
+    await recargar();
+  });
+}
+/* El reto se pide antes para que el teléfono muestre Face ID al primer toque. */
+function prepararLlave() {
+  if (!hayLlaves) return;
   let reto = null;
   const pedirReto = async () => { try { const r = await pedir('/auth/v1/passkeys/authentication/options', {}); reto = r.ok ? r.j : null; } catch { reto = null; } if ($('enLlave')) $('enLlave').hidden = !reto; };
-  if (!hayLlaves) return;
   pedirReto();
   $('enLlave').onclick = async () => {
     const o = reto; $('enErr').textContent = '';
@@ -224,32 +261,6 @@ function entrada(aviso = '') {
   };
 }
 const verMuestra = () => { almacen(sessionStorage, MUESTRA, '1'); if (NUBE) { saliendo = true; almacen(sessionStorage, CLAVE_NUBE, null); location.reload(); } else dlg.close(); };
-/* Primera vez: el equipo usa el código que da el administrador; el administrador, su PIN de Comanda. */
-function primera() {
-  marco('Crear mi clave', `${campo('Usuario', '<input id="enUsuario" autocomplete="username" autocapitalize="off" maxlength="40" placeholder="Tu nombre" required>')}
-    ${campo('Código que te dieron', '<input id="enCodigo" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required>')}${cajaClave('enNueva', 'Tu clave nueva', 'new-password')}${reglaClave}
-    ${err()}<button type="submit" class="btn principal">Crear mi clave</button><div class="opciones"><button type="button" class="enlace" id="enVolver">Volver</button><button type="button" class="enlace" id="enAdmin">Soy el administrador</button></div>`);
-  $('enUsuario').focus(); $('enVolver').onclick = () => entrada(); $('enAdmin').onclick = primeraAdmin;
-  alEnviar(async () => { const c = $('enNueva').value, m = malaClave(c); if (m) throw new Error(m); const u = $('enUsuario').value, r = await acceso({ accion: 'activar', usuario: u, codigo: $('enCodigo').value, clave: c }); await dentro(r.session, r.usuario); });
-}
-function primeraAdmin() {
-  marco('Administrador', `<p>Solo la primera vez. Comprueba quién eres con tu PIN de Comanda, creas tu clave de TuttoOS y se traen tus clientes y pedidos.</p>
-    ${campo('Tu nombre en Comanda', '<input id="enUsuario" autocomplete="username" maxlength="60" required>')}${cajaClave('enPin', 'Tu PIN de Comanda', 'off')}${cajaClave('enNueva', 'Tu clave nueva', 'new-password')}${reglaClave}
-    ${err()}<button type="submit" class="btn principal">Crear y traer mis datos</button><button type="button" class="enlace" id="enVolver">Volver</button>`);
-  $('enUsuario').focus(); $('enVolver').onclick = primera;
-  alEnviar(async paso => {
-    const c = $('enNueva').value, m = malaClave(c); if (m) throw new Error(m);
-    const r = await acceso({ accion: 'primera', nombre: $('enUsuario').value, pin: $('enPin').value, clave: c });
-    guardarSesion(r.session); almacen(localStorage, USUARIO, r.usuario);
-    paso('Trayendo tus datos…');
-    try {
-      /* Los nombres de Comanda se reconocen con el equipo que ya está en la base. */
-      const g = await llamar('leer', { desde: 0, generacion: 0 }); equipo = equipoDe(g); armarEquipo();
-      await llamar('importar', { datos: await traerComanda(r.comanda) });
-    } catch (x) { almacen(sessionStorage, 'tuttoos_aviso', 'Tu clave quedó creada, pero faltó traer los datos: ' + explicar(x) + ' Hazlo desde Configuración.'); }
-    await recargar();
-  });
-}
 
 /* ---------- Mi cuenta y franja de arriba ---------- */
 async function salir() {

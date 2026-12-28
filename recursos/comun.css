@@ -211,3 +211,5 @@ dialog.entrada[open]{display:grid;place-items:center;padding:max(16px,env(safe-a
 .pin{display:flex;gap:8px}.pin input{flex:1;min-width:0}.pin .btn{flex:none;width:84px;padding:0;color:var(--azul)}
 #sinc{font-weight:700}#sinc.mal{color:#a81c1c}
 .huella{border-color:var(--azul);color:var(--azul)}.opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}.opciones .enlace{margin:0}
+.pide{display:grid;gap:16px}.pide:empty{display:none}
+.tarjeta .principal:disabled{opacity:.5;cursor:not-allowed}

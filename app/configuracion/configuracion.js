@@ -68,7 +68,7 @@ function hojaPersona(id) {
     ${id && g.activo ? `<section class="paso"><h3>Llegada de hoy</h3><p>${t ? `Llegó tarde, a las ${h12(t)}` : `A tiempo (${h12(ENTRADA)}). Anótalo solo si llega tarde.`}</p><div class="linea" style="margin-top:12px">${campo('Hora', `<input id="pHora" type="time" value="${t || ''}">`)}<button type="button" class="btn" data-ac="tarde">Llegó tarde</button></div>${t ? '<button type="button" class="enlace izq" data-ac="tiempo">Fue un error: llegó a tiempo</button>' : ''}
       <p class="nota">${tardes.length ? `Este mes: ${tardes.length} vez${tardes.length === 1 ? '' : 'es'} tarde. ${tardes.map(([f, h]) => `${larga(f)}, ${h12(h)}`).join('; ')}` : 'Este mes no ha llegado tarde.'}</p></section>` : ''}
     ${id && g.rol !== 'admin' ? `<details${especiales(g) ? ' open' : ''}><summary>Permisos solo para esta persona</summary><p class="nota">Vienen de su rol. Cambia uno solo si es una excepción.</p>${casillas(k => GENTE[id][k], g.nombre, '')}${especiales(g) ? '<button type="button" class="btn" data-ac="igualar">Volver a los de su rol</button>' : ''}</details>
-      ${NUBE && g.activo ? `<section class="paso"><h3>Acceso</h3><p>${g.acceso ? `Ya tiene su clave. Usuario: ${esc(g.usuario)}.` : 'Todavía no puede entrar.'}</p><button type="button" class="btn" style="margin-top:12px" data-ac="acceso">${g.acceso ? 'Olvidó su clave: dar otro código' : 'Dar acceso'}</button></section>` : ''}
+      ${NUBE && g.activo ? `<section class="paso"><h3>Acceso</h3><p>${g.acceso ? `Ya tiene su clave. ` : 'Todavía no puede entrar.'}</p><button type="button" class="btn" style="margin-top:12px" data-ac="acceso">${g.acceso ? 'Olvidó su clave: dar otro código' : 'Dar acceso'}</button></section>` : ''}
       <button type="button" class="enlace izq${g.activo ? ' peligro' : ''}" data-ac="activar">${g.activo ? 'Desactivar: ya no podrá entrar' : 'Activar de nuevo'}</button>` : ''}`,
     `<button type="button" class="btn principal" data-ac="guardar">Guardar</button>`);
   if (!id) $('pNombre').focus();
@@ -82,8 +82,8 @@ const listo = t => { guardarEquipo(); pintar(); hojaPersona(abierto); avisar(t);
 const ACCIONES = {
   async acceso(g) {
     try {
-      const r = await llamar('dar_acceso', { persona: g.id }), t = `Entra a ${location.origin}/app/\nToca "Es mi primera vez"\nUsuario: ${r.usuario}\nCódigo: ${r.codigo}`;
-      mostrar(`Acceso para ${esc(g.nombre)}`, `<p>Dale estos datos en persona o por mensaje privado. El código sirve una sola vez y vence en 24 horas.</p><dl><div><dt>Usuario</dt><dd>${esc(r.usuario)}</dd></div><div><dt>Código</dt><dd class="codigo">${esc(r.codigo)}</dd></div></dl><button type="button" class="btn" id="bCopiar">Copiar instrucciones</button>`);
+      const r = await llamar('dar_acceso', { persona: g.id }), t = `Entra a ${location.origin}/app/\nElige tu nombre: ${g.nombre}\nCódigo: ${r.codigo}\nInventa tu clave y listo.`;
+      mostrar(`Acceso para ${esc(g.nombre)}`, `<p>Dale estos datos en persona o por mensaje privado. El código sirve una sola vez y vence en 24 horas.</p><dl><div><dt>Nombre</dt><dd>${esc(g.nombre)}</dd></div><div><dt>Código</dt><dd class="codigo">${esc(r.codigo)}</dd></div></dl><button type="button" class="btn" id="bCopiar">Copiar instrucciones</button>`);
       $('bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(t); toast('✓ Copiado'); } catch { toast('No se pudo copiar.', true); } };
     } catch (x) { error(explicar(x)); }
   },

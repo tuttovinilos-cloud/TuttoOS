@@ -81,7 +81,7 @@ function pintar() {
       <div class="cuentas">${cu.map(([k, h]) => `<span><i>${CUENTAS[k]}</i>${h}</span>`).join('')}</div>${c.sucursales.length ? `<div>${botonSuc(c)}</div>` : ''}</article>` + filasSucursal(c);
     const dat = con.length ? esc(con.join(' · ')) : 'Sin teléfono ni correo';
     return `<article class="fila" data-id="${c.id}"><div class="quien"><span class="nom"><button type="button" class="cli" title="${esc(c.nombre)}">${esc(c.nombre)}</button><i class="idc">ID ${c.id}</i>${botonSuc(c)}</span><small title="${dat}">${dat}</small></div>
-      <span class="notas" title="${esc(c.notas)}">${esc(c.notas)}</span><button type="button" class="peds" data-peds="${c.id}">${botonPedidos(ps, ultimo(c))}</button>${cu.map(([k, h]) => `<button type="button" class="cta" data-cuenta="${k}" aria-label="Cuenta ${CUENTAS[k]}">${h}</button>`).join('')}${activoDe(c.activo)}</article>` + filasSucursal(c);
+      <span class="notas" title="${esc(c.notas)}">${esc(c.notas)}</span><button type="button" class="peds" data-peds="${c.id}">${botonPedidos(ps, ultimo(c))}</button>${cu.map(([k, h]) => `<button type="button" class="cta" data-cuenta="${k}" title="Ver cuenta en ${CUENTAS[k]}">${h}</button>`).join('')}${activoDe(c.activo)}</article>` + filasSucursal(c);
   }).join('') + verMas(lista) || (q ? '' : '<p class="vacio">No hay clientes aquí.</p>');
 }
 
