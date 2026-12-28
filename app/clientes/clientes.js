@@ -157,7 +157,7 @@ const ACCIONES = {
     c.activo = !c.activo; anotar(c, c.activo ? 'Reactivó el cliente' : 'Desactivó el cliente');
     seguir(c.activo ? 'Cliente reactivado' : 'Cliente desactivado', 'datos');
   },
-  completo(c) { const d = saldos(c, $('aCuenta').value).debe; if (d) { $('gMonto').value = d; verAbono(); } else error('No tiene deuda en esta cuenta.'); },
+  completo(c) { const d = saldos(c, $('aCuenta').value, sucElegida()).debe; if (d) { $('gMonto').value = d; verAbono(); } else error('No tiene deuda en esta cuenta.'); },
   abonar(c) {
     const cuenta = $('aCuenta').value, monto = cent(num($('gMonto').value));
     if (!(monto > 0)) return error('Escribe el monto recibido.');
