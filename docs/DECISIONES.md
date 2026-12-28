@@ -13,7 +13,7 @@ Actualizado: 28/12/2026. Si algo contradice a `FINANZAS.md`, vale este documento
 
 ## Base común
 
-- `recursos/comun.css` y `recursos/comun.js` tienen los estilos, los roles y la barra general. Toda página los usa; no se copian.
+- `recursos/comun.css` y `recursos/comun.js` tienen los estilos, los roles y la barra general. `recursos/datos.js` tiene los datos y las reglas de dinero. Toda página los usa; no se copian.
 - Para sumar una página al menú se agrega en `PAGINAS`, dentro de `comun.js`.
 
 ## Roles
@@ -63,6 +63,11 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 
 - El cliente nuevo se crea con solo el nombre, al guardar el pedido.
 - Espacios, mayúsculas, acentos y puntos no crean otro cliente.
+- El pedido guarda el número del cliente, no su nombre: si cambia, cambia en todas partes.
+- Un cliente no se borra: se desactiva. Al montarle un pedido se reactiva solo.
+- Fusionar une el repetido al que se está viendo. Escribir el nombre viejo lleva al que quedó, y se puede deshacer.
+- El abono general se reparte del pedido más viejo al más nuevo. Lo que sobra queda a favor.
+- Nadie confirma un pago que recibió él mismo.
 - La ficha reúne pedidos, pagos y saldo. Los demás datos son opcionales.
 
 ## Entrega

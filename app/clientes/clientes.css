@@ -1,0 +1,21 @@
+/* Solo lo propio de Clientes. Lo común está en recursos/comun.css */
+#contenido{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.dedo{color:#4c5a73}.marca-c{margin-left:8px;padding:2px 9px;border-radius:11px;background:#e3e8ff;color:#1a37cf;font-size:12px;font-weight:600}.marca-c.off{background:#e4e7ee;color:#4f5a70}
+.cuenta{display:grid;gap:10px;padding:16px;border-radius:16px;background:#f4f6fc}.cuenta .cab{display:flex;justify-content:space-between;align-items:center;gap:12px}.cuenta .cab b{font:700 15px var(--titulo)}
+.cuenta .pill{font-size:15px;min-width:150px}
+.aviso-favor{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.reparto{margin:10px 0 0;padding-left:18px;font-size:14px}
+.lp{list-style:none;padding:0}.lp a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-top:1px solid var(--linea);color:inherit;text-decoration:none}.lp li:first-child a{border-top:0}.lp a:hover b{color:var(--azul)}
+.lp b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lp small{font-size:14px;color:var(--suave)}.lp .fp{min-height:0;text-align:right}
+.casilla{display:flex;align-items:center;gap:12px;min-height:44px}.casilla input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--azul)}
+.peligro{color:#b01c1c}.grupo{display:grid;gap:14px}
+@media(max-width:999px){.acciones #nuevo{order:-1;flex:1 1 100%}.acciones #orden{flex:0 0 132px;width:132px}}
+@media(min-width:1000px){
+ #contenido{gap:0}.acciones #orden{width:190px;flex:none}
+ .cabecera,.fila{display:grid;grid-template-columns:minmax(0,1.5fr) 140px minmax(0,1.7fr) 74px 110px 190px 190px;gap:14px;align-items:center;padding-inline:14px}
+ .cabecera span:nth-last-child(2){text-align:center}
+ .fila{height:47px;border-bottom:1px solid #e6eaf4;font-size:13.5px;cursor:pointer}.fila:nth-child(even){background:#fafbff}.fila:hover{background:#eff3ff}.fila>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fila .cli{background:none;border:0;padding:0;height:32px;text-align:left;font-weight:700;color:var(--marino)}
+ .fila .pill{width:100%;height:32px;padding:0 8px;border:0;border-radius:10px;font-size:13px;line-height:32px}.fila .pill:hover{filter:brightness(.93)}.fila .pill small{font-size:12px;font-weight:500}
+ .fila .nada{height:32px;border:0;background:none;color:var(--suave);font-size:13px}
+}

@@ -4,84 +4,12 @@
    en la versión real las hace cumplir la base de datos. */
 
 const CINCO_MIN = 5 * 60 * 1000;
-const CLAVE = 'tuttoos_muestra_pedidos_v4';
-const TASA_EJEMPLO = 100;
-
-/* [precio de ejemplo por metro, fondo, texto]. Los colores son los de Comanda; los precios son inventados. */
-const MATERIALES = {
-  'Blanco mate': [10, '#DFF6D8', '#2E7D32'], 'Blanco brillante': [10, '#DFF6D8', '#2E7D32'],
-  'Clear mate': [12, '#2F75B5', '#FFFFFF'], 'Clear brillante': [12, '#2F75B5', '#FFFFFF'],
-  'Holográfico': [14, '#7B5BA7', '#FFFFFF'], 'Papel especial': [11, '#CD63D4', '#EEFF00'],
-  'Glasse': [9, '#F2E3A4', '#6B5A00'], 'Dorado': [16, '#D6AE1F', '#111827'], 'PetFilm': [13, '#6BFF90', '#111827'],
-  'Bond': [4, '#4B5563', '#FFFFFF'], 'Lona': [8, '#C62828', '#FFFFFF'], 'Microperforado': [12, '#E6D7F4', '#7A4FA3'],
-  'Canva': [20, '#F4B6A6', '#8A3A2A'], 'Vinil de corte': [7, '#FFFFFF', '#111827']
-};
-const IMPRESIONES = {
-  'Normal': [0, '#FAD4D8', '#C62828'], 'Barniz': [2, '#DDEBFF', '#2F75B5'], 'Base blanco': [1, '#2C7281', '#FFFFFF'],
-  'Sobre impresión': [1, '#F4E4A7', '#7A5C00'], 'Placa especial': [3, '#6B4FA3', '#FFFFFF'], 'CBC': [4, '#7B5BA7', '#FFFFFF'],
-  '5 Capas': [6, '#F4B6A6', '#8A3A2A'], '2.5D': [15, '#E5E7EB', '#111827'], 'Vinil de corte': [0, '#FFFFFF', '#111827']
-};
-const ESTADOS = ['Solicitud', 'En curso', 'Revisado', 'Listo'];
-const ENTREGAS = ['Por definir', 'Retiro', 'Delivery', 'Envío'];
-const CUENTAS = { USD: 'Divisa', BCV: 'BCV' };
-const METODOS = { 'Efectivo': [], 'Pago móvil': ['banco', 'ref'], 'Transferencia': ['banco', 'ref'], 'Zelle': ['ref'], 'Binance': ['ref'] };
-
-const usd = n => '$' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const mts = n => Number(n).toLocaleString('es-VE', { maximumFractionDigits: 2 }) + ' m';
-const dia = (mas = 0) => { const d = new Date(); d.setDate(d.getDate() + mas); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
-const estilo = c => `background-color:${c[1]};color:${c[2]}`;
-const chip = (cat, v) => `<span class="chip" style="${estilo(cat[v])}">${esc(v)}</span>`;
-const selColor = (id, cat, v) => `<select id="${id}" class="color" style="${estilo(cat[v])}">${Object.keys(cat).map(o => `<option style="${estilo(cat[o])}"${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
-const sugerido = (mat, imp) => MATERIALES[mat][0] + IMPRESIONES[imp][0];
-const pc = matchMedia('(min-width:1000px)');
-const quienes = Object.values(ROLES).map(r => r.nombre);
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const larga = f => f ? `${Number(f.slice(8))} ${MESES[f.slice(5, 7) - 1]}${f.slice(0, 4) === dia().slice(0, 4) ? '' : ' ' + f.slice(2, 4)}` : 'Sin fecha';
-const opciones = (lista, actual) => lista.map(o => `<option${o === actual ? ' selected' : ''}>${esc(o)}</option>`).join('');
-
-function ejemplo() {
-  const viejo = Date.now() - 3600e3 * 5;
-  const p = (id, emite, cliente, trabajo, material, impresion, metros, precio, estado, entrega, pagos = [], cuenta = 'USD') => ({
-    id, emite, operador: ROLES[emite].nombre, cliente, trabajo, material, impresion, metros, precio, monto: metros && precio ? cent(metros * precio) : null, estado, entrega, cuenta, fecha: dia(),
-    tipoEntrega: ENTREGAS[1], creado: viejo, pagos: pagos.map(([monto, metodo, ref], i) => ({ id: i + 1, monto, metodo, ref, quien: 'supervisor', hora: viejo })),
-    propuesta: null, historial: [{ hora: viejo, rol: emite, texto: 'Montó el pedido' }]
-  });
-  return {
-    clientes: ['LM7', 'Café Nube', 'Panadería Sol', 'Ferretería Norte', 'Estudio Coral'],
-    pedidos: [
-      p(108, 'supervisor', 'LM7', '250 etiquetas redondas\n\nMedidas:\n  5 × 5 cm, 150 unidades\n  8 × 8 cm, 100 unidades\n\nTroquel redondo, entregar en rollos.', 'Blanco mate', 'Barniz', null, null, 'Solicitud', dia(1)),
-      p(107, 'ventas', 'Café Nube', 'Etiquetas para bolsas de 500 g', 'Clear mate', 'Base blanco', 6, null, 'En curso', dia(1)),
-      p(106, 'ventas', 'Panadería Sol', 'Lona para la entrada', 'Lona', 'Normal', 4, 15, 'En curso', dia(-1)),
-      p(105, 'supervisor', 'Ferretería Norte', 'Rótulos de precio', 'Blanco brillante', 'Normal', 10, 15, 'Listo', dia(), [[80, 'Zelle', 'ZL-4471']]),
-      p(104, 'empleado', 'Estudio Coral', 'Stickers holográficos', 'Holográfico', 'Normal', 5, 18, 'Listo', dia(), [[90, 'Efectivo', '']], 'BCV'),
-      p(103, 'supervisor', 'LM7', 'Etiquetas rectangulares', 'Blanco mate', 'Normal', 8, 15, 'Listo', dia(-2), [[150, 'Binance', 'BN-9920']])
-    ]
-  };
-}
-
-let datos, filtro = 'todos', abierto = null, reloj = null;
-try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g?.pedidos && g?.clientes) datos = g; } catch { /* sin almacenamiento */ }
-datos ||= ejemplo();
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
+let filtro = 'todos', abierto = null, reloj = null;
 
 /* ---------- Reglas ---------- */
-const total = p => p.monto;
-const montoCon = (p, m) => p.precio ? cent(m * p.precio) : p.monto;
-const activos = p => p.pagos.filter(x => !x.anulado);
-const pagado = p => cent(activos(p).reduce((s, x) => s + x.monto, 0));
 const enPlazo = p => p.emite === rol && Date.now() - p.creado < CINCO_MIN;
 const puedeDatos = p => !!yo().datos || enPlazo(p);
 const puedeEstado = p => yo().estado === 'todos' || p.emite === rol;
-const anotar = (p, texto) => p.historial.unshift({ hora: Date.now(), rol, texto });
-
-function pago(p) {
-  const t = total(p), a = pagado(p);
-  if (t === null) return a > 0 ? { c: 'azul', t: `A favor ${usd(a)}`, saldo: -a } : { c: 'gris', t: p.metros ? 'Falta monto' : 'Sin monto', saldo: 0 };
-  const s = cent(t - a);
-  if (s < 0) return { c: 'azul', t: `A favor ${usd(-s)}`, saldo: s };
-  if (s === 0) return { c: 'verde', t: `Pagado ${usd(a)}`, saldo: 0 };
-  return a > 0 ? { c: 'amarillo', t: `Resta ${usd(s)}`, saldo: s } : { c: 'rojo', t: `Debe ${usd(s)}`, saldo: s };
-}
 function paraMi(p) {
   if (yo().metros && !yo().precio) return !p.metros || p.estado === 'En curso';
   if (yo().precio) return !!p.propuesta || (!!p.metros && total(p) === null) || (p.emite === rol && p.estado === 'Listo' && pago(p).saldo > 0);
@@ -132,11 +60,6 @@ function pintar() {
 }
 
 /* ---------- Hoja ---------- */
-function mostrar(titulo, cuerpo, pie = '') {
-  $('hoja').innerHTML = `<div class="hoja"><header><h2 id="tituloHoja">${titulo}</h2><button type="button" class="cerrar" data-ac="cerrar" aria-label="Cerrar">×</button></header><div class="cuerpo">${cuerpo}</div>${pie ? `<div class="pie">${pie}</div>` : ''}</div>`;
-  if (!$('hoja').open) $('hoja').showModal();
-}
-const campo = (n, html) => `<label class="campo"><span>${n}</span>${html}</label>`;
 const formDatos = p => `
   <div class="campo combo"><label class="campo"><span>Cliente</span><input id="fCliente" value="${esc(p.cliente)}" autocomplete="off" maxlength="80"></label><div id="sug" class="sug"></div></div>
   ${campo('Descripción', `<textarea id="fTrabajo" maxlength="400" placeholder="Ej.: 250 etiquetas redondas">${esc(p.trabajo)}</textarea>`)}
@@ -168,10 +91,10 @@ function hojaPedido(id) {
     ? `<section><h3>Datos del pedido</h3>${plazo && !r.datos ? '<p class="nota" id="plazo" style="margin-bottom:12px"></p>' : ''}<div style="display:grid;gap:14px">${formDatos(p)}<button class="btn" type="button" data-ac="datos">Guardar cambios</button></div></section>`
     : `<section><h3>Datos del pedido</h3><dl><div><dt>Descripción</dt><dd>${esc(p.trabajo)}</dd></div><div><dt>Material</dt><dd>${chip(MATERIALES, p.material)}</dd></div><div><dt>Operador</dt><dd>${esc(p.operador)}</dd></div><div><dt>Impresión</dt><dd>${chip(IMPRESIONES, p.impresion)}</dd></div><div><dt>Cantidad</dt><dd>${p.metros ? mts(p.metros) : 'Sin metros'}</dd></div><div><dt>Fecha de entrega</dt><dd>${larga(p.entrega)}</dd></div><div><dt>Entrega</dt><dd>${esc(p.tipoEntrega)}</dd></div></dl><p class="nota" style="margin-top:12px">${p.emite === rol ? 'Pasaron los 5 minutos para corregirlo.' : 'Solo puedes ver estos datos.'}</p></section>`;
   const pagosHtml = `<section><h3>Pago</h3><button type="button" class="pago pill ${g.c}" style="width:100%" data-ac="cobrar">${g.t}<small>${t === null ? 'Tocar para definir' : CUENTAS[p.cuenta] + ', tocar para ver o cobrar'}</small></button></section>`;
-  mostrar(`#${p.id} ${esc(p.cliente)}`, pasos
+  mostrar(`#${p.id} ${esc(p.cliente)}`, (r.clientes ? `<a class="ir" href="../clientes/?cliente=${p.clienteId}">Ver ficha de ${esc(p.cliente)}</a>` : '') + pasos
     + `<section><h3>Estatus</h3><div class="seg">${ESTADOS.map(e => `<button type="button" data-ac="estado" data-v="${e}" aria-pressed="${e === p.estado}" ${puedeEstado(p) ? '' : 'disabled'}>${e}</button>`).join('')}</div></section>`
     + pagosHtml + datosHtml + `<p id="err" class="error" role="alert"></p>`
-    + `<details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${ROLES[h.rol].nombre}, ${new Date(h.hora).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}</time></li>`).join('')}</ol></details>`);
+    + `<details><summary>Historial</summary><ol class="hist">${p.historial.map(h => `<li>${esc(h.texto)}<br><time>${ROLES[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>`);
   contar();
 }
 
@@ -183,11 +106,8 @@ function hojaPago(p) {
   mostrar(`Pago de #${p.id} ${esc(p.cliente)}`, `<span class="pill ${g.c}">${g.t}</span>
     ${t === null ? '' : `<dl class="kpi">${dinero('Total', usd(t))}${dinero('Pagado', usd(a))}${g.saldo < 0 ? dinero('A favor', usd(-g.saldo)) : dinero('Saldo', usd(g.saldo))}</dl>`}
     ${r.precio ? `<section class="paso"><h3>Lo que debe</h3><div class="dos">${campo('Monto ($)', `<input id="iMonto" inputmode="decimal" autocomplete="off" value="${p.monto ?? (p.metros ? cent(p.metros * por) : '')}">`)}${campo('Tipo', `<select id="iCuenta" ${activos(p).length ? 'disabled' : ''}>${Object.entries(CUENTAS).map(([k, n]) => `<option value="${k}"${k === p.cuenta ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}${p.metros ? campo(`Por metro ($), son ${mts(p.metros)}`, `<input id="iPrecio" inputmode="decimal" autocomplete="off" value="${por === null ? '' : cent(por)}">`) : ''}</div></section>` : t === null ? '<p class="nota">Un supervisor debe poner el monto.</p>' : ''}
-    <section><h3>Registrar abono</h3><div class="dos"><div class="linea">${campo('Monto recibido ($)', '<input id="gMonto" inputmode="decimal" autocomplete="off">')}<button type="button" class="btn" data-ac="completo">Todo</button></div>${campo('Método', `<select id="gMetodo">${opciones(Object.keys(METODOS))}</select>`)}
-    <div id="gTasaCaja">${campo('Tasa BCV (ejemplo)', `<input id="gTasa" inputmode="decimal" autocomplete="off" value="${TASA_EJEMPLO}">`)}</div>
-    <div id="gBanco">${campo('Banco', '<input id="iBanco" autocomplete="off" maxlength="40" placeholder="Ej.: Banesco">')}</div><div id="gRef">${campo('Referencia', '<input id="iRef" autocomplete="off" maxlength="40">')}</div></div>
-    <p id="gNota" class="nota" style="margin-top:10px"></p></section>
-    ${p.pagos.length ? `<section><h3>Movimientos</h3><ul class="pagos">${p.pagos.map(x => `<li><span class="${x.anulado ? 'anulado' : ''}">${usd(x.monto)}, ${esc(x.metodo)}${x.banco ? ' ' + esc(x.banco) : ''}${x.ref ? ', ref. ' + esc(x.ref) : ''}<br><small>${ROLES[x.quien].nombre}, ${new Date(x.hora).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}</small></span>${x.anulado ? '<span class="nota">Anulado</span>' : r.anular ? `<button type="button" class="btn" data-ac="anular" data-pago="${x.id}">Anular</button>` : ''}</li>`).join('')}</ul></section>` : ''}
+    <section><h3>Registrar abono</h3>${htmlCobro()}</section>
+    ${p.pagos.length ? `<section><h3>Movimientos</h3>${htmlMovimientos(movimientos([p]))}</section>` : ''}
     <p id="err" class="error" role="alert"></p>`,
     '<button type="button" class="btn" data-ac="volver">Ver pedido</button><button type="button" class="btn principal" data-ac="pagar">Guardar</button>');
   camposPago(p);
@@ -195,12 +115,10 @@ function hojaPago(p) {
 const cuentaElegida = p => $('iCuenta')?.value || p.cuenta;
 const montoEscrito = p => $('iMonto') ? ($('iMonto').value.trim() ? cent(num($('iMonto').value)) : null) : p.monto;
 function camposPago(p) {
-  const m = METODOS[$('gMetodo').value], monto = num($('gMonto').value) || 0, debe = montoEscrito(p), bcv = cuentaElegida(p) === 'BCV', tasa = num($('gTasa').value);
-  $('gBanco').hidden = !(monto && m.includes('banco')); $('gRef').hidden = !(monto && m.includes('ref')); $('gTasaCaja').hidden = !(monto && bcv);
-  const partes = [];
-  if (monto > 0 && bcv && tasa > 0) partes.push(`Son Bs ${cent(monto * tasa).toLocaleString('es-VE', { minimumFractionDigits: 2 })}.`);
-  if (monto > 0 && debe > 0) { const q = cent(debe - pagado(p) - monto); partes.push(q > 0 ? `Quedará debiendo ${usd(q)}.` : q < 0 ? `Quedará a favor ${usd(-q)}.` : 'Quedará solvente.'); }
-  $('gNota').textContent = partes.join(' ');
+  const monto = num($('gMonto').value) || 0, debe = montoEscrito(p);
+  let t = verCobro(cuentaElegida(p));
+  if (monto > 0 && debe > 0) { const q = cent(debe - pagado(p) - monto); t += q > 0 ? `Quedará debiendo ${usd(q)}.` : q < 0 ? `Quedará a favor ${usd(-q)}.` : 'Quedará solvente.'; }
+  $('gNota').textContent = t;
 }
 /* Precio por metro y monto se calculan entre sí: se escribe el que se sepa. */
 function enlazar(campoTocado) {
@@ -223,9 +141,9 @@ function contar() {
 }
 function sugerir(pre) {
   const v = $(pre + 'Cliente').value, q = clave(v), caja = $(pre === 'f' ? 'sug' : 'rSug');
-  caja.innerHTML = q && !datos.clientes.includes(v) ? datos.clientes.filter(c => clave(c).includes(q)).sort((a, b) => clave(b).startsWith(q) - clave(a).startsWith(q)).slice(0, 5).map(c => `<button type="button" data-cliente="${esc(c)}">${esc(c)}</button>`).join('') : '';
+  caja.innerHTML = q && !nombresActivos().includes(v) ? nombresActivos().filter(c => clave(c).includes(q)).sort((a, b) => clave(b).startsWith(q) - clave(a).startsWith(q)).slice(0, 5).map(c => `<button type="button" data-cliente="${esc(c)}">${esc(c)}</button>`).join('') : '';
 }
-const error = t => { $('err').textContent = t; $('err').scrollIntoView({ block: 'center' }); };
+
 
 /* Un solo cliente por nombre: "lm 7", "Lm7" y "L.M.7" son el mismo. */
 const fallo = (pre, t) => { if (pre === 'f') error(t); else $('rErr').textContent = t; };
@@ -233,8 +151,7 @@ function leerDatos(pre = 'f') {
   const escrito = $(pre + 'Cliente').value.trim().replace(/\s+/g, ' '), trabajo = $(pre + 'Trabajo').value.trim();
   if (!clave(escrito)) return fallo(pre, 'Escribe el nombre del cliente.');
   if (!trabajo) return fallo(pre, 'Escribe la descripción.');
-  const existe = datos.clientes.find(c => clave(c) === clave(escrito));
-  return { nuevoCliente: !existe, d: { cliente: existe || escrito, trabajo, material: $(pre + 'Material').value, impresion: $(pre + 'Impresion').value, entrega: $(pre + 'Entrega').value, tipoEntrega: $(pre + 'Tipo').value } };
+  return { nombre: escrito, d: { trabajo, material: $(pre + 'Material').value, impresion: $(pre + 'Impresion').value, entrega: $(pre + 'Entrega').value, tipoEntrega: $(pre + 'Tipo').value } };
 }
 function listo(p, texto) { guardar(); pintar(); hojaPedido(p.id); toast(texto); }
 
@@ -245,8 +162,8 @@ function crearDesde(pre) {
   const m = leer('Metros'), monto = leer('Monto');
   if (m !== null && !(m > 0)) return fallo(pre, 'Los metros deben ser un número mayor que cero.');
   if (monto !== null && !(monto > 0)) return fallo(pre, 'El monto debe ser un número mayor que cero.');
-  if (l.nuevoCliente) datos.clientes.push(l.d.cliente);
-  const p = { id: Math.max(100, ...datos.pedidos.map(x => x.id)) + 1, emite: rol, operador: pre === 'r' ? $('rOperador').value : yo().nombre, ...l.d, metros: m, precio: m && monto ? monto / m : null, monto, estado: $('rEstado') && pre === 'r' ? $('rEstado').value : ESTADOS[0], cuenta: 'USD', fecha: pre === 'r' && $('rFecha').value || dia(), creado: Date.now(), pagos: [], propuesta: null, historial: [] };
+  const p = { clienteId: asegurarCliente(l.nombre).id, id: Math.max(100, ...datos.pedidos.map(x => x.id)) + 1, emite: rol, operador: pre === 'r' ? $('rOperador').value : yo().nombre, ...l.d, metros: m, precio: m && monto ? monto / m : null, monto, estado: $('rEstado') && pre === 'r' ? $('rEstado').value : ESTADOS[0], cuenta: 'USD', fecha: pre === 'r' && $('rFecha').value || dia(), creado: Date.now(), pagos: [], propuesta: null, historial: [] };
+  vincular(p);
   anotar(p, 'Montó el pedido' + (monto ? ` con monto de ${usd(monto)}` : '')); datos.pedidos.push(p); guardar();
   filtro = 'todos'; $('buscar').value = ''; limpiarBarra(); pintar(); $('hoja').close(); toast(`Pedido #${p.id} guardado`);
   return p;
@@ -284,10 +201,11 @@ const ACCIONES = {
   datos(p) {
     if (!puedeDatos(p)) return error('Pasaron los 5 minutos. Pide el cambio a un supervisor.');
     const l = leerDatos(); if (!l) return;
-    const nombres = { cliente: 'cliente', trabajo: 'trabajo', material: 'material', impresion: 'impresión', entrega: 'fecha de entrega', tipoEntrega: 'entrega' };
-    const cambios = Object.keys(l.d).filter(k => l.d[k] !== p[k]);
-    if (!cambios.length) return toast('No hay cambios');
-    if (l.nuevoCliente) datos.clientes.push(l.d.cliente);
+    const nombres = { trabajo: 'descripción', material: 'material', impresion: 'impresión', entrega: 'fecha de entrega', tipoEntrega: 'entrega' };
+    const cambios = Object.keys(l.d).filter(k => l.d[k] !== p[k]), otro = buscarCliente(l.nombre)?.id !== p.clienteId;
+    if (!cambios.length && !otro) return toast('No hay cambios');
+    if (otro && p.pagos.some(x => !x.anulado)) return error('Este pedido ya tiene pagos. Anúlalos antes de pasarlo a otro cliente.');
+    if (otro) { const antes = p.cliente; p.clienteId = asegurarCliente(l.nombre).id; anotar(p, `Cambió cliente: ${antes} → ${p.cliente}`); }
     cambios.forEach(k => { anotar(p, `Cambió ${nombres[k]}: ${p[k] || 'vacío'} → ${l.d[k] || 'vacío'}`); p[k] = l.d[k]; });
     listo(p, 'Cambios guardados');
   },
@@ -311,24 +229,14 @@ const ACCIONES = {
     const escrito = $('gMonto').value.trim(), monto = escrito ? cent(num(escrito)) : 0;
     if (escrito && !(monto > 0)) return error('El abono debe ser un número mayor que cero.');
     if (!cambia && !monto) return toast('No hay cambios');
-    const metodo = $('gMetodo').value, pide = METODOS[metodo], banco = pide.includes('banco') ? $('iBanco').value.trim() : '', ref = pide.includes('ref') ? $('iRef').value.trim() : '', tasa = cuenta === 'BCV' ? num($('gTasa').value) : null;
-    if (monto) {
-      if (pide.includes('banco') && !banco) return error('Escribe el banco.');
-      if (pide.includes('ref') && !clave(ref)) return error('Escribe la referencia.');
-      const otro = pide.includes('ref') && datos.pedidos.find(o => activos(o).some(x => x.metodo === metodo && clave(x.ref) === clave(ref) && clave(x.banco) === clave(banco)));
-      if (otro) return error(`Esa referencia ya está registrada en el pedido #${otro.id}.`);
-      if (tasa !== null && !(tasa > 0)) return error('Escribe la tasa BCV.');
-    }
+    const cobro = monto ? leerCobro(cuenta) : null;
+    if (monto && !cobro) return;
     if (cambia) { anotar(p, `Monto: ${p.monto === null ? 'vacío' : usd(p.monto)} → ${usd(debe)}, ${CUENTAS[cuenta]}`); p.monto = debe; p.precio = p.metros ? debe / p.metros : null; p.cuenta = cuenta; }
-    if (monto) { p.pagos.push({ id: p.pagos.length + 1, monto, metodo, banco, ref, tasa, quien: rol, hora: Date.now() }); anotar(p, `Registró abono de ${usd(monto)}, ${metodo}${tasa ? `, tasa ${tasa}` : ''}`); }
+    if (monto) { agregarPago(p, { grupo: nuevoGrupo('P'), monto, ...cobro, quien: rol, hora: Date.now(), confirmado: false }); anotar(p, `Registró abono de ${usd(monto)}, ${cobro.metodo}${cobro.tasa ? `, tasa ${cobro.tasa}` : ''}`); }
     guardar(); pintar(); $('hoja').close(); toast(`#${p.id}: ${pago(p).t}`);
   },
-  anular(p, b) {
-    if (!yo().anular) return;
-    const x = p.pagos.find(y => y.id === Number(b.dataset.pago)), motivo = prompt(`¿Por qué anulas el pago de ${usd(x.monto)}?`)?.trim();
-    if (!motivo) return;
-    x.anulado = true; anotar(p, `Anuló pago de ${usd(x.monto)}. Motivo: ${motivo}`); guardar(); pintar(); hojaPago(p); toast('Pago anulado');
-  }
+  anular(p, b) { if (yo().anular && anularPago(b.dataset.grupo)) { pintar(); hojaPago(p); toast('Pago anulado'); } },
+  confirmar(p, b) { confirmarPago(b.dataset.grupo); pintar(); hojaPago(p); toast('Pago confirmado'); }
 };
 
 /* ---------- Eventos ---------- */
@@ -340,7 +248,7 @@ $('bOperador').innerHTML = '<option value="">Operador</option>' + opciones(quien
 $('barra').onchange = pintar;
 $('verFiltros').onclick = () => { const v = $('barra').classList.toggle('ver'); $('verFiltros').setAttribute('aria-expanded', v); };
 $('nuevo').onclick = hojaNuevo;
-$('reiniciar').onclick = () => { if (confirm('¿Borrar lo que probaste y volver a los datos de ejemplo?')) { datos = ejemplo(); guardar(); filtro = 'todos'; $('buscar').value = ''; limpiarBarra(); pintar(); } };
+$('reiniciar').onclick = () => { if (confirm('¿Borrar lo que probaste y volver a los datos de ejemplo?')) { cargarDatos(true); guardar(); filtro = 'todos'; $('buscar').value = ''; limpiarBarra(); pintar(); } };
 $('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; $('buscar').value = ''; limpiarBarra(); pintar(); } };
 $('lista').onclick = e => {
   const c = e.target.closest('[data-pagar]'), b = e.target.closest('[data-id]');
@@ -407,3 +315,7 @@ $('hoja').oninput = e => {
 $('hoja').onclose = () => { clearInterval(reloj); abierto = null; };
 filaRapida();
 pintar();
+document.addEventListener('cambiodatos', () => { if (!$('hoja').open) pintar(); });
+/* Enlace directo desde otra página: ?pedido=105 */
+const directo = Number(new URLSearchParams(location.search).get('pedido'));
+if (directo) { history.replaceState(null, '', location.pathname); hojaPedido(directo); }

@@ -4,9 +4,10 @@
 
 /* Cada permiso es un dato. Agregar un rol no obliga a tocar las pantallas. */
 const ROLES = {
-  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, fecha: 1, anular: 1, montos: 1, config: 1 },
-  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, anular: 1, montos: 1 },
-  ventas:     { nombre: 'Ventas',        crear: 1, estado: 'propios', montos: 1 },
+  admin:      { nombre: 'Administrador', crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, fecha: 1, anular: 1, montos: 1, config: 1, confirmar: 1, clientes: 1, desactivar: 1, fusionar: 1 },
+  supervisor: { nombre: 'Supervisor',    crear: 1, operador: 1, metros: 1, precio: 1, estado: 'todos', datos: 1, anular: 1, montos: 1, confirmar: 1, clientes: 1, desactivar: 1 },
+  ventas:     { nombre: 'Ventas',        crear: 1, estado: 'propios', montos: 1, clientes: 1 },
+  contador:   { nombre: 'Contador',      montos: 1, confirmar: 1, clientes: 1 },
   operador:   { nombre: 'Operador',      crear: 1, operador: 1, metros: 1, estado: 'todos' },
   empleado:   { nombre: 'Empleado',      crear: 1, estado: 'propios' }
 };
@@ -14,7 +15,7 @@ const ROLES = {
 /* Menú general. Para sumar una página basta con agregarla aquí; "puede" dice qué permiso la abre. */
 const PAGINAS = [
   { id: 'pedidos', nombre: 'Pedidos' },
-  { id: 'clientes', nombre: 'Clientes', pronto: 1 },
+  { id: 'clientes', nombre: 'Clientes', puede: 'clientes' },
   { id: 'configuracion', nombre: 'Configuración', puede: 'config', pronto: 1 }
 ];
 

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#153bff">
+<title>Clientes · TuttoOS (muestra)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../../recursos/comun.css?v=2">
+<link rel="stylesheet" href="clientes.css?v=1">
+</head>
+<body data-pagina="clientes">
+<p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
+<header class="barra" id="barraGeneral"></header>
+<h1 class="oculto">Clientes</h1>
+<main>
+  <p id="sinAcceso" class="vacio" hidden>Tu rol no tiene acceso a Clientes.</p>
+  <div id="contenido">
+  <section class="panel">
+    <div class="acciones">
+      <input id="buscar" type="search" placeholder="Nombre, teléfono o RIF" aria-label="Buscar clientes" autocomplete="off">
+      <select id="orden" aria-label="Ordenar"><option value="nombre">Por nombre</option><option value="deuda">Más deuda</option><option value="pedidos">Más pedidos</option><option value="ultimo">Pedido más reciente</option></select>
+      <button id="nuevo" class="btn principal" type="button">Nuevo cliente</button>
+    </div>
+    <nav id="filtros" class="filtros" aria-label="Filtrar clientes"></nav>
+  </section>
+  <section class="tabla">
+    <div class="cabecera" aria-hidden="true"><span>Cliente</span><span>Teléfono</span><span>Notas</span><span>Pedidos</span><span>Último pedido</span><span>Divisa</span><span>BCV</span></div>
+    <div id="lista"></div>
+  </section>
+  </div>
+</main>
+<dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
+<script src="../../recursos/comun.js?v=2"></script>
+<script src="../../recursos/datos.js?v=1"></script>
+<script src="clientes.js?v=1"></script>
+</body>
+</html>

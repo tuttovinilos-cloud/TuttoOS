@@ -1,0 +1,213 @@
+'use strict';
+/* Clientes: lista, ficha, estado de cuenta, abono general, desactivar y fusionar.
+   Las reglas de dinero están en recursos/datos.js, compartidas con Pedidos. */
+
+let filtro = 'todos', abierto = null, pestana = 'cuenta';
+const visibles = () => datos.clientes.filter(c => !c.fusionado);
+const suma = (c, que) => cent(saldos(c, 'USD')[que] + saldos(c, 'BCV')[que]);
+const ultimo = c => pedidosDe(c).reduce((m, p) => p.fecha > m ? p.fecha : m, '');
+const movsDe = c => movimientos(pedidosDe(c), datos.abonos.filter(a => a.clienteId === c.id));
+const porConfirmar = c => movsDe(c).some(m => !m.anulado && !m.confirmado);
+const FILTROS = {
+  todos: ['Todos', c => c.activo],
+  deuda: ['Con deuda', c => suma(c, 'debe') > 0],
+  favor: ['A favor', c => suma(c, 'favor') > 0],
+  confirmar: ['Por confirmar', porConfirmar],
+  inactivos: ['Inactivos', c => !c.activo]
+};
+const ORDEN = {
+  nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+  deuda: (a, b) => suma(b, 'debe') - suma(a, 'debe') || ORDEN.nombre(a, b),
+  pedidos: (a, b) => pedidosDe(b).length - pedidosDe(a).length || ORDEN.nombre(a, b),
+  ultimo: (a, b) => ultimo(b).localeCompare(ultimo(a)) || ORDEN.nombre(a, b)
+};
+function resumen({ debe, favor }) {
+  if (debe && favor) return ['rojo', `Debe ${usd(debe)}`, `a favor ${usd(favor)}`];
+  if (debe) return ['rojo', `Debe ${usd(debe)}`, ''];
+  if (favor) return ['azul', `A favor ${usd(favor)}`, ''];
+  return null;
+}
+const marcas = c => (c.confianza ? '<span class="marca-c">De confianza</span>' : '') + (c.activo ? '' : '<span class="marca-c off">Inactivo</span>');
+const cuantos = n => `${n} pedido${n === 1 ? '' : 's'}`;
+
+function pintar() {
+  const puede = !!yo().clientes;
+  $('sinAcceso').hidden = puede; $('contenido').hidden = !puede;
+  if (!puede) { if ($('hoja').open) $('hoja').close(); return; }
+  $('filtros').innerHTML = Object.entries(FILTROS).map(([k, [n, f]]) => `<button type="button" data-filtro="${k}" aria-pressed="${k === filtro}">${n} <i>${visibles().filter(f).length}</i></button>`).join('');
+  const q = clave($('buscar').value);
+  const lista = visibles().filter(c => q ? clave(c.nombre + ' ' + c.telefono + ' ' + c.rif + ' ' + c.correo).includes(q) : FILTROS[filtro][1](c)).sort(ORDEN[$('orden').value]);
+  $('lista').innerHTML = lista.map(c => {
+    const n = pedidosDe(c).length, r = Object.keys(CUENTAS).map(k => [k, resumen(saldos(c, k))]);
+    if (!pc.matches) {
+      const con = r.filter(x => x[1]);
+      return `<article class="ficha" data-id="${c.id}"><div><button type="button" class="cli">${esc(c.nombre)}</button>${con.length ? con.slice(0, 1).map(([k, x]) => `<span class="fp p-${x[0]}">${x[1]} · ${CUENTAS[k]}</span>`).join('') : `<span class="fp p-${n ? 'verde' : 'gris'}">${n ? 'Solvente' : 'Sin pedidos'}</span>`}</div>
+        <div><span class="esp">${cuantos(n)}${c.telefono ? ' · ' + esc(c.telefono) : ''}${c.activo ? '' : ' · Inactivo'}</span>${con.length > 1 ? `<span class="fp p-${con[1][1][0]}">${con[1][1][1]} · ${CUENTAS[con[1][0]]}</span>` : con[0]?.[1][2] ? `<span class="fp p-azul">${con[0][1][2]}</span>` : ''}</div></article>`;
+    }
+    return `<article class="fila" data-id="${c.id}"><button type="button" class="cli">${esc(c.nombre)}${marcas(c)}</button><span>${esc(c.telefono)}</span><span title="${esc(c.notas)}">${esc(c.notas)}</span><span>${n}</span><span>${n ? larga(ultimo(c)) : ''}</span>${r.map(([k, x]) => x ? `<button type="button" class="pill ${x[0]}" data-cuenta="${k}">${x[1]}${x[2] ? ` <small>${x[2]}</small>` : ''}</button>` : `<button type="button" class="nada" data-cuenta="${k}" aria-label="${CUENTAS[k]}: sin saldo">—</button>`).join('')}</article>`;
+  }).join('') || `<p class="vacio">${q ? 'Ningún cliente coincide con la búsqueda.' : 'No hay clientes aquí.'}</p>`;
+}
+
+/* ---------- Ficha ---------- */
+const PESTANAS = { cuenta: 'Cuenta', pedidos: 'Pedidos', movimientos: 'Movimientos', datos: 'Datos' };
+function ficha(id, cual = pestana) {
+  const c = clientePorId(id);
+  if (!c) return;
+  abierto = id; pestana = cual;
+  const cuerpo = { cuenta: verCuenta, pedidos: verPedidos, movimientos: verMovimientos, datos: verDatos }[cual](c);
+  mostrar(`${esc(c.nombre)}${marcas(c)}`, `<nav class="filtros" aria-label="Secciones de la ficha">${Object.entries(PESTANAS).map(([k, n]) => `<button type="button" data-ac="pestana" data-v="${k}" aria-pressed="${k === cual}">${n}</button>`).join('')}</nav>${cuerpo}<p id="err" class="error" role="alert"></p>`,
+    cual === 'cuenta' ? '<button type="button" class="btn" data-ac="copiar">Copiar cuenta</button><button type="button" class="btn principal" data-ac="abonar">Guardar abono</button>' : cual === 'datos' ? '<button type="button" class="btn principal" data-ac="datos">Guardar datos</button>' : '');
+  if (cual === 'cuenta') verAbono();
+}
+function verCuenta(c) {
+  const s = Object.fromEntries(Object.keys(CUENTAS).map(k => [k, saldos(c, k)]));
+  const elegida = verCuenta.fija || (s.USD.debe || !s.BCV.debe ? 'USD' : 'BCV');
+  verCuenta.fija = null;
+  return Object.entries(CUENTAS).map(([k, n]) => {
+    const x = s[k], r = resumen({ debe: x.debe, favor: x.debe ? 0 : x.favor });
+    return `<section class="cuenta"><div class="cab"><b>${n}</b><span class="pill ${r ? r[0] : 'verde'}">${r ? r[1] : 'Solvente'}</span></div>${x.debe && x.favor ? `<div class="aviso-favor"><span>Tiene <b>${usd(x.favor)}</b> a favor sin usar.</span><button type="button" class="btn" data-ac="favor" data-v="${k}">Aplicar a su deuda</button></div>` : ''}</section>`;
+  }).join('') + `<section><h3>Registrar abono</h3><div class="grupo">${campo('Cuenta', `<select id="aCuenta">${Object.entries(CUENTAS).map(([k, n]) => `<option value="${k}"${k === elegida ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}<div>${htmlCobro()}<ul id="reparto" class="reparto"></ul></div></div></section>`;
+}
+function verAbono() {
+  const c = clientePorId(abierto), cuenta = $('aCuenta').value, monto = cent(num($('gMonto').value) || 0);
+  let t = verCobro(cuenta), filas = [];
+  if (monto > 0) {
+    const { partes, sobra } = repartir(c, cuenta, monto);
+    filas = partes.map(([p, q]) => `#${p.id} recibe ${usd(q)}, ${cent(pago(p).saldo - q) ? `resta ${usd(cent(pago(p).saldo - q))}` : 'queda pagado'}`);
+    if (sobra) filas.push(`${usd(sobra)} quedan a favor`);
+    t += 'Se reparte del pedido más viejo al más nuevo:';
+  }
+  $('gNota').textContent = t;
+  $('reparto').innerHTML = filas.map(f => `<li>${f}</li>`).join('');
+}
+function verPedidos(c) {
+  const l = pedidosDe(c).sort((a, b) => b.id - a.id);
+  return l.length ? `<ul class="lp">${l.map(p => { const g = pago(p); return `<li><a href="../pedidos/?pedido=${p.id}"><b>${esc(p.trabajo.split('\n')[0])}</b><span class="fp p-${g.c}">${g.t}</span><small>#${p.id}, ${larga(p.fecha)}${p.metros ? ', ' + mts(p.metros) : ''}</small><small style="text-align:right">${p.estado}</small></a></li>`; }).join('')}</ul>` : '<p class="vacio">Todavía no tiene pedidos.</p>';
+}
+function verMovimientos(c) {
+  const l = movsDe(c);
+  return (l.length ? htmlMovimientos(l, true) : '<p class="vacio">Todavía no tiene pagos.</p>')
+    + (c.historial.length ? `<details><summary>Cambios en la ficha</summary><ol class="hist">${c.historial.map(h => `<li>${esc(h.texto)}<br><time>${ROLES[h.rol].nombre}, ${hora(h.hora)}</time></li>`).join('')}</ol></details>` : '');
+}
+const CAMPOS = { nombre: 'Nombre', telefono: 'Teléfono', correo: 'Correo', rif: 'RIF o cédula', direccion: 'Dirección', notas: 'Notas' };
+function verDatos(c) {
+  const i = (k, tipo = 'text') => campo(CAMPOS[k], `<input id="d_${k}" type="${tipo}" value="${esc(c[k])}" maxlength="120" autocomplete="off">`);
+  const r = yo(), f = datos.fusiones.filter(x => x.principal === c.id && !x.deshecha).at(-1);
+  return `<section class="grupo">${i('nombre')}<div class="dos">${i('telefono', 'tel')}${i('rif')}</div>${i('correo', 'email')}${i('direccion')}${campo(CAMPOS.notas, `<textarea id="d_notas" maxlength="400">${esc(c.notas)}</textarea>`)}
+    ${r.precio ? `<label class="casilla"><input id="d_confianza" type="checkbox"${c.confianza ? ' checked' : ''}><span>De confianza: se le puede entregar aunque deba</span></label>` : ''}</section>
+    ${r.fusionar ? `<details class="paso plegado"><summary>Fusionar con otro cliente</summary><p>El otro cliente se une a <b>${esc(c.nombre)}</b>, con todos sus pedidos y pagos.</p><div class="linea" style="margin-top:12px">${campo('Cliente repetido', `<select id="dFusion"><option value="">Elegir…</option>${visibles().filter(x => x !== c).sort(ORDEN.nombre).map(x => `<option value="${x.id}">${esc(x.nombre)} (${cuantos(pedidosDe(x).length)})</option>`).join('')}</select>`)}<button type="button" class="btn" data-ac="fusionar">Fusionar</button></div></details>
+    ${f ? `<div class="aviso-favor"><span>Se unió con <b>${esc(clientePorId(f.otro).nombre)}</b>.</span><button type="button" class="btn" data-ac="separar">Deshacer fusión</button></div>` : ''}` : ''}
+    ${r.desactivar ? `<button type="button" class="btn${c.activo ? ' peligro' : ''}" data-ac="activar">${c.activo ? 'Desactivar cliente' : 'Reactivar cliente'}</button>` : ''}`;
+}
+function hojaNuevo() {
+  abierto = null;
+  mostrar('Nuevo cliente', `${campo('Nombre', '<input id="nNombre" maxlength="80" autocomplete="off">')}<p id="parecidos" class="nota"></p><p class="nota">Con el nombre basta. Lo demás se completa después en su ficha.</p><p id="err" class="error" role="alert"></p>`, '<button type="button" class="btn principal" data-ac="crear">Guardar cliente</button>');
+  $('nNombre').focus();
+}
+
+/* ---------- Acciones ---------- */
+function seguir(texto, cual) { guardar(); pintar(); ficha(abierto, cual); toast(texto); }
+const ACCIONES = {
+  cerrar() { $('hoja').close(); },
+  pestana(c, b) { ficha(c.id, b.dataset.v); },
+  crear() {
+    const nombre = $('nNombre').value;
+    if (!clave(nombre)) return error('Escribe el nombre del cliente.');
+    const ya = buscarCliente(nombre);
+    if (ya) { toast(`${ya.nombre} ya existe`); return ficha(ya.id, 'datos'); }
+    const c = crearCliente(nombre); guardar(); $('buscar').value = ''; filtro = 'todos'; pintar(); ficha(c.id, 'datos'); toast('Cliente guardado');
+  },
+  datos(c) {
+    const n = Object.fromEntries(Object.keys(CAMPOS).map(k => [k, $('d_' + k).value.trim()]));
+    if (!clave(n.nombre)) return error('Escribe el nombre del cliente.');
+    const otro = buscarCliente(n.nombre);
+    if (otro && otro !== c) return error(`Ya existe ${otro.nombre}. ${yo().fusionar ? 'Si son el mismo, usa Fusionar.' : 'Si son el mismo, pide a un administrador que los fusione.'}`);
+    if (n.correo && !$('d_correo').validity.valid) return error('Revisa el correo.');
+    const cambios = Object.keys(CAMPOS).filter(k => n[k] !== c[k]);
+    cambios.forEach(k => { anotar(c, `Cambió ${CAMPOS[k].toLowerCase()}: ${c[k] || 'vacío'} → ${n[k] || 'vacío'}`); c[k] = n[k]; });
+    const conf = $('d_confianza')?.checked ?? c.confianza;
+    if (conf !== c.confianza) { c.confianza = conf; anotar(c, conf ? 'Marcó de confianza' : 'Quitó de confianza'); cambios.push('confianza'); }
+    if (!cambios.length) return toast('No hay cambios');
+    seguir('Datos guardados', 'datos');
+  },
+  activar(c) {
+    if (c.activo && suma(c, 'debe') > 0 && !confirm(`${c.nombre} debe ${usd(suma(c, 'debe'))}. ¿Desactivarlo de todas formas? La deuda se conserva.`)) return;
+    c.activo = !c.activo; anotar(c, c.activo ? 'Reactivó el cliente' : 'Desactivó el cliente');
+    seguir(c.activo ? 'Cliente reactivado' : 'Cliente desactivado', 'datos');
+  },
+  completo(c) { const d = saldos(c, $('aCuenta').value).debe; if (d) { $('gMonto').value = d; verAbono(); } else error('No tiene deuda en esta cuenta.'); },
+  abonar(c) {
+    const cuenta = $('aCuenta').value, monto = cent(num($('gMonto').value));
+    if (!(monto > 0)) return error('Escribe el monto recibido.');
+    const cobro = leerCobro(cuenta);
+    if (!cobro) return;
+    abonar(c, cuenta, monto, cobro); verCuenta.fija = cuenta; seguir('Abono guardado, por confirmar', 'cuenta');
+  },
+  favor(c, b) { const u = aplicarFavor(c, b.dataset.v); verCuenta.fija = b.dataset.v; seguir(`Se aplicaron ${usd(u)}`, 'cuenta'); },
+  confirmar(c, b) { confirmarPago(b.dataset.grupo); seguir('Pago confirmado', 'movimientos'); },
+  anular(c, b) { if (yo().anular && anularPago(b.dataset.grupo)) seguir('Pago anulado', 'movimientos'); },
+  async copiar(c) {
+    const l = [`Estado de cuenta: ${c.nombre}`, larga(dia())];
+    for (const [k, n] of Object.entries(CUENTAS)) {
+      const s = saldos(c, k);
+      if (!s.debe && !s.favor) continue;
+      l.push('', n); conDeuda(c, k).forEach(p => l.push(`#${p.id} ${p.trabajo.split('\n')[0]}: ${usd(pago(p).saldo)}`));
+      if (s.debe) l.push(`Debe: ${usd(s.debe)}`); if (s.favor) l.push(`A favor: ${usd(s.favor)}`);
+    }
+    if (l.length === 2) l.push('', 'Solvente');
+    try { await navigator.clipboard.writeText(l.join('\n')); toast('Cuenta copiada, lista para pegar'); } catch { error('No se pudo copiar desde este navegador.'); }
+  },
+  fusionar(c) {
+    const o = clientePorId(Number($('dFusion').value));
+    if (!yo().fusionar || !o) return error('Elige el cliente repetido.');
+    const ps = pedidosDe(o), as = datos.abonos.filter(a => a.clienteId === o.id);
+    if (!confirm(`${o.nombre} se unirá a ${c.nombre}: ${cuantos(ps.length)}. Se puede deshacer después. ¿Continuar?`)) return;
+    /* Se guarda qué se movió y qué datos se completaron, para poder deshacerlo exacto. */
+    const completados = Object.keys(CAMPOS).filter(k => k !== 'nombre' && !c[k] && o[k]);
+    datos.fusiones.push({ principal: c.id, otro: o.id, pedidos: ps.map(p => p.id), abonos: as.map(a => a.id), completados });
+    ps.forEach(p => { p.clienteId = c.id; }); as.forEach(a => { a.clienteId = c.id; }); completados.forEach(k => { c[k] = o[k]; });
+    o.fusionado = c.id; anotar(c, `Unió a ${o.nombre}: ${cuantos(ps.length)}`);
+    seguir('Clientes fusionados', 'datos');
+  },
+  separar(c) {
+    const f = datos.fusiones.filter(x => x.principal === c.id && !x.deshecha).at(-1), o = clientePorId(f.otro);
+    if (!yo().fusionar || !confirm(`${o.nombre} volverá a ser un cliente aparte, con sus ${cuantos(f.pedidos.length)}. ¿Continuar?`)) return;
+    const suyos = new Set(f.pedidos), cruzado = [...datos.abonos.map(a => a.id), ...datos.pedidos.flatMap(p => p.pagos.map(x => x.grupo))].some(g => {
+      const ab = datos.abonos.find(a => a.id === g), en = datos.pedidos.filter(p => p.clienteId === c.id && p.pagos.some(x => x.grupo === g && !x.anulado)).map(p => suyos.has(p.id));
+      if (ab && ab.clienteId === c.id && !ab.anulado) en.push(f.abonos.includes(ab.id));
+      return en.includes(true) && en.includes(false);
+    });
+    if (cruzado) return error('Después de unirlos hubo pagos repartidos entre los dos. Anula esos pagos antes de separarlos.');
+    datos.pedidos.forEach(p => { if (suyos.has(p.id)) p.clienteId = o.id; }); datos.abonos.forEach(a => { if (f.abonos.includes(a.id)) a.clienteId = o.id; });
+    f.completados.forEach(k => { if (c[k] === o[k]) c[k] = ''; });
+    delete o.fusionado; f.deshecha = true; anotar(c, `Separó a ${o.nombre}`);
+    seguir('Fusión deshecha', 'datos');
+  }
+};
+
+/* ---------- Eventos ---------- */
+$('buscar').oninput = pintar;
+$('orden').onchange = pintar;
+$('nuevo').onclick = hojaNuevo;
+$('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; $('buscar').value = ''; pintar(); } };
+$('lista').onclick = e => {
+  const f = e.target.closest('[data-id]'), k = e.target.closest('[data-cuenta]');
+  if (f) { if (k) verCuenta.fija = k.dataset.cuenta; ficha(Number(f.dataset.id), 'cuenta'); }
+};
+$('hoja').onclick = e => {
+  if (e.target === $('hoja')) return $('hoja').close();
+  const b = e.target.closest('[data-ac]'); if (b) ACCIONES[b.dataset.ac](clientePorId(abierto), b);
+};
+$('hoja').oninput = e => {
+  if (['gMonto', 'gMetodo', 'gTasa', 'aCuenta'].includes(e.target.id)) verAbono();
+  if (e.target.id === 'nNombre') { const q = clave(e.target.value), l = q ? visibles().filter(c => clave(c.nombre).includes(q)).slice(0, 4) : []; $('parecidos').textContent = l.length ? `Ya existen: ${l.map(c => c.nombre).join(', ')}` : ''; }
+};
+$('hoja').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'nNombre') ACCIONES.crear(); };
+$('hoja').onclose = () => { abierto = null; };
+document.addEventListener('cambiorol', pintar);
+document.addEventListener('cambiodatos', () => { if (!$('hoja').open) pintar(); });
+pc.onchange = pintar;
+pintar();
+/* Enlace directo desde Pedidos: ?cliente=1 */
+const directo = Number(new URLSearchParams(location.search).get('cliente'));
+if (directo) { history.replaceState(null, '', location.pathname); if (yo().clientes) ficha(directo, 'cuenta'); }
