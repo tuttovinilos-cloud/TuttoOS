@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#153bff">
 <title>Pedidos · TuttoOS (muestra)</title>
-<link rel="stylesheet" href="pedidos.css?v=1">
+<link rel="stylesheet" href="pedidos.css?v=2">
 </head>
 <body>
 <p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
@@ -20,13 +20,14 @@
     <button id="nuevo" class="btn principal" type="button">Nuevo pedido</button>
   </div>
   <nav id="filtros" class="filtros" aria-label="Filtrar pedidos"></nav>
-  <div class="cabecera" aria-hidden="true"><span>N.º</span><span>Cliente y trabajo</span><span>Material</span><span>Metros</span><span>Entrega</span><span>Estado</span><span>Pago</span></div>
+  <div class="cabecera" aria-hidden="true"><span>N.º</span><span>Cliente</span><span>Trabajo</span><span>Material</span><span>Impresión</span><span>Metros</span><span>Monto</span><span>Entrega</span><span>Estado</span><span>Para cuándo</span><span>Pago</span></div>
+  <div id="rapida" class="rapida" role="group" aria-label="Agregar pedido rápido"></div>
   <div id="lista"></div>
   <button id="reiniciar" class="enlace" type="button">Reiniciar la muestra</button>
 </main>
 <dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
-<script src="pedidos.js?v=1"></script>
+<script src="pedidos.js?v=2"></script>
 </body>
 </html>

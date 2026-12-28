@@ -22,7 +22,9 @@ Administrador, Supervisor, Contador, Ventas, Diseñador, Marketing, Operador y E
 - Los 5 minutos no bloquean lo que falta por llenar ni el estado.
 - El operador pone y corrige los metros de cualquier pedido, pero no el precio.
 - Si cambian los metros de un pedido con pagos, el monto no cambia hasta que se apruebe.
-- El total siempre es metros × precio por metro. Nadie lo escribe a mano.
+- El monto se propone con metros, material e impresión, y quien maneja precios puede escribirlo a mano. También se puede poner sin metros.
+- Material e impresión llevan color, el mismo de Comanda, para reconocerlos rápido.
+- En PC el pedido se monta en una fila, sin abrir ventanas. Metros y estado se cambian en la misma tabla. En el teléfono se usa la ventana.
 - Hay que avisar si otra persona cambió el pedido mientras se editaba.
 
 ## Pagos
