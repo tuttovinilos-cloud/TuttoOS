@@ -2,18 +2,25 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://qnlyowkarzvabfjiosiu.supabase.co https://ujfdsabypflseijatxba.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://qnlyowkarzvabfjiosiu.supabase.co https://ujfdsabypflseijatxba.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#153bff">
 <title>Estadística · TuttoOS (muestra)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="../../recursos/comun.css?v=35">
-<link rel="stylesheet" href="../../recursos/tarjetas.css?v=35">
-<link rel="stylesheet" href="estadisticas.css?v=35">
+<link rel="preload" href="../../recursos/letras/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../recursos/letras/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../recursos/letras/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../recursos/comun.css?v=36">
+<link rel="stylesheet" href="../../recursos/tarjetas.css?v=36">
+<link rel="stylesheet" href="estadisticas.css?v=36">
+<!-- La página se pinta una sola vez, ya con sus datos: así no salta al cargar. -->
+<script defer blocking="render" src="../../recursos/comun.js?v=36"></script>
+<script defer blocking="render" src="../../recursos/tipos.js?v=36"></script>
+<script defer blocking="render" src="../../recursos/datos.js?v=36"></script>
+<script defer blocking="render" src="../../recursos/comanda.js?v=36"></script>
+<script defer blocking="render" src="../../recursos/nube.js?v=36"></script>
+<script defer blocking="render" src="estadisticas.js?v=36"></script>
 </head>
 <body data-pagina="estadisticas">
 <p class="aviso"><strong>Muestra.</strong> Los datos son inventados y se guardan solo en este equipo. No escribas datos reales.</p>
@@ -54,11 +61,5 @@
 <dialog id="hoja" aria-labelledby="tituloHoja"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="vacio">Activa JavaScript para usar esta página.</p></noscript>
-<script src="../../recursos/comun.js?v=35"></script>
-<script src="../../recursos/tipos.js?v=35"></script>
-<script src="../../recursos/datos.js?v=35"></script>
-<script src="../../recursos/comanda.js?v=35"></script>
-<script src="../../recursos/nube.js?v=35"></script>
-<script src="estadisticas.js?v=35"></script>
 </body>
 </html>

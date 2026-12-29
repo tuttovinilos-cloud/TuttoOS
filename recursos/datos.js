@@ -48,7 +48,7 @@ const opciones = (lista, actual) => lista.map(o => `<option${o === actual ? ' se
 const hora = h => new Date(h).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' });
 function mostrar(titulo, cuerpo, pie = '') {
   $('hoja').innerHTML = `<div class="hoja"><header><h2 id="tituloHoja">${titulo}</h2><button type="button" class="cerrar" data-ac="cerrar" aria-label="Cerrar">×</button></header><div class="cuerpo">${cuerpo}</div>${pie ? `<div class="pie">${pie}</div>` : ''}</div>`;
-  if (!$('hoja').open) $('hoja').showModal();
+  if (!$('hoja').open) { $('hoja').showModal(); abrirDesde($('hoja')); }
 }
 const campo = (n, html) => `<label class="campo"><span>${n}</span>${html}</label>`;
 const error = t => { $('err').textContent = t; $('err').scrollIntoView({ block: 'center' }); };

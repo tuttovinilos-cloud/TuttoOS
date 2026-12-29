@@ -117,7 +117,7 @@ function pintarMenu() {
   $('menu').innerHTML = enlaces(l.slice(0, corte)) + (resto.length ? `<button type="button" id="mas" aria-expanded="false" aria-controls="extras"${resto.some(p => p.id === actual) ? ' class="aqui"' : ''}>Más</button><div id="extras" class="extras">${enlaces(resto)}</div>` : '');
   revisarPagina(l);
 }
-$('barraGeneral').innerHTML = `<a class="marca" href="${RAIZ}app/"><img src="${RAIZ}recursos/logo-tutto.svg" alt="Tutto Vinilos, inicio" width="108" height="32"></a>
+$('barraGeneral').innerHTML = `<a class="marca" href="${RAIZ}app/pedidos/"><img src="${RAIZ}recursos/logo-tutto.svg" alt="Tutto Vinilos, inicio" width="108" height="32"></a>
   <nav id="menu" class="menu" aria-label="Páginas"></nav>
   <div class="rol"><label for="rol">Ver como</label><select id="rol"></select></div>`;
 function pintarRol() { if (NUBE) { $('rol').hidden = true; $('rol').previousElementSibling.hidden = true; if (!$('cuenta')) $('rol').parentElement.insertAdjacentHTML('beforeend', '<button type="button" id="cuenta"></button>'); $('cuenta').textContent = yo().nombre; return; } $('rol').innerHTML = Object.entries(GENTE).filter(([, p]) => p.activo).map(([k, p]) => `<option value="${k}"${k === rol ? ' selected' : ''}>${p.nombre}${p.nombre.startsWith(p.rol) ? '' : ` (${p.rol})`}</option>`).join(''); }
@@ -131,3 +131,25 @@ $('rol').onchange = e => {
   pintarMenu();
   document.dispatchEvent(new Event('cambiorol'));
 };
+
+/* ---------- Movimiento ---------- */
+const POCO_MOVIMIENTO = matchMedia('(prefers-reduced-motion: reduce)');
+/* Con mouse, la página del menú que está bajo el cursor crece y sus vecinas la acompañan. Con el dedo no: taparía lo que crece. */
+$('menu').onpointermove = e => {
+  if (e.pointerType !== 'mouse' || POCO_MOVIMIENTO.matches || innerWidth < 1000) return;
+  $('menu').querySelectorAll('a').forEach(a => { const c = a.getBoundingClientRect(), d = Math.abs(e.clientX - c.left - c.width / 2); a.style.scale = 1 + .16 * Math.max(0, 1 - d / 150) ** 2; });
+};
+$('menu').onpointerleave = () => $('menu').querySelectorAll('a').forEach(a => { a.style.scale = ''; });
+/* La ficha crece desde la fila tocada y el nombre viaja hasta el título. */
+let origen = null;
+document.addEventListener('click', e => { const f = e.target.closest?.('#lista .ficha, #lista .fila, #lista .pedido'); origen = f && { f, n: f.querySelector('.cli') }; if (f) setTimeout(() => { origen = null; }); }, true);
+function abrirDesde(d) {
+  const o = origen; origen = null;
+  if (!o?.f.isConnected || POCO_MOVIMIENTO.matches || !d.animate) return;
+  /* Todo se mide antes de empezar a mover. */
+  const h = d.querySelector('h2'), x = o.n?.getBoundingClientRect(), y = h?.getBoundingClientRect(), a = o.f.getBoundingClientRect(), b = d.getBoundingClientRect(), dx = Math.max(0, a.left - b.left), dy = a.top - b.top, t = { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  d.animate([{ opacity: 1, translate: `0 ${dy}px`, clipPath: `inset(0 ${Math.max(0, b.right - a.right)}px ${Math.max(0, b.height - a.height)}px ${dx}px round 14px)` }, { opacity: 1, translate: '0 0', clipPath: 'inset(0 round 22px)' }], t);
+  if (!x || !y) return;
+  const k = parseFloat(getComputedStyle(o.n).fontSize) / parseFloat(getComputedStyle(h).fontSize);
+  if (x.left >= b.left - 1 && x.left < b.right) h.animate([{ transformOrigin: '0 0', transform: `translate(${x.left - y.left}px,${x.top - y.top - dy}px) scale(${k})` }, { transformOrigin: '0 0', transform: 'none' }], t);
+}

@@ -167,3 +167,13 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 ## Descartado por complicado
 
 Datos obligatorios del cliente, firma y fotos en la entrega, límite de deuda por cliente, solicitudes de cambio con varios pasos e inventario automático.
+
+## Carga y movimiento
+
+- Las letras (Inter y Montserrat, licencia OFL) están en `recursos/letras`, recortadas al español. No se pide nada a Google.
+- Los programas van con `defer blocking="render"`: la página se pinta una sola vez, ya con sus datos, y no salta.
+- Entre páginas el contenido se funde y la pastilla del menú viaja (View Transitions). La ficha crece desde la fila tocada. En navegadores viejos simplemente no se mueve.
+- El menú crece bajo el cursor solo en PC con mouse. En el teléfono el dedo taparía lo que crece.
+- Desenfoque solo detrás de las ventanas y en el menú de abajo del teléfono: en más sitios haría lento el desplazamiento.
+- Los colores de la marca y de estado están en OKLCH en `:root`, con los mismos valores de antes.
+- Quien tiene activado "reducir movimiento" no ve ninguna animación.
