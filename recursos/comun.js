@@ -23,7 +23,17 @@ const ROLES_INICIALES = JSON.parse(JSON.stringify(ROLES));
 /* Copia de la base en esta pestaña. Si no hay sesión, se muestra la muestra. La mantiene recursos/nube.js. */
 const CLAVE_NUBE = 'tuttoos_nube_v1';
 let NUBE = null;
-try { const g = JSON.parse(sessionStorage.getItem(CLAVE_NUBE)); if (g?.datos && g.yo && localStorage.getItem('tuttoos_sesion_v2')) NUBE = g; } catch { /* sin almacenamiento */ }
+/* La copia de este equipo permite abrir al instante; lo nuevo llega enseguida. Sin sesión, vieja de más de 7 días o viendo la muestra, no se usa. */
+const COPIA = 'tuttoos_copia_v1';
+let deCopia = false;
+try {
+  const sirve = g => g?.datos && g.yo;
+  if (localStorage.getItem('tuttoos_sesion_v2')) {
+    const g = JSON.parse(sessionStorage.getItem(CLAVE_NUBE));
+    if (sirve(g)) NUBE = g;
+    else if (!sessionStorage.getItem('tuttoos_ver_muestra')) { const c = JSON.parse(localStorage.getItem(COPIA)); if (sirve(c) && Date.now() - c.hora < 7 * 864e5) { NUBE = c; deCopia = true; } }
+  }
+} catch { /* sin almacenamiento */ }
 const CLAVE_EQUIPO = 'tuttoos_equipo_v2';
 const limpio = (v, n = 40) => String(v ?? '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const personaNueva = (id, nombre, rol, mas) => ({ id, nombre, rol, activo: true, telefono: '', nota: '', extra: {}, tardes: {}, ...mas });

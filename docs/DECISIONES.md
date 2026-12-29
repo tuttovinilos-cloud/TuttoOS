@@ -134,6 +134,7 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Las tablas están cerradas. La página solo llama funciones que revisan permisos, firman quién y cuándo, y rechazan lo que no corresponde. La pantalla no decide nada.
 - La base hace cumplir: los 5 minutos, quién pone metros y montos, que los pagos se anulan y no se borran, que nadie confirma un pago que recibió, y que una referencia no se repite.
 - Cada cambio queda en `tutto.auditoria` con su antes y su después.
+- Cada equipo guarda una copia para abrir al instante (`tuttoos_copia_v1`) y después trae solo lo nuevo. Se borra al salir, al vencer la sesión o si desactivan a la persona, y no se usa con más de 7 días.
 - Si dos personas cambian lo mismo a la vez, vale el primero y se avisa al segundo. Sin internet, el cambio espera y se manda al volver.
 - Entrada: se elige el nombre en la lista y se usa Face ID o huella, o una clave de al menos 10 caracteres. Quien no tiene clave la crea ahí mismo. El administrador da un código de un solo uso a cada persona. El dominio de las huellas es `tuttovinilos.com`; no se debe cambiar.
 - Face ID o huella se ofrece una vez por equipo y se maneja en Mi cuenta, donde también se quita un equipo perdido. Se enciende en Supabase, Authentication, Passkeys: ID `tuttovinilos.com` y origen `https://www.tuttovinilos.com`. El ID no se cambia nunca: si cambia, todos tendrían que activarlo otra vez.

@@ -24,7 +24,7 @@ async function token(forzar) {
     const r = almacen(localStorage, SESION); if (!r) throw new Vencida();
     const s = await pedir('/auth/v1/token?grant_type=refresh_token', { refresh_token: r });
     if (s.j?.access_token) { guardarSesion(s.j); return pase.token; }
-    if (s.estado >= 400 && s.estado < 500 && s.estado !== 429) { almacen(localStorage, SESION, null); throw new Vencida(); }
+    if (s.estado >= 400 && s.estado < 500 && s.estado !== 429) { almacen(localStorage, SESION, null); almacen(localStorage, COPIA, null); throw new Vencida(); }
     throw new TypeError('sin red');
   }).finally(() => { renovando = null; });
   return renovando;
@@ -52,15 +52,17 @@ async function abrir() {
   const r = await llamar('leer', { desde: 0, generacion: 0 });
   const n = { yo: r.yo, usuario: r.usuario, gen: r.gen, rev: r.rev, etapa: r.etapa, importado: r.importado, hora: Date.now(), equipo: equipoDe(r), revs: {}, pend: null, datos: Object.fromEntries(TIPOS_FICHA.map(t => [t, []])) };
   r.fichas.forEach(f => { n.datos[f.t].push(f.d); n.revs[f.t + '/' + f.i] = f.r; });
-  sessionStorage.setItem(CLAVE_NUBE, JSON.stringify(n)); almacen(sessionStorage, MUESTRA, null);
+  const j = JSON.stringify(n); sessionStorage.setItem(CLAVE_NUBE, j); almacen(sessionStorage, MUESTRA, null); guardarCopia(j);
 }
+/* Si no cabe se borra la anterior, para no abrir con algo de otra persona o muy viejo. */
+function guardarCopia(j) { try { localStorage.setItem(COPIA, j); } catch { almacen(localStorage, COPIA, null); } }
 const recargar = async () => { await abrir(); saliendo = true; location.reload(); };
 
 /* ---------- Guardar ---------- */
 if (NUBE) {
   /* La foto es lo último que se mandó o llegó. Comparar con ella dice qué cambió. */
   const fotos = new Map(), mapas = {};
-  let enviando = false, sucio = false, espera = 0, porPintar = false;
+  let enviando = false, sucio = false, espera = 0, porPintar = false, alDia = false;
   const todas = f => TIPOS_FICHA.forEach(t => datos[t].forEach(d => f(t, d)));
   /* Lo que quedó sin mandar antes de recargar no tiene foto: así se vuelve a mandar. */
   const faltaban = new Set(NUBE.sueltas || []);
@@ -143,15 +145,20 @@ if (NUBE) {
       if (r.todo && r.gen !== NUBE.gen) { if (document.querySelector('dialog[open]')) return; return recargar(); }
       let algo = false;
       r.fichas.forEach(f => { const o = deTipo(f.t).get(f.i); if (!o || fotos.get(f.t + '/' + f.i) === sinVinculo(o)) { if (poner(f)) algo = true; } });
-      NUBE.rev = r.rev; NUBE.hora = Date.now();
+      NUBE.rev = r.rev; NUBE.hora = Date.now(); alDia = true;
       const e = JSON.stringify(equipoDe(r)), abre = () => PAGINAS.map(p => !!yo()[p.puede]).join(), antes = abre();
       if (e !== JSON.stringify(equipo) && !document.querySelector('dialog[open]')) { NUBE.equipo = equipo = JSON.parse(e); equipo.historial.forEach(x => vistos.add(x)); armarEquipo(); /* Si cambió lo que puede abrir, se trae todo otra vez: la base decide qué manda. */ if (antes !== abre()) return recargar(); pintarRol(); pintarMenu(); algo = true; }
       if (algo) { indice = null; completarCatalogos(); persistir(); repintar(); }
       enLinea();
-    } catch (x) { if (x instanceof Vencida) { persistir(); entrada(x.message && x.message !== 'No tienes acceso.' ? x.message : 'Tu sesión terminó. Entra otra vez.'); } else if (x instanceof TypeError) sinInternet(); }
+    } catch (x) { if (x instanceof Vencida) { persistir(); almacen(localStorage, COPIA, null); entrada(x.message && x.message !== 'No tienes acceso.' ? x.message : 'Tu sesión terminó. Entra otra vez.'); } else if (x instanceof TypeError) sinInternet(); }
   }
   setInterval(traer, 15000); document.addEventListener('visibilitychange', traer); addEventListener('online', () => { if (NUBE.pend) enviar(); else traer(); }); addEventListener('offline', sinInternet);
-  setTimeout(() => { if (NUBE.pend || faltaban.size) enviar(); else traer(); }, 300);
+  setTimeout(() => { if (NUBE.pend || faltaban.size) enviar(); else traer(); }, deCopia ? 0 : 300);
+  if (deCopia) setTimeout(() => { if ($('sinc')?.textContent === 'En línea' && !alDia) estado('Actualizando…'); });
+  /* Al salir se guarda la copia para la próxima vez, solo si todo está en la base. */
+  let copiada = '';
+  const copiar = () => { const v = `${NUBE.gen}/${NUBE.rev}/${dia()}`; if (saliendo || enviando || NUBE.pend || v === copiada || !almacen(localStorage, SESION) || sueltas().length) return; NUBE.sueltas = []; copiada = v; guardarCopia(JSON.stringify(NUBE)); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) copiar(); }); addEventListener('pagehide', copiar);
   addEventListener('beforeunload', e => { if (!saliendo && (enviando || NUBE.pend)) { persistir(); e.preventDefault(); } });
 }
 
@@ -236,7 +243,7 @@ async function conClave(usuario, clv) {
   await dentro(s.j, usuario);
 }
 async function dentro(s, usuario) {
-  guardarSesion(s); if (usuario) almacen(localStorage, USUARIO, usuario.trim());
+  almacen(localStorage, COPIA, null); guardarSesion(s); if (usuario) almacen(localStorage, USUARIO, usuario.trim());
   /* Con cambios sin guardar y la misma persona, se sigue donde estaba. */
   if (NUBE?.pend) { const r = await llamar('leer', { desde: NUBE.rev, generacion: NUBE.gen }); if (r.yo === NUBE.yo) return location.reload(); }
   await recargar();
@@ -281,7 +288,7 @@ function pideDe(olvido) {
     const c = $('enNueva').value, m = malaClave(c); if (m) throw new Error(m);
     if (!p.admin) { const r = await acceso({ accion: 'activar', usuario: p.usuario, codigo: $('enCodigo').value, clave: c }); return dentro(r.session, r.usuario); }
     const r = await acceso({ accion: 'primera', nombre: p.nombre, pin: $('enPin').value, clave: c });
-    guardarSesion(r.session); almacen(localStorage, USUARIO, r.usuario);
+    almacen(localStorage, COPIA, null); guardarSesion(r.session); almacen(localStorage, USUARIO, r.usuario);
     paso('Trayendo tus datos…');
     try {
       /* Los nombres de Comanda se reconocen con el equipo que ya está en la base. */
@@ -322,7 +329,7 @@ async function salir() {
   if (NUBE?.pend && !confirm('Hay cambios sin guardar. Si sales ahora se pierden. ¿Salir?')) return;
   try { await pedir('/auth/v1/logout?scope=local', {}, await token()); } catch { /* la sesión ya no servía */ }
   saliendo = true;
-  [SESION].forEach(k => almacen(localStorage, k, null)); [CLAVE_NUBE, MUESTRA, CLAVE_COMO].forEach(k => almacen(sessionStorage, k, null)); location.reload();
+  [SESION, COPIA].forEach(k => almacen(localStorage, k, null)); [CLAVE_NUBE, MUESTRA, CLAVE_COMO].forEach(k => almacen(sessionStorage, k, null)); location.reload();
 }
 function miCuenta() {
   marco(esc(yo().nombre), `<p class="nota">${esc(yo().rol)} · Usuario: ${esc(NUBE.usuario || '')}</p>${NUBE.etapa === 'prueba' ? '<p class="nota">Etapa de prueba: lo que cambies se guarda en TuttoOS, no en Comanda.</p>' : ''}${hayLlaves ? '<button type="button" class="btn lleno" id="cuLlave" disabled>Activar Face ID o huella en este equipo</button><div id="cuLlaves"></div>' : ''}
