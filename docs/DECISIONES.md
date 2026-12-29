@@ -87,12 +87,16 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 
 ## Proyecto
 
-- Hay dos formas: **Exprés**, un servicio corto como un corte láser, y **Proyecto**, con uno o varios trabajos dentro. Un exprés que crece pasa a proyecto sin volver a escribirlo.
-- Un proyecto mezcla letreros y servicios rápidos. Cada trabajo tiene su tipo, su ficha y sus pasos.
+- Hay dos formas: **Rápido**, un servicio corto como un corte láser, y **Proyecto**, con uno o varios trabajos dentro. Un rápido que crece pasa a proyecto sin volver a escribirlo.
+- Un proyecto mezcla letreros y servicios rápidos. Cada trabajo tiene su tipo, su ficha y sus etapas.
+- El seguimiento sale solo, sin formularios. Cada tipo trae entre una y siete etapas (Impresión, Corte, Banda, Armado, Luz, Fijación, Instalación…) y se marcan con un toque, incluso desde la lista. Los pasos finos solo se leen: dicen qué incluye la etapa.
+- Lo que hace un proveedor lleva dos toques: enviado y volvió. Se cuentan los días afuera.
+- Al marcar la última etapa, el proyecto queda Listo si la persona puede cambiar el estatus. Si no, sale en Revisar.
+- **Revisar** junta lo atrasado, lo que se entrega hoy, lo que toca revisar, lo que lleva 3 días afuera y lo que lleva 3 días sin movimiento. Una fecha de revisión futura calla el aviso hasta ese día.
 - Los pasos salen del tipo y de lo elegido (`recursos/tipos.js`). Solo se ofrece lo compatible: sin luz no hay pasos eléctricos, y sin instalación no hay pasos en sitio, pero la fijación se prepara igual.
-- Lo que falta definir se avisa, no se inventa. "Caja de luz" y "Otro letrero" no tienen pasos confirmados: se agregan a mano.
+- Lo que falta definir se avisa, no se inventa. "Caja de luz" lleva etapas generales, por confirmar en el taller. "Otro letrero" trae solo Fabricación y se le agregan etapas a mano.
 - Se cobra el proyecto completo. Si los trabajos tienen monto, el total es la suma; si no, se pone uno global.
-- El seguimiento dice qué sigue, quién, cuándo y qué se está esperando. La fecha de seguimiento es distinta de la de entrega.
+- Solo si algo está trancado se anota qué se espera, quién lo resuelve y cuándo volver a revisar (si no se pone fecha, en 2 días). Al avanzar una etapa, la espera se quita sola. La fecha de seguimiento es distinta de la de entrega.
 - Pedidos y proyectos comparten la cuenta del cliente. Al abonar se elige qué se paga primero; lo que sobra pasa al otro grupo y lo último queda a favor. Dentro de cada grupo, primero lo más viejo.
 - Un pago mayor que la deuda pide confirmación.
 

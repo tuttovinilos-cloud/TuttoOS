@@ -1,16 +1,24 @@
 /* Solo lo propio de Proyecto. Lo común está en recursos/comun.css y recursos/tabla.css */
 @media(min-width:1000px){
- .cabecera,.rapida,.pedido{grid-template-columns:42px 72px minmax(0,1fr) minmax(0,2fr) minmax(130px,.6fr) 110px minmax(100px,.45fr) 92px minmax(150px,.6fr);min-width:0}
+ .cabecera,.rapida,.pedido{grid-template-columns:42px 72px minmax(0,1fr) minmax(0,2fr) minmax(104px,.5fr) 168px minmax(100px,.45fr) 92px minmax(150px,.6fr);min-width:0}
 }
 .tipo{overflow:hidden}.tipo b{display:inline-block;max-width:100%;padding:0 11px;border-radius:13px;background:#eef1ff;color:#1a37cf;font-weight:600;font-size:12.5px;line-height:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.tipo .ex{background:#fff0dc;color:#7a4300}
 .avc,.ta{display:flex;align-items:center;gap:8px}.av{flex:1;height:7px;border-radius:4px;background:#dfe5f2;overflow:hidden}.av i{display:block;height:100%;background:#12803e}.avc small,.ta small{font-size:12.5px;color:#4c5a73}
-.esperando{color:#7a4300;font-weight:600}.tra .esperando{display:inline-block;margin-right:8px;padding:0 9px;border-radius:11px;background:#fff0c9;font-size:12px;line-height:22px}
+.esperando{color:#7a4300;font-weight:600}.tra .esperando{display:inline-block;max-width:62%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;margin-right:8px;padding:0 9px;border-radius:11px;background:#fff0c9;font-size:12px;line-height:22px}
 .formas{display:grid;gap:10px}.formas button{display:grid;gap:2px;padding:12px 16px;text-align:left;border:1px solid var(--borde);border-radius:14px;background:#fff}.formas small{font-size:14px;color:var(--suave)}
 .formas button[aria-pressed=true]{border-color:var(--azul);background:#eef2ff;box-shadow:inset 0 0 0 1px var(--azul)}
 .nombre{font-weight:700;font-size:18px;overflow-wrap:anywhere}.col{display:grid;gap:14px}.ancho{width:100%;margin-top:12px}.izq{margin:0;text-align:left}
 .trabajos,.pasos{list-style:none;padding:0}.trabajos{display:grid;gap:10px}
 .trabajos button{display:grid;gap:6px;width:100%;padding:13px 16px;text-align:left;border:1px solid var(--borde);border-radius:14px;background:#fff}.trabajos button:hover{background:#f3f5fd}
 .tt{display:flex;justify-content:space-between;gap:12px;font-weight:600}.tt b{overflow-wrap:anywhere}.td{font-size:14px;color:var(--suave)}
-.pasos li{border-bottom:1px solid var(--linea)}.pasos li:last-child{border:0}.pasos label{display:flex;gap:14px;align-items:flex-start;padding:11px 0;cursor:pointer}
-.pasos input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:#12803e}.pasos small{display:block;font-size:13px;color:var(--suave)}.pasos em{font-style:normal;font-size:13px;font-weight:600;padding:2px 9px;border-radius:11px;background:#fff0dc;color:#7a4300}.pasos .ya{color:#11683a}
+.avc .sig i{display:inline-block;width:13px;height:13px;margin-right:7px;border:2px solid #12803e;border-radius:50%;vertical-align:-2px}
+.trabajos .sig{border-color:#12803e;background:#e9f8ef;display:block;width:100%;margin-top:8px;text-align:center}
+.pasos li{border-bottom:1px solid var(--linea)}.pasos li:last-child{border:0}
+.pasos button{display:flex;gap:14px;align-items:center;width:100%;min-height:56px;padding:9px 0;text-align:left;background:none;border:0;color:inherit}.pasos button:disabled{cursor:default}
+.pasos i{flex:none;display:grid;place-items:center;width:28px;height:28px;border:2px solid #aab6d3;border-radius:50%;font:700 16px/1 var(--titulo);color:#fff}.pasos .ya i{background:#12803e;border-color:#12803e}.pasos .va i{background:#fff0c9;border-color:#c98a00}
+.pasos small{display:block;font-size:13px;color:var(--suave)}.pasos small:empty{display:none}.pasos .ya b{color:#11683a}.pasos button:not(:disabled):hover b{text-decoration:underline}
+.sig,.ficha .sig{flex:none;min-height:44px;padding:0 20px;border:1px solid #12803e;border-radius:14px;background:#e9f8ef;color:#0a6330;font-size:15px;font-weight:700}.sig:hover{background:#d6f5e0}
+.ficha .toca{align-items:center;padding-top:8px;margin-top:4px;border-top:1px solid var(--linea)}.toca span{min-width:0}
+#deshacer{margin-left:14px;padding:4px 0;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline}
+@media(min-width:1000px){.avc .sig,.quieta{flex:0 1 auto;min-width:0;max-width:calc(100% - 34px);height:32px;min-height:0;padding:0 12px;border-radius:16px;font-size:13px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.quieta{padding:0}}
 .falta{padding:12px 16px;border-radius:14px;background:#fff0c9;color:#5d3a00;font-weight:500}
