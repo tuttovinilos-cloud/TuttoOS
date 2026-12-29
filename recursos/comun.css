@@ -56,16 +56,20 @@ select.color{font-weight:600}
 .vacio{padding:56px 16px;text-align:center;color:var(--suave)}
 .enlace{display:block;margin:0 auto;min-height:44px;background:none;border:0;color:var(--suave);text-decoration:underline;text-underline-offset:3px}
 #globo{position:fixed;z-index:8;max-width:min(440px,calc(100vw - 24px));max-height:60vh;overflow:hidden;background:var(--texto);color:#fff;padding:14px 16px;border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 14px 40px rgba(16,28,80,.3);pointer-events:none}
-dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:none;max-height:94dvh;border-radius:22px 22px 0 0;color:inherit;background:var(--panel)}
+dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:none;max-height:94dvh;border-radius:22px 22px 0 0;color:inherit;background:var(--panel);overflow:hidden}
 dialog::backdrop{background:rgba(11,20,60,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .hoja{display:flex;flex-direction:column;max-height:94dvh}
 .hoja>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--linea)}
 .hoja h2{font:700 20px/1.3 var(--titulo);overflow-wrap:anywhere}
 .hoja h3{font:700 16px var(--titulo);margin-bottom:12px}
 .cerrar{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fondo);font-size:22px;line-height:1}
-.cuerpo{overflow-y:auto;overscroll-behavior:contain;padding:22px;display:grid;gap:26px}
-.pie{display:flex;gap:12px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
-.pie .btn{flex:1}
+.cuerpo{flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+.pie{flex:none;display:flex;flex-wrap:wrap;gap:12px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
+.pie .btn{flex:1 1 auto;padding-inline:14px}
+/* Con una ventana abierta solo se mueve la ventana. En PC no hace falta y quitar la barra movería la página. */
+@media(max-width:999px){html:has(dialog[open]){overflow:hidden}}
+/* El iPhone hace las fechas más anchas que su casilla. */
+@supports(-webkit-touch-callout:none){input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}}
 .campo{display:grid;gap:6px;min-width:0;align-content:start}
 .campo>span{font-size:14px;font-weight:500;color:var(--suave)}
 .dos{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
@@ -246,3 +250,5 @@ dialog.entrada[open]{display:grid;place-items:center;padding:max(16px,env(safe-a
  .menu a:active,#mas:active{scale:.95}
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:999px){.menu{view-transition-name:menu}}
+/* En el teléfono, los datos de una ficha van uno por línea. */
+@media(max-width:699px){#hoja :is(.cuerpo,section)>dl{grid-template-columns:minmax(0,1fr);gap:0}#hoja :is(.cuerpo,section)>dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--linea)}#hoja :is(.cuerpo,section)>dl>div:last-child{border:0}#hoja :is(.cuerpo,section)>dl dt{flex:none;max-width:50%}#hoja :is(.cuerpo,section)>dl dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere}}

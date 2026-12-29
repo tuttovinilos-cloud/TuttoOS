@@ -153,3 +153,9 @@ function abrirDesde(d) {
   const k = parseFloat(getComputedStyle(o.n).fontSize) / parseFloat(getComputedStyle(h).fontSize);
   if (x.left >= b.left - 1 && x.left < b.right) h.animate([{ transformOrigin: '0 0', transform: `translate(${x.left - y.left}px,${x.top - y.top - dy}px) scale(${k})` }, { transformOrigin: '0 0', transform: 'none' }], t);
 }
+/* En el iPhone, arrastrar sobre el título, los botones o el fondo movía la página de atrás. */
+$('hoja')?.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) return; /* dejar ampliar con dos dedos */
+  const c = e.target.closest('.cuerpo');
+  if (!e.target.closest('.cuerpo .filtros') && !(c && c.scrollHeight > c.clientHeight)) e.preventDefault();
+}, { passive: false });
