@@ -1,0 +1,30 @@
+{
+ "id": "/app/",
+ "name": "TuttoOS",
+ "short_name": "TuttoOS",
+ "description": "Pedidos, proyectos y compras de Tutto Vinilos",
+ "lang": "es",
+ "start_url": "../app/pedidos/",
+ "scope": "../app/",
+ "display": "standalone",
+ "background_color": "#06069c",
+ "theme_color": "#153bff",
+ "icons": [
+  {
+   "src": "icono/tutto-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono/tutto-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icono/tutto-adaptable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

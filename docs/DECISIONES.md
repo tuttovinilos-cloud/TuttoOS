@@ -177,3 +177,7 @@ Datos obligatorios del cliente, firma y fotos en la entrega, límite de deuda po
 - Desenfoque solo detrás de las ventanas y en el menú de abajo del teléfono: en más sitios haría lento el desplazamiento.
 - Los colores de la marca y de estado están en OKLCH en `:root`, con los mismos valores de antes.
 - Quien tiene activado "reducir movimiento" no ve ninguna animación.
+
+## Ícono de la app
+
+- El isologo está en `recursos/icono/tutto.svg`, y de ahí salen los tamaños para iPhone, Android y computadora. `recursos/app.webmanifest` hace que TuttoOS se instale como app, con ese nombre, y abra en Pedidos.
