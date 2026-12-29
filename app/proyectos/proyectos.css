@@ -22,3 +22,8 @@
 #deshacer{margin-left:14px;padding:4px 0;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline}
 @media(min-width:1000px){.avc .sig,.quieta{flex:0 1 auto;min-width:0;max-width:calc(100% - 34px);height:32px;min-height:0;padding:0 12px;border-radius:16px;font-size:13px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.quieta{padding:0}}
 .falta{padding:12px 16px;border-radius:14px;background:#fff0c9;color:#5d3a00;font-weight:500}
+.variantes{display:grid;gap:8px}.variantes button{min-height:46px;padding:8px 16px;text-align:left;font-weight:600;border:1px solid var(--borde);border-radius:14px;background:#fff}.variantes button[aria-pressed=true]{border-color:var(--azul);background:var(--azul);color:#fff}
+.ruta{display:grid;gap:4px;padding:12px 16px;border-radius:14px;background:#eef2ff}.ruta b{font-size:14px}.ruta span{font-weight:600;color:var(--marino);line-height:1.6}
+.lleva{margin-top:14px}.lleva ul{margin:8px 0 0;padding-left:20px;line-height:1.7}
+@media(min-width:700px){.variantes{display:flex;flex-wrap:wrap}}
+@media(max-width:699px){#hoja dl{grid-template-columns:minmax(0,1fr);gap:0}#hoja dl>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--linea)}#hoja dl>div:last-child{border:0}#hoja dd{text-align:right;min-width:0;overflow-wrap:anywhere}}

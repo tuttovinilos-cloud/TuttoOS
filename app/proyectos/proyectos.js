@@ -120,7 +120,10 @@ function crear(d, falla) {
   if (Number.isNaN(d.monto)) return falla('El monto debe ser un número mayor que cero.');
   const numero = Math.max(0, ...datos.proyectos.map(p => p.numero)) + 1;
   const p = { clase: 'proyecto', numero, id: 900000 + numero, expres: d.expres, emite: rol, operador: yo().nombre, ...asegurarDestino(d.cliente), nombre: d.nombre, fecha: dia(), entrega: d.entrega, estado: ESTADOS[0], cuenta: 'USD', monto: d.monto ?? null, trabajos: [], creado: Date.now(), seguimiento: { accion: '', quien: '', fecha: '', espera: '' }, pagos: [], historial: [] };
-  if (d.tipo) p.trabajos.push(nuevoTrabajo(p, d.tipo, { cantidad: d.cantidad, monto: d.expres ? null : d.monto }));
+  if (d.tipo) {
+    const x = nuevoTrabajo(p, d.tipo, { cantidad: d.cantidad, monto: d.expres ? null : d.monto }); p.trabajos.push(x);
+    if (TIPOS[d.tipo].variante) x.op.revisar = 'Sí'; /* desde la fila rápida nadie eligió la variante: se avisa hasta abrir la ficha */
+  }
   vincular(p); anotar(p, `Creó el proyecto${d.monto ? ` con monto de ${usd(d.monto)}` : ''}`);
   datos.proyectos.push(p); guardar(); limpiar(); pintar();
   return p;
@@ -150,7 +153,7 @@ function hojaProyecto(id) {
   const g = pago(p), dat = puedeDatos(p), s = p.seguimiento, r = yo(), faltan = p.trabajos.filter(x => !x.monto).length;
   const partes = p.expres
     ? `<section><h3>${esc(p.trabajos[0].tipo)}</h3>${listaEtapas(p.trabajos[0], r.pasos)}${dat ? '<button type="button" class="enlace izq" data-ac="agregar">Necesita más trabajos: agregar otro</button>' : ''}</section>`
-    : `<section><h3>Trabajos</h3>${p.trabajos.length ? `<ul class="trabajos">${p.trabajos.map(x => { const a = avance({ trabajos: [x] }), e = p.estado !== 'Listo' && proxima(x); return `<li><button type="button" data-ac="trabajo" data-v="${x.id}"><span class="tt"><b>${esc(x.nombre)}</b><span>${x.monto ? usd(x.monto) : ''}</span></span><span class="td">${esc([x.tipo, plural(x.cantidad, 'pieza'), x.medidas].filter(Boolean).join(' · '))}</span><span class="ta">${barraAvance(a)}</span></button>${e && r.pasos ? `<button type="button" class="sig" data-etapa="${esc(e.n)}" data-trabajo="${x.id}">${e.externo ? esc(frase(e)) : `${esc(e.n)}: hecho`}</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="nota">Agrega el primer trabajo: un letrero o un servicio rápido.</p>'}
+    : `<section><h3>Trabajos</h3>${p.trabajos.length ? `<ul class="trabajos">${p.trabajos.map(x => { const a = avance({ trabajos: [x] }), e = p.estado !== 'Listo' && proxima(x); return `<li><button type="button" data-ac="trabajo" data-v="${x.id}"><span class="tt"><b>${esc(x.nombre)}</b><span>${x.monto ? usd(x.monto) : ''}</span></span><span class="td">${esc([conVariante(x), plural(x.cantidad, 'pieza'), x.medidas].filter(Boolean).join(' · '))}</span><span class="ta">${barraAvance(a)}</span></button>${e && r.pasos ? `<button type="button" class="sig" data-etapa="${esc(e.n)}" data-trabajo="${x.id}">${e.externo ? esc(frase(e)) : `${esc(e.n)}: hecho`}</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="nota">Agrega el primer trabajo: un letrero o un servicio rápido.</p>'}
       ${porMontos(p) && faltan ? `<p class="nota" style="margin-top:10px">El total no incluye ${plural(faltan, 'trabajo')} sin monto.</p>` : ''}${dat ? '<button type="button" class="btn ancho" data-ac="agregar">Agregar trabajo</button>' : ''}</section>`;
   const n = nota(p), hay = !!(s.accion || s.espera);
   const trancado = p.estado === 'Listo' ? '' : `<details${hay ? ' open' : ''}><summary>${hay ? 'Seguimiento' : '¿Está trancado? Anótalo'}</summary><div class="col">${campo('Está esperando', `<select id="sEspera"><option value="">Nada</option>${opciones(ESPERAS, s.espera)}</select>`)}
@@ -166,26 +169,34 @@ function hojaProyecto(id) {
 function hojaTrabajo(id) {
   const p = buscarP(abierto), x = buscarT(p, id); if (!x) return hojaProyecto(p.id);
   trabajo = id; borrador = null;
-  const f = porDefinir(x), dat = puedeDatos(p);
+  const f = porDefinir(x), dat = puedeDatos(p), lleva = materialesDe(x);
   const ficha = [['Tipo', x.tipo], ['Cantidad', x.cantidad], ['Medidas', x.medidas || 'Sin medidas'], ...camposDe(x.tipo, x.op).map(([k, n]) => [n, x.op[k]]), ...(x.monto ? [['Monto', usd(x.monto)]] : [])];
   mostrar(esc(x.nombre), `${f.length ? `<p class="falta">Falta definir ${f.join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p>` : ''}
     <section><h3>Etapas</h3>${listaEtapas(x, yo().pasos)}${dat ? `<div class="linea" style="margin-top:14px">${campo('Agregar una etapa', '<input id="pNuevo" maxlength="120" autocomplete="off">')}<button type="button" class="btn" data-ac="paso">Agregar</button></div>` : ''}</section>
-    <section><h3>Ficha</h3><dl>${ficha.map(([n, v]) => `<div><dt>${n}</dt><dd>${esc(v || 'Por definir')}</dd></div>`).join('')}</dl>${x.nota ? `<p style="margin-top:12px">${esc(x.nota)}</p>` : ''}</section><p id="err" class="error" role="alert"></p>`,
+    <section><h3>Ficha</h3><dl>${ficha.map(([n, v]) => `<div><dt>${n}</dt><dd>${esc(v || 'Por definir')}</dd></div>`).join('')}</dl>${lleva.length ? `<details class="lleva"><summary>Materiales</summary><ul>${lleva.map(m => `<li>${esc(m)}</li>`).join('')}</ul></details>` : ''}${x.nota ? `<p style="margin-top:12px">${esc(x.nota)}</p>` : ''}</section><p id="err" class="error" role="alert"></p>`,
     `<button type="button" class="btn" data-ac="volver">Volver</button>${dat ? '<button type="button" class="btn principal" data-ac="editar">Cambiar ficha</button>' : ''}`);
 }
 
 /* ---------- Ficha del trabajo ---------- */
-const htmlOpciones = b => camposDe(b.tipo, b.op).map(([k, n, v]) => campo(n, `<select data-op="${k}">${opciones(v, b.op[k])}</select>`)).join('');
+/* Primero la variante, a la vista. Debajo, las etapas que va a llevar. */
+function pintarOpciones() {
+  const b = borrador; b.op = ajustar(b.tipo, b.op);
+  const l = camposDe(b.tipo, b.op), t = TIPOS[b.tipo], v = l.find(c => c[0] === t.variante);
+  $('tVariante').innerHTML = `${v ? `<div><h3>Variante: ${v[1].toLowerCase()}</h3><div class="variantes">${v[2].map(x => `<button type="button" data-variante="${esc(x)}" aria-pressed="${x === b.op[v[0]]}">${esc(x)}</button>`).join('')}</div></div>` : ''}
+    <div class="ruta"><b>Etapas</b><span>${etapasDe({ tipo: b.tipo, op: b.op, manuales: b.manuales || [], hechos: {} }).map(e => esc(e.n) + (e.externo ? ' (afuera)' : '')).join(' → ')}</span></div>`;
+  $('tOpciones').innerHTML = l.filter(c => c !== v).map(([k, n, x]) => campo(n, `<select data-op="${k}">${opciones(x, b.op[k])}</select>`)).join('');
+}
 function hojaFicha(x) {
   const p = buscarP(abierto), nuevo = !x;
   trabajo = x?.id ?? null; borrador = x ? { ...x, op: ajustar(x.tipo, x.op) } : { tipo: 'PVC laminado', op: ajustar('PVC laminado', {}), cantidad: 1, nombre: '', medidas: '', nota: '', monto: null };
   const b = borrador;
-  mostrar(nuevo ? 'Agregar trabajo' : 'Cambiar ficha', `${campo('Tipo', `<select id="tTipo">${grupoTipos(b.tipo)}</select>`)}${campo('Nombre', `<input id="tNombre" maxlength="80" autocomplete="off" value="${esc(b.nombre)}" placeholder="Ej.: logo de la entrada">`)}
+  mostrar(nuevo ? 'Agregar trabajo' : 'Cambiar ficha', `${campo('Tipo', `<select id="tTipo">${grupoTipos(b.tipo)}</select>`)}<div class="col" id="tVariante"></div>${campo('Nombre', `<input id="tNombre" maxlength="80" autocomplete="off" value="${esc(b.nombre)}" placeholder="Ej.: logo de la entrada">`)}
     <div class="dos">${campo('Cantidad', `<input id="tCantidad" inputmode="numeric" autocomplete="off" value="${b.cantidad}">`)}${campo('Medidas', `<input id="tMedidas" maxlength="80" autocomplete="off" value="${esc(b.medidas)}" placeholder="Ej.: 120 × 40 cm">`)}</div>
-    <div class="dos" id="tOpciones">${htmlOpciones(b)}</div>
+    <div class="dos" id="tOpciones"></div>
     ${yo().precio ? campo('Monto ($), si ya lo sabes', `<input id="tMonto" inputmode="decimal" autocomplete="off" value="${b.monto ? String(b.monto).replace('.', ',') : ''}">`) : ''}${campo('Nota', `<textarea id="tNota" maxlength="400">${esc(b.nota)}</textarea>`)}
     <p id="err" class="error" role="alert"></p>${!nuevo && p.trabajos.length > 1 ? '<button type="button" class="enlace izq" data-ac="quitar">Quitar este trabajo</button>' : ''}`,
     `<button type="button" class="btn" data-ac="${nuevo ? 'volver' : 'cancelar'}">Volver</button><button type="button" class="btn principal" data-ac="ficha">Guardar</button>`);
+  pintarOpciones();
 }
 /* Un rápido que crece pasa a ser proyecto: su monto queda en el primer trabajo. */
 function crecer(p) {
@@ -344,6 +355,8 @@ $('hoja').onclick = e => {
     guardar(); pintar(); if (trabajo) hojaTrabajo(trabajo); else hojaProyecto(p.id);
     $('hoja').querySelector('.cuerpo').scrollTop = y; $('hoja').querySelector(`[data-etapa="${CSS.escape(n)}"]`)?.focus({ preventScroll: true }); toast(m); return;
   }
+  const v = e.target.closest('[data-variante]');
+  if (v) { borrador.op[TIPOS[borrador.tipo].variante] = v.dataset.variante; pintarOpciones(); return $('tVariante').querySelector('[data-variante][aria-pressed=true]').focus(); }
   const b = e.target.closest('[data-ac]'); if (b) ACCIONES[b.dataset.ac](buscarP(abierto), b);
 };
 $('hoja').oninput = e => {
@@ -355,8 +368,8 @@ $('hoja').onchange = e => {
   const el = e.target;
   if (el.id === 'tTipo' || el.dataset.op) {
     /* Cambiar una opción puede mostrar u ocultar otras. */
-    if (el.dataset.op) borrador.op[el.dataset.op] = el.value; else borrador.tipo = el.value;
-    borrador.op = ajustar(borrador.tipo, borrador.op); $('tOpciones').innerHTML = htmlOpciones(borrador);
+    if (el.dataset.op) borrador.op[el.dataset.op] = el.value; else { const { ambiente, instalacion } = borrador.op; borrador.tipo = el.value; borrador.op = { ambiente, instalacion }; } /* otro tipo no hereda lo elegido en el anterior */
+    pintarOpciones();
     if (el.dataset.op) $('tOpciones').querySelector(`[data-op="${el.dataset.op}"]`)?.focus();
   }
 };

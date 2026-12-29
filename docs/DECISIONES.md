@@ -93,6 +93,7 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Lo que hace un proveedor lleva dos toques: enviado y volvió. Se cuentan los días afuera.
 - Al marcar la última etapa, el proyecto queda Listo si la persona puede cambiar el estatus. Si no, sale en Revisar.
 - **Revisar** junta lo atrasado, lo que se entrega hoy, lo que toca revisar, lo que lleva 3 días afuera y lo que lleva 3 días sin movimiento. Una fecha de revisión futura calla el aviso hasta ese día.
+- Cada letrero tiene una **variante**, el dato que decide cómo se fabrica, y se elige primero: canto (PVC laminado, Caja de luz), acabado (Acrílico, PVC + acrílico), pintura (Automotriz), iluminación (Front Lit), construcción (Acero) y base (Neón). La ficha muestra al momento las etapas que saldrán y arma la lista de materiales, sin cantidades. Un letrero agregado desde la fila rápida avisa que falta la variante hasta que se guarde su ficha.
 - Los pasos salen del tipo y de lo elegido (`recursos/tipos.js`). Solo se ofrece lo compatible: sin luz no hay pasos eléctricos, y sin instalación no hay pasos en sitio, pero la fijación se prepara igual.
 - Lo que falta definir se avisa, no se inventa. "Caja de luz" lleva etapas generales, por confirmar en el taller. "Otro letrero" trae solo Fabricación y se le agregan etapas a mano.
 - Se cobra el proyecto completo. Si los trabajos tienen monto, el total es la suma; si no, se pone uno global.
