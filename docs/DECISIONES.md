@@ -113,6 +113,12 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 
 ## Estadística
 
+- Orden de Comanda: resumen, cuentas por cobrar, vendido y cobrado, clientes, metros por mes y por año. Al final, material y quienes dejaron de venir.
+- Gráficas de columnas hechas aquí, sin librerías. Arriba se lee el período; al pasar el mouse o tocar un mes, ese mes. Cada columna dice sus valores a los lectores de pantalla.
+- El dinero muestra doce meses seguidos hasta el que se mira, desde que hay montos. Divisa y BCV van en gráficas aparte y nunca se suman.
+- Metros por mes sigue al año de arriba y lo compara con el anterior. Colores: azul lo principal, naranja lo cobrado, gris el año anterior (comprobados para daltonismo).
+- Las listas muestran cinco y el resto a un toque.
+
 - Muestra lo mismo que Comanda: metros, trabajos tomados, pendientes, clientes nuevos, clientes por cantidad y recurrentes, y metros por mes y por año. Abre en el mes actual.
 - Todo se puede ver junto, solo pedidos o solo proyectos. Los pedidos se miden en metros; los proyectos, por sus trabajos.
 - "Cuentas por cobrar" tiene un permiso aparte: administrador y supervisor.

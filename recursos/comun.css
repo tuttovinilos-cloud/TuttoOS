@@ -213,7 +213,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 .hacer{flex-direction:column;align-items:stretch;text-align:center;max-width:none}
 #toast:not(:popover-open){display:none}
 @media(max-width:480px){.menu{gap:4px;padding-inline:6px}.menu a,#mas{padding:0 6px;font-size:12.5px}}
-@media(max-width:350px){.menu a,#mas{padding:0 3px;font-size:11.5px}}
+@media(max-width:350px){.menu{gap:3px;padding-inline:4px}.menu a,#mas{padding:0 2px;font-size:11px}}
 .aviso button{border:0;background:none;padding:4px 6px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:inherit}
 .mas{display:block;width:calc(100% - 24px);max-width:420px;margin:12px auto}
 /* ---------- Entrada ---------- */

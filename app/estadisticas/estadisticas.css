@@ -1,26 +1,39 @@
 /* Solo lo propio de Estadística. En PC, tarjetas de a dos; en teléfono, una sola columna. */
 #contenido,.zona{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .acciones select{width:auto;flex:none;color:var(--azul);font-weight:600}
-.finanzas{border-top:4px solid var(--azul)}.finanzas>.par{margin-top:14px}.finanzas h3+.par{margin-top:0}.finanzas .par+.sub{margin-top:12px}
-.cobrar{display:grid;gap:6px;padding:16px;border-radius:14px;background:#f4f6fd;border:1px solid #e1e7f6}.cobrar strong{font:800 clamp(26px,3vw,34px)/1.15 var(--titulo);color:var(--marino)}.cobrar .partes{margin:2px 0 4px}.cobrar .partes div{background:#e3e8ff}.cobrar small{font-size:14px;color:var(--suave)}.cobrar small b{color:#0b4fb0}
 .deudas{align-self:start;border:1px solid #e1e7f6;border-radius:14px;overflow:hidden}.deudas header{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:#eef1ff;font-size:14px;color:#4c5a73}.deudas header b{font:700 15px var(--titulo);color:var(--marino)}
 .deudas ol,.lista,.tendencia{list-style:none;padding:0;margin:0}
 .deudas li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:10px 16px;border-top:1px solid #edf0f8}.deudas li b{color:#a81c1c;white-space:nowrap}.deudas small{grid-column:2/-1;font-size:13px;color:var(--suave)}
 .puesto{font-size:13px;font-weight:600;color:#6b7690}.quien{min-width:0;font-weight:600;overflow-wrap:anywhere}.quien a{color:inherit;text-decoration:none}.quien a:hover{color:var(--azul);text-decoration:underline;text-underline-offset:3px}
-.ver{width:100%;min-height:46px;border:0;border-top:1px solid #edf0f8;background:#fff;color:var(--azul);font-weight:600}.ver:hover{background:#f3f5fd}
 .lista{display:grid;gap:16px;margin-top:16px}.lista li:not(.nada){display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:5px 8px;align-items:baseline}.lista b{color:#1a37cf;white-space:nowrap}.lista small,.lista .via{grid-column:2/-1}.lista small{font-size:13px;color:var(--suave)}
-.con-ano{display:flex;justify-content:space-between;align-items:start;gap:12px}.con-ano select{width:auto;flex:none;min-height:44px;color:var(--azul);font-weight:600}
-.tendencia{display:grid;gap:4px;margin-top:14px}.tendencia li:not(.nada){display:grid;grid-template-columns:82px minmax(0,1fr) 96px;gap:10px;align-items:center;min-height:32px;font-size:14px}.tendencia .via{height:12px}.tendencia b{text-align:right;color:var(--marino);font-variant-numeric:tabular-nums;white-space:nowrap}.deudas b,.lista b{font-variant-numeric:tabular-nums}
 .nada{display:block;padding:22px 16px;text-align:center;color:var(--suave)}
 @media(max-width:999px){.acciones select{flex:1 1 0;min-width:0}.acciones>#buscar{flex:1 1 100%}}
-@media(max-width:480px){.tarj{padding:16px 14px}.tendencia li:not(.nada){grid-template-columns:76px minmax(0,1fr) 84px;gap:8px}.tendencia b{font-size:13px}}
 @media(min-width:1000px){
- #contenido{gap:0}.acciones #fAno{width:150px}.acciones #fMes{width:170px}.con-ano select{min-height:40px}
+ #contenido{gap:0}.acciones #fAno{width:150px}.acciones #fMes{width:170px}
  .zona{width:100%;max-width:1440px;margin:auto;padding:20px 18px 0;gap:18px}
 }
 
 em.sube,em.baja,.kpi-t em,.cobrar em{font-style:normal;font-weight:700}em.sube{color:#0f6b35}em.baja{color:#a81c1c}.cobrar small em{margin-right:5px}
 .ojo{padding:12px 16px;border-radius:14px;background:#fff1dd;color:#6b3d00;font-size:14px}.ojo a{color:inherit}.tarj .ojo{margin-top:14px}#ventas>.par{margin-top:14px}
-.edades{list-style:none;padding:12px 0 0;margin-top:6px;border-top:1px solid #dfe5f4;display:grid;gap:6px}.edades li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}.edades b{font-variant-numeric:tabular-nums;min-width:78px;text-align:right}.edades .via{background:#e0e6f8}.ed1 .via i{background:#c77700}.ed2 .via i{background:#c21d1d}.ed2 b{color:#a81c1c}
-.lista.junta{gap:11px}#dormidos .ver{margin-top:14px;border:1px solid #dfe5f2;border-radius:12px}.lista small a{color:var(--azul)}
-@media(min-width:1200px){.cuatro-v{grid-template-columns:repeat(4,minmax(0,1fr))}.cuatro-v strong{font-size:26px}}
+#finanzas>.par,#ventas>.par{margin-top:16px}#finanzas h3+.par{margin-top:0}.lista.junta{gap:11px}.lista small a{color:var(--azul)}
+.ver{width:100%;min-height:44px;margin-top:14px;border:1px solid #dfe5f2;border-radius:12px;background:#fff;color:var(--azul);font-weight:600}.ver:hover{background:#f3f5fd}.deudas .ver{margin:0;border:0;border-top:1px solid #edf0f8;border-radius:0}
+.cobrar{display:grid;align-content:start;gap:8px}.cobrar strong{font:800 clamp(28px,3vw,36px)/1.1 var(--titulo);color:var(--marino)}.cobrar small{font-size:14px;color:var(--suave)}.cobrar .partes{margin:0}
+/* ---------- Gráficas. Azul es lo principal; naranja, lo cobrado; gris azulado, el año anterior. ---------- */
+#contenido{--s0:#b4c0dc;--s1:var(--azul);--s2:#e07400}
+.s0{background:var(--s0)}.s1{background:var(--s1)}.s2{background:var(--s2)}.ed0,.es1{background:var(--azul)}.ed1{background:#e07400}.ed2{background:#c21d1d}.es0{background:#a9b8f7}.es2{background:var(--marino)}
+.llave{display:inline-block;flex:none;width:10px;height:10px;margin-right:7px;border-radius:3px}
+.tira{display:flex;gap:2px;height:10px}.tira i{flex:1 1 0;min-width:4px;border-radius:2px}.tira i:first-child{border-radius:5px 2px 2px 5px}.tira i:last-child{border-radius:2px 5px 5px 2px}.tira i:only-child{border-radius:5px}
+.edades{list-style:none;padding:0;margin:0 0 4px;font-size:14px}.edades li{display:flex;align-items:center;min-height:30px}.edades span{flex:1}.edades b{font-variant-numeric:tabular-nums}
+.dinero h3{margin:0 0 2px}.dinero section{min-width:0}
+.lee{margin:10px 0 18px}.cual{display:block;font-size:14px;color:var(--suave)}.vals{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:6px}.dinero .vals{min-height:74px}.vals small span{white-space:nowrap}.vals>div{min-width:0}.vals .et{display:flex;align-items:center}.vals strong{display:block;font:800 24px/1.3 var(--titulo);color:var(--marino)}.vals small{font-size:13px;color:var(--suave)}
+.graf{display:grid;grid-template-columns:46px minmax(0,1fr)}.eje,.cols{position:relative;height:190px}.eje span{position:absolute;right:8px;transform:translateY(50%);font-size:12px;color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+.raya{position:absolute;left:0;right:0;height:1px;background:#e6eaf4}.raya:first-child{background:#b9c3da}
+.cols{display:flex;margin-bottom:26px}.cols button{position:relative;flex:1 1 0;min-width:0;height:100%;padding:0;border:0;border-radius:6px 6px 0 0;background:none}.cols .pares{display:flex;gap:2px;justify-content:center;align-items:flex-end;height:100%;padding:0 12%}.pares i{flex:0 1 18px;min-width:0;border-radius:4px 4px 0 0}
+.mes{position:absolute;left:0;right:0;top:calc(100% + 6px);font-size:12px;color:var(--suave);text-align:center}.mes b{font-weight:500}.mes b+b{display:none}.cols .aqui .mes b{font-weight:800;color:var(--texto)}.cols .viendo{background:rgba(21,59,255,.07)}
+.chispa{grid-column:1/-1;display:flex;gap:2px;align-items:flex-end;height:30px;margin-top:12px}.chispa i{flex:1 1 0;border-radius:2px 2px 0 0;background:#c9d3f5}.chispa i:last-child{background:var(--azul)}
+.estados{grid-column:1/-1;margin-top:12px}.estados p{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:8px;font-size:13px;color:var(--suave)}.estados span{display:flex;align-items:center}.estados b{margin-left:5px;color:var(--texto)}
+.tendencia{list-style:none;padding:0;display:grid;gap:16px;margin-top:18px}.tendencia li:not(.nada){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.tendencia .via{grid-column:1/-1;height:10px}.tendencia span{font-weight:600}.tendencia b{color:var(--marino);font-variant-numeric:tabular-nums}
+@media(max-width:699px){.dinero .vals{min-height:92px}.mes b{display:none}.mes b+b{display:inline}.graf{grid-template-columns:42px minmax(0,1fr)}.eje,.cols{height:170px}.vals{gap:8px 20px}.vals>div{flex:1 1 40%}.vals strong{font-size:20px}}
+@media(max-width:480px){.tarj{padding:16px 14px}}
+@media(min-width:1000px){.ancha{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.finanzas .par,.dinero{gap:36px}.eje,.cols{height:210px}}
+@media(max-width:374px){.vals small span{white-space:normal}.dinero .vals{min-height:108px}}
