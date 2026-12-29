@@ -16,11 +16,11 @@ Deno.serve(async (req) => {
     const srv = async (f: string, a: Record<string, unknown> = {}) => { const { data, error } = await admin.rpc(f, a); if (error) throw error; return data; };
     const c = await req.json().catch(() => ({})), clave = String(c.clave ?? ""), t = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
     if (mala(clave)) return di({ error: "La clave debe tener al menos 10 caracteres, con letras." }, 400);
-    const crear = async (persona: string, usuario: string, uid: string | null, autor: string | null = null) => {
+    const crear = async (persona: string, usuario: string, uid: string | null, autor?: string) => {
       const email = `${usuario}@equipo.tuttovinilos.com`;
       if (uid) { const { error } = await admin.auth.admin.updateUserById(uid, { password: clave }); if (error) throw error; }
       else { const { data, error } = await admin.auth.admin.createUser({ email, password: clave, email_confirm: true }); if (error) throw error; uid = data.user.id; }
-      await srv("srv_vincular", { persona, cuenta: uid, usuario, autor });
+      await srv("srv_vincular", { persona, cuenta: uid, usuario, ...(autor ? { autor } : {}) });
       return email;
     };
     const dar = async (persona: string, usuario: string, uid: string | null) => {
