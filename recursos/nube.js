@@ -161,11 +161,54 @@ const de64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')),
 const opcionesLlave = o => { const p = { ...(o.publicKey || o) }; p.challenge = de64(p.challenge); if (p.user) p.user = { ...p.user, id: de64(p.user.id) }; ['allowCredentials', 'excludeCredentials'].forEach(k => { if (p[k]) p[k] = p[k].map(c => ({ ...c, id: de64(c.id) })); }); return p; };
 const llaveJSON = c => { const r = c.response, x = { clientDataJSON: b64(r.clientDataJSON) }; if (r.attestationObject) Object.assign(x, { attestationObject: b64(r.attestationObject), transports: r.getTransports?.() || [] }); else Object.assign(x, { authenticatorData: b64(r.authenticatorData), signature: b64(r.signature), ...(r.userHandle ? { userHandle: b64(r.userHandle) } : {}) }); return { id: c.id, rawId: b64(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment || undefined, clientExtensionResults: c.getClientExtensionResults(), response: x }; };
 const hayLlaves = !!window.PublicKeyCredential && isSecureContext;
-async function activarLlave() {
-  const t = await token(), o = await pedir('/auth/v1/passkeys/registration/options', {}, t);
-  if (!o.ok) throw new Error(o.j?.error_code === 'passkey_disabled' ? 'Face ID todavía no está encendido en Supabase.' : 'No se pudo activar. Intenta más tarde.');
-  const c = await navigator.credentials.create({ publicKey: opcionesLlave(o.j.options) }), v = await pedir('/auth/v1/passkeys/registration/verify', { challenge_id: o.j.challenge_id, credential: llaveJSON(c) }, t);
-  if (!v.ok) throw new Error('No se pudo registrar este equipo.');
+/* Lo que este equipo respondió: "si" ya tiene Face ID, "no" prefirió la clave. */
+const LLAVE_AQUI = 'tuttoos_llave', OFRECIDA = 'tuttoos_llave_ofrecida';
+const vencido = o => !o || (o.expires_at && o.expires_at * 1000 < Date.now() + 10000);
+async function pedirRegistro() {
+  const o = await pedir('/auth/v1/passkeys/registration/options', {}, await token());
+  if (!o.ok) throw new Error(o.j?.error_code === 'passkey_disabled' ? 'Face ID todavía no está encendido en Supabase.' : o.j?.error_code === 'too_many_passkeys' ? 'Tienes demasiados equipos. Quita uno primero.' : 'No se pudo preparar Face ID. Intenta más tarde.');
+  return o.j;
+}
+/* El permiso se pide antes de tocar el botón: así el teléfono abre Face ID al primer toque. */
+function botonLlave(b, o, listo) {
+  const preparar = async () => { b.disabled = true; try { o = await pedirRegistro(); b.disabled = false; } catch (x) { b.hidden = true; $('enErr').textContent = explicar(x); } };
+  if (!o) preparar();
+  b.onclick = async () => {
+    b.disabled = true; $('enErr').textContent = '';
+    try {
+      if (vencido(o)) o = await pedirRegistro();
+      const c = await navigator.credentials.create({ publicKey: opcionesLlave(o.options) }), v = await pedir('/auth/v1/passkeys/registration/verify', { challenge_id: o.challenge_id, credential: llaveJSON(c) }, await token());
+      if (!v.ok) throw new Error('No se pudo registrar este equipo. Intenta otra vez.');
+      almacen(localStorage, LLAVE_AQUI, 'si'); listo();
+    } catch (x) {
+      if (x.name === 'InvalidStateError') { almacen(localStorage, LLAVE_AQUI, 'si'); $('enErr').textContent = 'Este equipo ya está activado.'; return; }
+      await preparar(); if (!b.hidden) $('enErr').textContent = x.name === 'NotAllowedError' ? 'No se completó. Toca otra vez para intentarlo.' : explicar(x);
+    }
+  };
+}
+const llaveLista = () => { dlg.close(); toast('✓ Listo. La próxima vez entra con Face ID o huella'); };
+/* Se ofrece una sola vez por equipo, y solo si el equipo tiene Face ID, huella o algo parecido. */
+async function ofrecerLlave() {
+  if (!hayLlaves || almacen(localStorage, LLAVE_AQUI) || almacen(sessionStorage, OFRECIDA)) return;
+  almacen(sessionStorage, OFRECIDA, '1');
+  try {
+    if (!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) return;
+    const o = await pedirRegistro(); if (document.querySelector('dialog[open]')) return;
+    marco('Entra más rápido', `<p>La próxima vez entra con Face ID o huella, sin escribir tu clave. Tu rostro y tu huella nunca salen de este equipo.</p><button type="button" class="btn lleno" id="cuLlave">Activar Face ID o huella</button>${err()}<button type="button" class="enlace" id="cuCerrar">Ahora no</button>`);
+    botonLlave($('cuLlave'), o, llaveLista); $('cuCerrar').onclick = () => { if (!almacen(localStorage, LLAVE_AQUI)) almacen(localStorage, LLAVE_AQUI, 'no'); dlg.close(); };
+    dlg.querySelector('form').onsubmit = e => e.preventDefault();
+  } catch { /* apagado o sin internet: se ofrecerá otro día */ }
+}
+/* Equipos con Face ID, para quitar el que se perdió o se cambió. */
+async function pintarLlaves() {
+  const r = await pedir('/auth/v1/passkeys', null, await token(), 'GET').catch(() => null), l = Array.isArray(r?.j) ? r.j : r?.j?.passkeys || []; if (!$('cuLlaves') || !r?.ok) return;
+  if (!l.length && almacen(localStorage, LLAVE_AQUI) === 'si') almacen(localStorage, LLAVE_AQUI, null);
+  $('cuLlaves').innerHTML = l.length ? `<h3>Entran con Face ID o huella</h3>${l.map(x => `<div class="equipo-l"><span><b>${esc(x.friendly_name || 'Equipo')}</b><small>${x.last_used_at ? `Usado el ${hora(Date.parse(x.last_used_at))}` : `Activado el ${hora(Date.parse(x.created_at))}`}</small></span><button type="button" class="btn" data-quitar="${esc(x.id)}">Quitar</button></div>`).join('')}` : '';
+  $('cuLlaves').onclick = async e => {
+    const b = e.target.closest('[data-quitar]'); if (!b || !confirm('Ese equipo ya no podrá entrar con Face ID o huella. ¿Quitar?')) return;
+    b.disabled = true; $('enErr').textContent = '';
+    try { const d = await pedir(`/auth/v1/passkeys/${encodeURIComponent(b.dataset.quitar)}`, {}, await token(), 'DELETE'); if (!d.ok) throw new Error('No se pudo quitar. Intenta otra vez.'); await pintarLlaves(); toast('Equipo quitado'); } catch (x) { $('enErr').textContent = explicar(x); b.disabled = false; }
+  };
 }
 
 /* ---------- Pantalla de entrada ---------- */
@@ -230,7 +273,8 @@ function pideDe(olvido) {
     : p.admin && olvido ? '<p>Por seguridad, la clave del administrador solo se cambia desde tu cuenta de Supabase: proyecto TuttoOS, Authentication, Users.</p>'
     : p.admin ? `<p><b>Hola, ${esc(p.nombre)}. Todavía no tienes clave.</b> Créala ahora: demuestra que eres tú con tu PIN de Comanda.</p>${cajaClave('enPin', 'Tu PIN de Comanda', 'off')}${cajaClave('enNueva', 'Inventa tu clave nueva', 'new-password')}${reglaClave}`
     : `<p>${olvido ? '' : `<b>Hola, ${esc(p.nombre)}. Todavía no tienes clave.</b> `}Pide un código al administrador y crea tu clave aquí.</p>${campo('Código', '<input id="enCodigo" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required>')}${cajaClave('enNueva', 'Inventa tu clave nueva', 'new-password')}${reglaClave}`;
-  $('enPide').querySelector('input')?.focus();
+  /* Con Face ID en este equipo no se abre el teclado, salvo que se elija el nombre a mano. */
+  if (almacen(localStorage, LLAVE_AQUI) !== 'si' || document.activeElement === $('enUsuario')) $('enPide').querySelector('input')?.focus();
   if (!p) return;
   alEnviar(async paso => {
     if (!nueva) return conClave(p.usuario, $('enClave').value);
@@ -250,16 +294,23 @@ function pideDe(olvido) {
 /* El reto se pide antes para que el teléfono muestre Face ID al primer toque. */
 function prepararLlave() {
   if (!hayLlaves) return;
-  let reto = null;
-  const pedirReto = async () => { try { const r = await pedir('/auth/v1/passkeys/authentication/options', {}); reto = r.ok ? r.j : null; } catch { reto = null; } if ($('enLlave')) $('enLlave').hidden = !reto; };
+  let reto = null, reloj = 0; const b = $('enLlave');
+  const pedirReto = async () => {
+    clearTimeout(reloj); if (!b.isConnected || !dlg.open) return;
+    try { const r = await pedir('/auth/v1/passkeys/authentication/options', {}); reto = r.ok ? r.j : null; } catch { reto = null; }
+    b.hidden = !reto; b.classList.toggle('lleno', almacen(localStorage, LLAVE_AQUI) === 'si');
+    /* El reto vence: se cambia antes, para que el botón siempre sirva. */
+    if (reto) reloj = setTimeout(pedirReto, Math.max(30000, Math.min(240000, reto.expires_at ? reto.expires_at * 1000 - Date.now() - 30000 : 240000)));
+  };
   pedirReto();
-  $('enLlave').onclick = async () => {
-    const o = reto; $('enErr').textContent = '';
+  b.onclick = async () => {
+    if (b.disabled) return; b.disabled = true; $('enErr').textContent = '';
     try {
-      const c = await navigator.credentials.get({ publicKey: opcionesLlave(o.options) }), v = await pedir('/auth/v1/passkeys/authentication/verify', { challenge_id: o.challenge_id, credential: llaveJSON(c) }), s = v.j?.session || v.j;
-      if (!s?.access_token) throw new Error('Este equipo no está registrado. Entra con tu clave y actívalo.');
-      await dentro(s);
-    } catch (x) { if ($('enErr')) $('enErr').textContent = x.name === 'NotAllowedError' ? 'No se completó. Intenta otra vez o usa tu clave.' : explicar(x); pedirReto(); }
+      if (vencido(reto)) await pedirReto(); if (!reto) throw new TypeError();
+      const o = reto, c = await navigator.credentials.get({ publicKey: opcionesLlave(o.options) }), v = await pedir('/auth/v1/passkeys/authentication/verify', { challenge_id: o.challenge_id, credential: llaveJSON(c) }), s = v.j?.session || v.j;
+      if (!s?.access_token) throw new Error(v.j?.error_code === 'webauthn_credential_not_found' ? 'Ese Face ID o huella ya no está activo. Entra con tu clave y actívalo otra vez.' : 'No se pudo entrar así. Intenta otra vez o usa tu clave.');
+      clearTimeout(reloj); almacen(localStorage, LLAVE_AQUI, 'si'); b.textContent = 'Entrando…'; await dentro(s);
+    } catch (x) { if (b.isConnected) { $('enErr').textContent = x.name === 'NotAllowedError' ? 'No se completó. Si nunca lo activaste en este equipo, entra con tu clave.' : explicar(x); b.textContent = 'Entrar con Face ID o huella'; b.disabled = false; pedirReto(); } }
   };
 }
 const verMuestra = () => { almacen(sessionStorage, MUESTRA, '1'); if (NUBE) { saliendo = true; almacen(sessionStorage, CLAVE_NUBE, null); location.reload(); } else dlg.close(); };
@@ -272,10 +323,10 @@ async function salir() {
   [SESION].forEach(k => almacen(localStorage, k, null)); [CLAVE_NUBE, MUESTRA].forEach(k => almacen(sessionStorage, k, null)); location.reload();
 }
 function miCuenta() {
-  marco(esc(yo().nombre), `<p class="nota">${esc(yo().rol)} · Usuario: ${esc(NUBE.usuario || '')}</p>${NUBE.etapa === 'prueba' ? '<p class="nota">Etapa de prueba: lo que cambies se guarda en TuttoOS, no en Comanda.</p>' : ''}${hayLlaves ? '<button type="button" class="btn principal" id="cuLlave">Activar Face ID o huella en este equipo</button>' : ''}
+  marco(esc(yo().nombre), `<p class="nota">${esc(yo().rol)} · Usuario: ${esc(NUBE.usuario || '')}</p>${NUBE.etapa === 'prueba' ? '<p class="nota">Etapa de prueba: lo que cambies se guarda en TuttoOS, no en Comanda.</p>' : ''}${hayLlaves ? '<button type="button" class="btn lleno" id="cuLlave" disabled>Activar Face ID o huella en este equipo</button><div id="cuLlaves"></div>' : ''}
     <button type="button" class="btn" id="cuClave">Cambiar mi clave</button><button type="button" class="btn" id="cuSalir">Salir</button>${err()}<button type="button" class="enlace" id="cuCerrar">Cerrar</button>`);
   $('cuCerrar').onclick = () => dlg.close(); $('cuSalir').onclick = salir; dlg.querySelector('form').onsubmit = e => e.preventDefault();
-  if ($('cuLlave')) $('cuLlave').onclick = async e => { const b = e.target; b.disabled = true; $('enErr').textContent = ''; try { await activarLlave(); dlg.close(); toast('✓ Listo. La próxima vez entra con Face ID o huella'); } catch (x) { $('enErr').textContent = x.name === 'InvalidStateError' ? 'Este equipo ya está activado.' : x.name === 'NotAllowedError' ? 'No se completó.' : explicar(x); b.disabled = false; } };
+  if ($('cuLlave')) { if (almacen(localStorage, LLAVE_AQUI) === 'si') $('cuLlave').hidden = true; else botonLlave($('cuLlave'), null, llaveLista); pintarLlaves().then(() => { if ($('cuLlave')?.hidden && !almacen(localStorage, LLAVE_AQUI)) { $('cuLlave').hidden = false; botonLlave($('cuLlave'), null, llaveLista); } }); }
   $('cuClave').onclick = () => {
     marco('Cambiar mi clave', `${cajaClave('enVieja', 'Tu clave actual', 'current-password')}${cajaClave('enNueva', 'Tu clave nueva', 'new-password')}${reglaClave}${err()}<button type="submit" class="btn principal">Cambiar</button><button type="button" class="enlace" id="enVolver">Volver</button>`);
     $('enVolver').onclick = miCuenta; $('enVieja').focus();
@@ -293,6 +344,7 @@ function miCuenta() {
     f.hidden = true; $('cuenta').insertAdjacentHTML('beforebegin', `<span id="sinc" role="status">En línea</span>`);
     if ($('reiniciar')) $('reiniciar').hidden = true;
     $('cuenta').onclick = miCuenta;
+    setTimeout(ofrecerLlave, 600);
   } else {
     f.innerHTML = '<strong>Muestra.</strong> Los datos son inventados. <button type="button" id="verReales">Entrar a TuttoOS</button>'; $('verReales').onclick = () => entrada();
     if (almacen(localStorage, SESION)) { marco('Abriendo TuttoOS…', '<p class="nota">Trayendo tus datos.</p>'); recargar().catch(x => entrada(explicar(x))); } else if (!almacen(sessionStorage, MUESTRA)) entrada();
