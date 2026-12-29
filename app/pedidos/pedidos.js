@@ -36,11 +36,11 @@ function pasaBarra(p) {
 const limpiarBarra = () => ['bEstado', 'bPago', 'bDesde', 'bHasta', 'bOperador'].forEach(id => { $(id).value = ''; });
 
 /* Teléfono: una sola columna, tres renglones por pedido. */
-const punto = (cat, v) => `<i class="punto" style="background:${cat[v][1]}"></i>${esc(v)}`;
+const punto = (cat, v) => `<span class="dato"><i class="punto" style="background:${cat[v][1]}"></i>${esc(v)}</span>`;
 function tarjeta(p, g, tarde) {
   const est = puedeEstado(p) ? `<select data-campo="estado" aria-label="Estatus del pedido ${p.id}">${opciones(ESTADOS, p.estado)}</select>` : '';
   return `<article class="ficha" data-id="${p.id}"><div><button type="button" class="cli">${esc(p.cliente)}</button><label class="fe c-${clave(p.estado)}">${p.estado}${est}</label></div>
-    <div><span class="esp">#${p.id} ${punto(MATERIALES, p.material)} ${punto(IMPRESIONES, p.impresion)}</span><button type="button" class="fp p-${g.c}" data-pagar="${p.id}">${g.t}${total(p) === null ? '' : ' · ' + CUENTAS[p.cuenta]}</button></div>
+    <div class="junto"><span class="esp">#${p.id} ${punto(MATERIALES, p.material)} ${punto(IMPRESIONES, p.impresion)}</span><button type="button" class="fp p-${g.c}" data-pagar="${p.id}">${g.t}${total(p) === null ? '' : ' · ' + CUENTAS[p.cuenta]}</button></div>
     <div><span>Emisión ${larga(p.fecha)}</span><span class="${tarde ? 'tarde' : 'fuerte'}">${tarde ? 'Atrasado · ' : ''}${esc(p.tipoEntrega)} · ${larga(p.entrega).toLowerCase()}</span></div></article>`;
 }
 

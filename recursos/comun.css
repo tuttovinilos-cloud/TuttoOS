@@ -133,7 +133,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
  .filtros button{min-height:40px;font-size:14px}
  .filtros i{font-size:12.5px;padding:1px 7px}
  .sug button{min-height:38px;font-size:14px}
- .chip{font-size:12.5px;padding:0 10px;line-height:25px;border-radius:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+ .chip{font-size:12.5px;padding:5px 10px;line-height:15px;border-radius:13px;vertical-align:middle}
  .enlace{margin-top:20px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -166,7 +166,9 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 .ficha>div>*{min-width:0}
 .ficha button{background:none;border:0;padding:0;text-align:left}
 .ficha .cli{font-size:16px;font-weight:700;color:#142440;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.esp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.esp{flex:1;overflow-wrap:anywhere;line-height:1.5}.esp .dato{display:inline-block;max-width:100%}
+/* Si el texto y el pago no caben juntos, el pago baja a su renglón. */
+.ficha>.junto{flex-wrap:wrap;gap:0 10px}.junto .esp{flex:0 1 auto}.junto .fp{margin-left:auto}
 .fp{flex:none;font-weight:700;font-size:14px;min-height:30px}
 .p-gris{color:#5a6880}
 .p-rojo{color:#aa1831}

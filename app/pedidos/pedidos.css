@@ -1,2 +1,2 @@
 /* Solo las columnas de Pedidos. Lo demás está en recursos/comun.css y recursos/tabla.css */
-@media(min-width:1000px){.cabecera,.rapida,.pedido{grid-template-columns:42px 84px minmax(82px,.45fr) minmax(0,1.05fr) minmax(0,2fr) 58px minmax(122px,.55fr) minmax(104px,.5fr) minmax(88px,.42fr) minmax(94px,.42fr) 84px minmax(158px,.6fr)}}
+@media(min-width:1000px){.cabecera,.rapida,.pedido{grid-template-columns:42px 84px minmax(82px,.45fr) minmax(0,1.05fr) minmax(0,2fr) 58px minmax(132px,.5fr) minmax(126px,.45fr) minmax(88px,.42fr) minmax(94px,.42fr) 84px minmax(158px,.6fr)}}

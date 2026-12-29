@@ -37,7 +37,7 @@
  .tabla .cierre .btn{flex:none;width:44px;padding:0;font-size:21px;line-height:1}
  .limpiar{width:32px;height:32px;border:1px solid #d3daea;border-radius:10px;background:#fff;color:var(--azul);font-size:18px;line-height:1}
  .flota{position:absolute;top:100%;left:0;width:260px;z-index:4;box-shadow:0 14px 34px rgba(16,28,80,.2)}
- .pedido{height:47px;border-bottom:1px solid #e6eaf4;font-size:13.5px;cursor:pointer}
+ .pedido{min-height:47px;border-bottom:1px solid #e6eaf4;font-size:13.5px;cursor:pointer}
  .pedido:nth-child(even){background:#fafbff}
  .pedido:hover{background:#eff3ff}
  .pedido>*{min-width:0}
