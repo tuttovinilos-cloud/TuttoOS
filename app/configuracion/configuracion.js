@@ -73,7 +73,7 @@ function hojaPersona(id) {
     ${id && g.activo ? `<section class="paso"><h3>Llegada de hoy</h3><p>${t ? `Llegó tarde, a las ${h12(t)}` : `A tiempo (${h12(ENTRADA)}). Anótalo solo si llega tarde.`}</p><div class="linea" style="margin-top:12px">${campo('Hora', `<input id="pHora" type="time" value="${t || ''}">`)}<button type="button" class="btn" data-ac="tarde">Llegó tarde</button></div>${t ? '<button type="button" class="enlace izq" data-ac="tiempo">Fue un error: llegó a tiempo</button>' : ''}
       <p class="nota">${tardes.length ? `Este mes: ${tardes.length} vez${tardes.length === 1 ? '' : 'es'} tarde. ${tardes.map(([f, h]) => `${larga(f)}, ${h12(h)}`).join('; ')}` : 'Este mes no ha llegado tarde.'}</p></section>` : ''}
     ${id && g.rol !== 'admin' ? `<details${especiales(g) ? ' open' : ''}><summary>Lo que puede hacer</summary><p class="nota">Vienen de su rol. Cambia uno solo si es una excepción.</p>${casillas(k => GENTE[id][k], g.nombre, '')}${especiales(g) ? '<button type="button" class="btn" data-ac="igualar">Volver a los de su rol</button>' : ''}</details>
-      ${NUBE && g.activo ? `<section class="paso"><h3>Acceso</h3><p>${g.acceso ? `Ya tiene su clave. ` : 'Todavía no puede entrar.'}</p><button type="button" class="btn" style="margin-top:12px" data-ac="acceso">${g.acceso ? 'Olvidó su clave: dar otro código' : 'Dar acceso'}</button></section>` : ''}
+      ${NUBE && g.activo ? `<section class="paso"><h3>Acceso</h3><p>${g.acceso ? 'Ya tiene su clave. Está cifrada y nadie puede leerla, pero puedes ponerle otra cuando quieras.' : 'Todavía no puede entrar. Ponle una clave tú, o dale un código para que invente la suya.'}</p><div class="botones"><button type="button" class="btn" data-ac="clave">Ponerle una clave</button><button type="button" class="btn" data-ac="acceso">Dar un código</button><button type="button" class="btn" data-ac="como">Entrar como ${esc(g.nombre)}</button></div></section>` : ''}
       <button type="button" class="enlace izq${g.activo ? ' peligro' : ''}" data-ac="activar">${g.activo ? 'Desactivar: ya no podrá entrar' : 'Activar de nuevo'}</button>` : ''}`,
     `<button type="button" class="btn principal" data-ac="guardar">Guardar</button>`);
   if (!id) $('pNombre').focus();
@@ -84,13 +84,33 @@ function renombrar(antes, ahora) {
   guardar();
 }
 const listo = t => { guardarEquipo(); pintar(); hojaPersona(abierto); avisar(t); };
+const copiar = async t => { try { await navigator.clipboard.writeText(t); toast('✓ Copiado'); } catch { toast('No se pudo copiar.', true); } };
+/* Tres palabras y tres números: fácil de dictar y difícil de adivinar. */
+const PALABRAS = 'arena barco bosque brisa cacao campo canela casa cielo cobre coral cristal delfin dulce faro flor fuego gaviota girasol hoja isla jardin lago laurel libro limon lirio lluvia luna mango mapa mar melon miel monte nieve nube oliva palma papel perla piedra pino playa pluma puente puerto rama rio roble rosa sal selva silla sol tambor tierra tigre trigo valle vela verde viento zafiro'.split(' ');
+const claveFacil = () => { const r = crypto.getRandomValues(new Uint32Array(4)); return [0, 1, 2].map(i => PALABRAS[r[i] % PALABRAS.length]).join('-') + '-' + (100 + r[3] % 900); };
 const ACCIONES = {
   async acceso(g) {
     try {
       const r = await llamar('dar_acceso', { persona: g.id }), t = `Entra a ${location.origin}/app/\nElige tu nombre: ${g.nombre}\nCódigo: ${r.codigo}\nInventa tu clave y listo.`;
       mostrar(`Acceso para ${esc(g.nombre)}`, `<p>Dale estos datos en persona o por mensaje privado. El código sirve una sola vez y vence en 24 horas.</p><dl><div><dt>Nombre</dt><dd>${esc(g.nombre)}</dd></div><div><dt>Código</dt><dd class="codigo">${esc(r.codigo)}</dd></div></dl><button type="button" class="btn" id="bCopiar">Copiar instrucciones</button>`);
-      $('bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(t); toast('✓ Copiado'); } catch { toast('No se pudo copiar.', true); } };
+      $('bCopiar').onclick = () => copiar(t);
     } catch (x) { error(explicar(x)); }
+  },
+  /* Ver TuttoOS como esa persona, sin su clave. */
+  como(g) { if (NUBE.pend) return error('Espera a que termine de guardar.'); almacen(sessionStorage, CLAVE_COMO, g.id); irA('pedidos'); },
+  clave(g) {
+    mostrar(`Clave para ${esc(g.nombre)}`, `${campo('Clave', `<input id="nClave" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" value="${claveFacil()}">`)}<p class="nota">Puedes dejar esta o escribir otra: al menos 10 caracteres, con letras.</p>${g.acceso ? '<p>La clave que tiene ahora dejará de servir. Se cerrarán sus sesiones y tendrá que activar Face ID otra vez.</p>' : ''}<p id="err" class="error" role="alert"></p>`, '<button type="button" class="btn principal" data-ac="poner">Guardar clave</button>');
+  },
+  async poner(g, b) {
+    const c = $('nClave').value.trim(), m = malaClave(c); if (m) return error(m);
+    b.disabled = true; $('err').textContent = '';
+    try {
+      const r = await pedir('/functions/v1/acceso', { accion: 'poner', persona: g.id, clave: c }, await token()); if (!r.j?.ok) throw new Error(r.j?.error || SIN_RED);
+      g.acceso = true; pintar();
+      const t = `Entra a ${location.origin}/app/\nElige tu nombre: ${g.nombre}\nClave: ${c}`;
+      mostrar(`Listo: ${esc(g.nombre)}`, `<p>Anótala o cópiala ahora. Después no se puede volver a ver, pero puedes ponerle otra.</p><dl><div><dt>Nombre</dt><dd>${esc(g.nombre)}</dd></div><div><dt>Clave</dt><dd class="codigo">${esc(c)}</dd></div></dl><button type="button" class="btn" id="bCopiar">Copiar para enviársela</button>`);
+      $('bCopiar').onclick = () => copiar(t);
+    } catch (x) { b.disabled = false; error(explicar(x)); }
   },
   async comanda(g, b) {
     const n = $('cNombre').value.trim(), p = $('cPin').value; if (!n || !p) return error('Escribe tu nombre y tu PIN.');

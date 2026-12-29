@@ -16,11 +16,15 @@ Deno.serve(async (req) => {
     const srv = async (f: string, a: Record<string, unknown> = {}) => { const { data, error } = await admin.rpc(f, a); if (error) throw error; return data; };
     const c = await req.json().catch(() => ({})), clave = String(c.clave ?? ""), t = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
     if (mala(clave)) return di({ error: "La clave debe tener al menos 10 caracteres, con letras." }, 400);
-    const dar = async (persona: string, usuario: string, uid: string | null) => {
+    const crear = async (persona: string, usuario: string, uid: string | null, autor: string | null = null) => {
       const email = `${usuario}@equipo.tuttovinilos.com`;
       if (uid) { const { error } = await admin.auth.admin.updateUserById(uid, { password: clave }); if (error) throw error; }
       else { const { data, error } = await admin.auth.admin.createUser({ email, password: clave, email_confirm: true }); if (error) throw error; uid = data.user.id; }
-      await srv("srv_vincular", { persona, cuenta: uid, usuario });
+      await srv("srv_vincular", { persona, cuenta: uid, usuario, autor });
+      return email;
+    };
+    const dar = async (persona: string, usuario: string, uid: string | null) => {
+      const email = await crear(persona, usuario, uid);
       const { data, error } = await createClient(url, llaves("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"), sin).auth.signInWithPassword({ email, password: clave });
       if (error || !data.session) throw error ?? new Error("sin sesión");
       const s = data.session; return { access_token: s.access_token, refresh_token: s.refresh_token, expires_in: s.expires_in };
@@ -38,6 +42,14 @@ Deno.serve(async (req) => {
     if (c.accion === "activar") {
       const v = await srv("srv_canjear", { usuario: t(c.usuario, 60), codigo: t(c.codigo, 30) }); if (v.error) return di(v, 401);
       return di({ session: await dar(v.id, v.usuario, v.uid), usuario: v.usuario });
+    }
+    // El administrador le pone la clave a alguien. No se devuelve la sesión de esa persona.
+    if (c.accion === "poner") {
+      const { data } = await admin.auth.getUser((req.headers.get("authorization") ?? "").replace(/^Bearer /i, ""));
+      if (!data?.user) return di({ error: "Tu sesión terminó. Entra otra vez." }, 401);
+      const v = await srv("srv_poner", { cuenta: data.user.id, persona: t(c.persona, 60) }); if (v.error) return di(v, 403);
+      await crear(v.id, v.usuario, v.uid, v.autor);
+      return di({ ok: true });
     }
     return di({ error: "No permitido" }, 400);
   } catch (e) { console.error("acceso", (e as Error)?.message); return di({ error: "No se pudo completar. Intenta de nuevo." }, 500); }

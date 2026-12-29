@@ -313,6 +313,8 @@ function prepararLlave() {
     } catch (x) { if (b.isConnected) { $('enErr').textContent = x.name === 'NotAllowedError' ? 'No se completó. Si nunca lo activaste en este equipo, entra con tu clave.' : explicar(x); b.textContent = 'Entrar con Face ID o huella'; b.disabled = false; pedirReto(); } }
   };
 }
+/* Cambiar de página sin perder lo que falte por guardar. */
+const irA = pagina => { persistir(); location.href = `${RAIZ}app/${pagina}/`; };
 const verMuestra = () => { almacen(sessionStorage, MUESTRA, '1'); if (NUBE) { saliendo = true; almacen(sessionStorage, CLAVE_NUBE, null); location.reload(); } else dlg.close(); };
 
 /* ---------- Mi cuenta y punto de conexión ---------- */
@@ -320,7 +322,7 @@ async function salir() {
   if (NUBE?.pend && !confirm('Hay cambios sin guardar. Si sales ahora se pierden. ¿Salir?')) return;
   try { await pedir('/auth/v1/logout?scope=local', {}, await token()); } catch { /* la sesión ya no servía */ }
   saliendo = true;
-  [SESION].forEach(k => almacen(localStorage, k, null)); [CLAVE_NUBE, MUESTRA].forEach(k => almacen(sessionStorage, k, null)); location.reload();
+  [SESION].forEach(k => almacen(localStorage, k, null)); [CLAVE_NUBE, MUESTRA, CLAVE_COMO].forEach(k => almacen(sessionStorage, k, null)); location.reload();
 }
 function miCuenta() {
   marco(esc(yo().nombre), `<p class="nota">${esc(yo().rol)} · Usuario: ${esc(NUBE.usuario || '')}</p>${NUBE.etapa === 'prueba' ? '<p class="nota">Etapa de prueba: lo que cambies se guarda en TuttoOS, no en Comanda.</p>' : ''}${hayLlaves ? '<button type="button" class="btn lleno" id="cuLlave" disabled>Activar Face ID o huella en este equipo</button><div id="cuLlaves"></div>' : ''}
@@ -341,10 +343,12 @@ function miCuenta() {
 {
   const f = document.querySelector('.aviso');
   if (NUBE) {
-    f.hidden = true; $('cuenta').insertAdjacentHTML('beforebegin', `<span id="sinc" role="status">En línea</span>`);
+    f.hidden = !COMO; $('cuenta').insertAdjacentHTML('beforebegin', `<span id="sinc" role="status">En línea</span>`);
     if ($('reiniciar')) $('reiniciar').hidden = true;
-    $('cuenta').onclick = miCuenta;
-    setTimeout(ofrecerLlave, 600);
+    if (COMO) {
+      f.innerHTML = `Estás como <strong>${esc(yo().nombre)}</strong>. Todo queda a nombre de ${esc(GENTE[NUBE.yo].nombre)}. <button type="button" id="volverYo">Volver a ser ${esc(GENTE[NUBE.yo].nombre)}</button>`;
+      $('volverYo').onclick = $('cuenta').onclick = () => { almacen(sessionStorage, CLAVE_COMO, null); irA('configuracion'); };
+    } else { $('cuenta').onclick = miCuenta; setTimeout(ofrecerLlave, 600); }
   } else {
     f.innerHTML = '<strong>Muestra.</strong> Los datos son inventados. <button type="button" id="verReales">Entrar a TuttoOS</button>'; $('verReales').onclick = () => entrada();
     if (almacen(localStorage, SESION)) { marco('Abriendo TuttoOS…', '<p class="nota">Trayendo tus datos.</p>'); recargar().catch(x => entrada(explicar(x))); } else if (!almacen(sessionStorage, MUESTRA)) entrada();

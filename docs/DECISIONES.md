@@ -126,6 +126,7 @@ Pago es una sola columna: un botón con el color y el saldo que abre todo el din
 - Si dos personas cambian lo mismo a la vez, vale el primero y se avisa al segundo. Sin internet, el cambio espera y se manda al volver.
 - Entrada: se elige el nombre en la lista y se usa Face ID o huella, o una clave de al menos 10 caracteres. Quien no tiene clave la crea ahí mismo. El administrador da un código de un solo uso a cada persona. El dominio de las huellas es `tuttovinilos.com`; no se debe cambiar.
 - Face ID o huella se ofrece una vez por equipo y se maneja en Mi cuenta, donde también se quita un equipo perdido. Se enciende en Supabase, Authentication, Passkeys: ID `tuttovinilos.com` y origen `https://www.tuttovinilos.com`. El ID no se cambia nunca: si cambia, todos tendrían que activarlo otra vez.
+- Las claves están cifradas y nadie las puede leer. El administrador puede ponerle una nueva a cualquiera, y también entrar como otra persona desde Configuración: ve lo que ella ve, y lo que haga queda a nombre del administrador.
 - Crear una clave nueva con un código cierra las sesiones abiertas de esa persona y anula sus Face ID.
 - Las páginas solo cargan código propio (`Content-Security-Policy`).
 - Etapa de prueba: el administrador puede volver a traer los datos de Comanda, que reemplazan todo. Al empezar a usar TuttoOS se cambia `tutto.estado.etapa` y eso queda bloqueado.

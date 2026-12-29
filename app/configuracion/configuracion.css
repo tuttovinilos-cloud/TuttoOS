@@ -18,3 +18,4 @@ fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}legend{font:700 14px var
 .dato{padding:16px;display:grid;gap:10px;justify-items:start}.codigo{font:700 22px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
 
 .ninguna{color:#a81c1c}.paginas fieldset{margin:0}
+.botones{display:grid;gap:8px;margin-top:12px}@media(min-width:560px){.botones{grid-template-columns:repeat(2,minmax(0,1fr))}.botones .btn:last-child{grid-column:1/-1}}

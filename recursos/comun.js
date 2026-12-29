@@ -91,7 +91,11 @@ const avisar = (t, detalle = '') => {
 
 let rol = 'supervisor';
 try { const g = localStorage.getItem('tuttoos_muestra_rol'); if (GENTE[g]?.activo) rol = g; } catch { /* sin almacenamiento */ }
-if (NUBE) rol = NUBE.yo; else if (!GENTE[rol]?.activo) rol = 'admin';
+/* El administrador puede ver TuttoOS como otra persona. La base sigue sabiendo que es él: todo queda a su nombre. */
+const CLAVE_COMO = 'tuttoos_como';
+let COMO = null;
+if (NUBE && GENTE[NUBE.yo]?.config) try { const g = sessionStorage.getItem(CLAVE_COMO); if (g !== NUBE.yo && GENTE[g]?.activo) COMO = g; } catch { /* sin almacenamiento */ }
+if (NUBE) rol = COMO || NUBE.yo; else if (!GENTE[rol]?.activo) rol = 'admin';
 const yo = () => GENTE[rol];
 
 /* La carpeta de este archivo da la raíz del sitio, sin importar en qué página esté. */
